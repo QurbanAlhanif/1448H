@@ -17,9 +17,10 @@ async function selesai(teks) { if (dlg.open) dlg.close(); pesan(teks); await mua
 
 function layarMasuk() {
   isi.className = 'sempit'; const b = h('button.tbl', null, 'Masuk');
-  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const r = await panggil('masuk', isian(f)); Sesi.simpan(r.token); saya = r.profil; await mulai(); }); } },
+  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const d = isian(f); const r = await panggil('masuk', { username: d.username.trim(), pin: d.pin.trim() }); Sesi.simpan(r.token); saya = r.profil; await mulai(); }); } },
     h('h1', null, 'Masuk'), bidang('Username', h('input', { name: 'username', required: true, autocomplete: 'username', autocapitalize: 'none' })),
-    bidang('PIN', h('input', { name: 'pin', type: 'password', required: true, autocomplete: 'current-password' })), b);
+    bidang('PIN', h('input', { name: 'pin', type: 'password', required: true, autocomplete: 'current-password', autocapitalize: 'none' })),
+    h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => { f.elements.pin.type = ev.target.checked ? 'text' : 'password'; } }), 'Tampilkan PIN'), b);
   isi.replaceChildren(f);
 }
 async function mulai() {
@@ -64,7 +65,7 @@ function tabPesanan() {
       punya('admin', 'panitia', 'keuangan') && pilihan('', [['', 'Semua sales'], ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       punya('admin', 'panitia', 'sales') && h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru')), wadah].filter(Boolean);
 }
-async function salin(t) { try { await navigator.clipboard.writeText(t); pesan('Link disalin'); } catch (e) { prompt('Salin link ini:', t); } }
+async function salin(t, teks) { try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
 function detail(p) {
   const aktif = p.status !== 'batal', tulis = punya('admin', 'panitia', 'sales');
@@ -169,12 +170,12 @@ function tabStok() {
 function tabPengguna() {
   const f = o => formulir(o ? 'Ubah ' + o.nama : 'Pengguna baru', 'Simpan', async (d, el) => {
     const r = await panggil('simpanPengguna', { baru: !o, username: o ? o.username : d.username, nama: d.nama, no_wa: d.no_wa, kode_sales: d.kode_sales, peran: [...el.querySelectorAll('[name=peran]:checked')].map(x => x.value).join(','), aktif: !o || el.elements.aktif.checked, reset_pin: !!(o && el.elements.reset.checked) });
-    await selesai('Pengguna tersimpan'); if (r.pin) dialog('PIN baru', h('p', null, 'Berikan kepada yang bersangkutan. PIN ini hanya tampil sekali.'), h('div.besar', { style: 'font-family:ui-monospace,monospace' }, r.pin), h('p', null, 'Minta ia segera menggantinya lewat tombol Ganti PIN.'));
+    await selesai('Pengguna tersimpan'); if (r.pin) dialog('PIN baru', h('p', null, 'Berikan kepada yang bersangkutan. PIN ini hanya tampil sekali.'), h('p', null, 'Username: ', h('b', null, o ? o.username : d.username.trim().toLowerCase())), h('div.besar', { style: 'font-family:ui-monospace,monospace' }, r.pin), h('button.tbl', { type: 'button', onclick: () => salin(r.pin, 'PIN disalin') }, 'Salin PIN'), h('p', null, 'Minta ia segera menggantinya lewat tombol Ganti PIN.'));
   }, h('div.dua', null, bidang('Nama', h('input', { name: 'nama', required: true, value: o ? o.nama : '' })), bidang('Username', h('input', { name: 'username', required: true, disabled: !!o, value: o ? o.username : '', autocapitalize: 'none' }))), h('div.dua', null, bidang('Kode sales', h('input', { name: 'kode_sales', value: o ? o.kode_sales : '' }), 'Dipakai di link form, contoh: ZAW'), bidang('WhatsApp', h('input', { name: 'no_wa', type: 'tel', value: o ? o.no_wa : '' }))),
     h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Peran'), ['sales', 'keuangan', 'panitia', 'admin'].map(r => h('label.cek', null, h('input', { type: 'checkbox', name: 'peran', value: r, checked: o && o.peran.split(',').includes(r) }), r))), ...(o ? [h('label.cek', null, h('input', { type: 'checkbox', name: 'aktif', checked: o.aktif }), 'Akun aktif'), h('label.cek', null, h('input', { type: 'checkbox', name: 'reset' }), 'Buat PIN baru')] : []));
   return [h('div', null, h('button.tbl', { onclick: () => f() }, 'Tambah pengguna')), tabel(['Nama', 'Username', 'Peran', 'Kode sales', 'Status', ''], orang.map(o => h('tr', null, h('td', { 'data-l': 'Nama' }, o.nama), h('td', { 'data-l': 'Username' }, o.username), h('td', { 'data-l': 'Peran' }, o.peran.replace(/,/g, ', ')), h('td', { 'data-l': 'Kode sales' }, o.kode_sales || '-'), h('td', { 'data-l': 'Status' }, o.aktif ? 'Aktif' : 'Nonaktif'), h('td', null, h('button.tbl.polos.kecil', { onclick: () => f(o) }, 'Ubah')))), '')];
 }
-function dialogPin() { formulir('Ganti PIN', 'Simpan PIN', async d => { if (d.baru !== d.ulang) throw new Error('PIN baru dan pengulangannya tidak sama.'); const r = await panggil('gantiPin', { lama: d.lama, baru: d.baru }); Sesi.simpan(r.token); dlg.close(); pesan('PIN sudah diganti'); }, bidang('PIN lama', h('input', { name: 'lama', type: 'password', required: true, autocomplete: 'current-password' })), bidang('PIN baru', h('input', { name: 'baru', type: 'password', minlength: 6, required: true, autocomplete: 'new-password' }), 'Minimal 6 karakter.'), bidang('Ulangi PIN baru', h('input', { name: 'ulang', type: 'password', required: true, autocomplete: 'new-password' }))); }
+function dialogPin() { formulir('Ganti PIN', 'Simpan PIN', async d => { ['lama', 'baru', 'ulang'].forEach(k => { d[k] = d[k].trim(); }); if (d.baru !== d.ulang) throw new Error('PIN baru dan pengulangannya tidak sama.'); const r = await panggil('gantiPin', { lama: d.lama, baru: d.baru }); Sesi.simpan(r.token); dlg.close(); pesan('PIN sudah diganti'); }, bidang('PIN lama', h('input', { name: 'lama', type: 'password', required: true, autocomplete: 'current-password' })), bidang('PIN baru', h('input', { name: 'baru', type: 'password', minlength: 6, required: true, autocomplete: 'new-password' }), 'Minimal 6 karakter.'), bidang('Ulangi PIN baru', h('input', { name: 'ulang', type: 'password', required: true, autocomplete: 'new-password' }))); }
 
 (async () => {
   if (!Sesi.ambil()) return layarMasuk();
