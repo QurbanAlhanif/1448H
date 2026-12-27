@@ -55,7 +55,7 @@ function tabPesanan() {
       ...(l.length > batas ? [h('button.tbl.polos', { onclick: () => { batas += 50; isiTabel(); } }, 'Tampilkan lebih banyak')] : []));
   }
   isiTabel();
-  const link = saya.kode_sales ? new URL('../?s=' + saya.kode_sales, saya.url_web || location.href).href : '';
+  const link = saya.kode_sales ? new URL('./?s=' + saya.kode_sales, saya.url_web || location.href).href : '';
   return [link && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', { style: 'min-width:0' }, h('b', null, 'Link form untuk pekurban Anda'), h('div', { style: 'overflow-wrap:anywhere' }, link)), h('button.tbl.polos.kecil', { onclick: () => salin(link) }, 'Salin link'))),
     h('div.saring', null, h('input', { type: 'search', placeholder: 'Cari nomor, nama, atau HP', 'aria-label': 'Cari pesanan', value: saring.cari, oninput: ubah('cari') }),
       pilihan('', [['', 'Semua hewan'], ...data.kelas.map(k => k.kelas)], saring.kelas, { 'aria-label': 'Hewan', onchange: ubah('kelas') }),

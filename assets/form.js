@@ -1,5 +1,6 @@
 (async () => {
   const isi = $('#isi'), kode = new URLSearchParams(location.search).get('s') || '', ref = acak();
+  if (!kode) return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesan lewat link sales'), h('p', null, 'Form pesanan dibuka dari link yang diberikan sales Anda. Mintalah link itu kepada sales atau panitia.')), h('a.tbl.polos', { href: 'panel.html' }, 'Masuk sebagai petugas'));
   let info;
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   if (!info.dibuka) return isi.replaceChildren(h('div.info', null, 'Form pesanan sedang ditutup. Silakan hubungi ' + info.sales.nama + '.'));
