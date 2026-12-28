@@ -51,8 +51,8 @@ function tabPesanan() {
     const c = saring.cari.trim().toLowerCase();
     const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c)) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) && (saring.milik !== 'saya' || p.milik) &&
       (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)).reverse();
-    wadah.replaceChildren(h('small', null, l.filter(p => p.status !== 'batal').length + ' pesanan' + (l.some(p => p.status === 'batal') ? ', ' + l.filter(p => p.status === 'batal').length + ' batal' : '')), tabel(['No.', 'Pekurban', 'Hewan', 'Pengelolaan', '#Sisa', 'Status', 'Sales', ''], l.slice(0, batas).map(p => h('tr' + (p.status === 'batal' ? '.dibatalkan' : ''), null,
-      h('td', { 'data-l': 'No.' }, p.id), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', null, p.no_hp))),
+    wadah.replaceChildren(h('small', null, l.filter(p => p.status !== 'batal').length + ' pesanan' + (l.some(p => p.status === 'batal') ? ', ' + l.filter(p => p.status === 'batal').length + ' batal' : '')), tabel(['ID', 'Pekurban', 'Hewan', 'Pengelolaan', '#Sisa', 'Status', 'Sales', ''], l.slice(0, batas).map(p => h('tr' + (p.status === 'batal' ? '.dibatalkan' : ''), null,
+      h('td', { 'data-l': 'ID' }, p.id), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', null, p.no_hp))),
       h('td', { 'data-l': 'Hewan' }, h('span', null, p.kelas, h('small', null, p.jumlah))), h('td', { 'data-l': 'Pengelolaan' }, h('span', null, KELOLA[p.pengelolaan], (p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging) && h('small', null, p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging))),
       h('td.angka', { 'data-l': 'Sisa tagihan' }, p.status === 'batal' ? '-' : rp(p.sisa)), h('td', { 'data-l': 'Status' }, tanda(p)), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.polos.kecil', { onclick: () => detail(p) }, 'Buka')))),
       data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. Bagikan link form Anda, atau tekan Pesanan baru.'),
@@ -97,7 +97,7 @@ function isiBuktiPesan(p) {
 function detail(p) {
   const aktif = p.status !== 'batal', tulis = p.boleh_ubah, bayar = tulis || punya('keuangan');
   const maps = urlAman(p.link_maps);
-  dialog('Pesanan no. ' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi')),
+  dialog('Pesanan ID#' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi')),
     p.permintaan && ['menunggu', 'ditolak'].includes(p.permintaan.status) && h('div.info' + (p.permintaan.status === 'ditolak' ? '.salah' : ''), null, p.permintaan.status === 'menunggu' ? 'Penggantian ke ' + p.permintaan.kelas + ' menunggu persetujuan panitia.' : 'Penggantian ke ' + p.permintaan.kelas + ' ditolak: ' + p.permintaan.alasan_tolak),
     aktif && p.koreksi.map(k => h('div.info', null, 'Usulan koreksi ' + KOREKSI[k.kolom].toLowerCase() + ' dari ' + k.dilaporkan_oleh + ': ' + k.nilai_baru + (tulis ? '' : ' (menunggu persetujuan)'), tulis && h('div', { style: 'margin-top:8px' }, h('button.tbl.kecil', { onclick: () => putuskanKoreksi(p, k) }, 'Putuskan')))),
     h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Panggilan', p.nama_pendek], ['WhatsApp', p.no_hp], ['WhatsApp notifikasi', p.no_hp_notifikasi], ['Hewan', p.kelas + ', ' + p.jumlah], ['Pengelolaan', KELOLA[p.pengelolaan]], ['Alamat singkat', p.alamat_singkat], ['Alamat kirim', p.alamat_kirim], ['Peta', maps && h('a', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, 'Buka peta')], ['Waktu kirim', p.tgl_kirim], ['Permintaan daging', p.request_daging], ['Digabung dengan', p.grup], ['Catatan', p.catatan], ['Sales', p.nama_sales], ['Dipesan', tgl(p.waktu, 1)], ['Harga', rp(p.harga)], p.ongkir && ['Ongkir', rp(p.ongkir)], ['Sudah diterima', rp(p.terbayar)], ['Sisa', rp(p.sisa)]].filter(x => x && x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
@@ -143,7 +143,7 @@ function formPesanan(p) {
   const gabung = bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi nama grup yang sama untuk pekurban yang minta satu sapi.');
   const notif = bidang('WhatsApp notifikasi', inp('no_hp_notifikasi', { type: 'tel', disabled: false }), 'Isi bila kabar dikirim ke nomor lain.');
   const milik = !p && punya('admin', 'panitia') && orang.length ? bidang('Atas nama sales', pilihan('sales', orang.filter(o => o.aktif).map(o => [o.username, o.nama]), saya.username)) : null;
-  formulir(p ? 'Ubah pesanan no. ' + p.id : 'Pesanan baru', 'Simpan', async d => {
+  formulir(p ? 'Ubah pesanan ID#' + p.id : 'Pesanan baru', 'Simpan', async d => {
     const r = p ? await panggil('ubahPesanan', Object.assign(d, { id: p.id })) : await panggil('tambahPesanan', Object.assign(d, { ref_klien: ref }));
     await selesai(p ? 'Perubahan tersimpan' : 'Pesanan tersimpan. Kirim bukti pesannya ke pekurban.');
     const baru = !p && data.pesanan.find(x => x.id === r.id); if (baru) detail(baru); // supaya bukti pesan bisa langsung dikirim
@@ -156,16 +156,16 @@ function formPesanan(p) {
 }
 function formJenis(p) {
   const ajukan = p.waktu_label && !punya('admin', 'panitia');
-  formulir('Ganti jenis hewan no. ' + p.id, ajukan ? 'Ajukan ke panitia' : 'Ganti jenis', async d => { const r = await panggil('gantiJenis', Object.assign(d, { id: p.id })); await selesai(r.menunggu ? 'Permintaan dikirim ke panitia' : 'Jenis hewan diganti'); }, ...[
+  formulir('Ganti jenis hewan ID#' + p.id, ajukan ? 'Ajukan ke panitia' : 'Ganti jenis', async d => { const r = await panggil('gantiJenis', Object.assign(d, { id: p.id })); await selesai(r.menunggu ? 'Permintaan dikirim ke panitia' : 'Jenis hewan diganti'); }, ...[
     ajukan && h('div.info', null, 'Hewan sudah diberi kalung, jadi penggantian perlu persetujuan panitia.'),
     h('p', null, 'Sekarang: ' + p.kelas + ', ' + p.jumlah + ', ' + rp(p.harga) + '. Harga mengikuti jenis yang baru.'), pilihHewan(p.kelas, p.utuh ? 'utuh' : 'slot', true),
     bidang('Alasan', pilihan('alasan', [['', 'Pilih'], 'Hewan sakit', 'Hewan mati', 'Upgrade', ...(p.waktu_label ? [] : ['Salah input'])], '', { required: true })), bidang('Keterangan', h('textarea', { name: 'keterangan', maxlength: 300 }))].filter(Boolean));
 }
-function formBatal(p) { formulir('Batalkan pesanan no. ' + p.id, 'Batalkan pesanan', async d => { await panggil('batalkan', Object.assign(d, { id: p.id })); await selesai('Pesanan dibatalkan'); }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ', ' + p.kelas + '. Stok akan dikembalikan.'), bidang('Alasan', h('textarea', { name: 'alasan', required: true, maxlength: 300 }))); }
+function formBatal(p) { formulir('Batalkan pesanan ID#' + p.id, 'Batalkan pesanan', async d => { await panggil('batalkan', Object.assign(d, { id: p.id })); await selesai('Pesanan dibatalkan'); }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ', ' + p.kelas + '. Stok akan dikembalikan.'), bidang('Alasan', h('textarea', { name: 'alasan', required: true, maxlength: 300 }))); }
 function formBayar(p) {
   const ref = acak(), ket = h('small', { role: 'status' }), diketik = new Set();
   let siap = null, urut = 0;
-  const f = formulir('Bukti bayar no. ' + p.id, 'Kirim ke admin keuangan', async (d, el) => {
+  const f = formulir('Bukti bayar ID#' + p.id, 'Kirim ke admin keuangan', async (d, el) => {
     const berkas = await (siap || siapkanBerkas(el.elements.foto.files[0])); urut++;
     await panggil('unggahBukti', { id: p.id, nominal: d.nominal, bank: d.bank, tgl_transfer: d.tgl_transfer, berkas, ref_klien: ref }); await selesai('Bukti terkirim, menunggu verifikasi');
   }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + '. Sisa tagihan ' + rp(p.sisa) + '.'),
@@ -191,13 +191,13 @@ const mintaTunggu = p => p.status !== 'batal' && p.permintaan && p.permintaan.st
 const jumlahMinta = m => /^Sapi/i.test(m.kelas) && m.jumlah === 'slot' ? '1/7 bagian' : '1 ekor';
 function tabIzin() {
   return [h('p', null, 'Hewan yang sudah diberi kalung hanya boleh diganti jenisnya dengan persetujuan panitia.'), tabel(['Pekurban', 'Sekarang', 'Diganti menjadi', 'Alasan', 'Diajukan', ''], data.pesanan.filter(mintaTunggu).map(p => { const m = p.permintaan; return h('tr', null,
-    h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'No. ' + p.id))), h('td', { 'data-l': 'Sekarang' }, p.kelas + ', ' + p.jumlah), h('td', { 'data-l': 'Diganti menjadi' }, m.kelas + ', ' + jumlahMinta(m)),
+    h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'ID#' + p.id))), h('td', { 'data-l': 'Sekarang' }, p.kelas + ', ' + p.jumlah), h('td', { 'data-l': 'Diganti menjadi' }, m.kelas + ', ' + jumlahMinta(m)),
     h('td', { 'data-l': 'Alasan' }, h('span', null, m.alasan, m.keterangan && h('small', null, m.keterangan))), h('td', { 'data-l': 'Diajukan' }, h('span', null, m.diminta_oleh, h('small', null, tgl(m.waktu, 1)))), h('td', null, h('button.tbl.kecil', { onclick: () => putuskan(p) }, 'Putuskan'))); }), 'Tidak ada permintaan yang menunggu.')];
 }
 function putuskan(p) {
   const m = p.permintaan, k = data.kelas.find(x => x.kelas === m.kelas) || {}, baru = jumlahMinta(m) === '1 ekor' ? k.harga_utuh : k.harga_per_slot, al = h('input', { maxlength: 200 });
   const kirim = (setuju, teks) => ev => sibuk(ev.target, 'Menyimpan…', async () => { await panggil('putuskanJenis', { id_permintaan: m.id_permintaan, setuju, alasan: al.value }); await selesai(teks); });
-  dialog('Ganti jenis hewan no. ' + p.id, h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Sekarang', p.kelas + ', ' + p.jumlah + '\n' + rp(p.harga)], ['Diganti menjadi', m.kelas + ', ' + jumlahMinta(m) + '\n' + rp(baru)], ['Alasan', m.alasan], ['Keterangan', m.keterangan]].filter(x => x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
+  dialog('Ganti jenis hewan ID#' + p.id, h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Sekarang', p.kelas + ', ' + p.jumlah + '\n' + rp(p.harga)], ['Diganti menjadi', m.kelas + ', ' + jumlahMinta(m) + '\n' + rp(baru)], ['Alasan', m.alasan], ['Keterangan', m.keterangan]].filter(x => x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
     h('p', null, 'Setelah disetujui, tagihan mengikuti harga baru dan hewan pengganti perlu diberi kalung baru.'), h('button.tbl', { onclick: kirim(true, 'Penggantian disetujui') }, 'Setujui'), bidang('Alasan bila ditolak', al), h('button.tbl.bahaya', { onclick: kirim(false, 'Permintaan ditolak') }, 'Tolak'));
 }
 const KOREKSI = { no_hp: 'Nomor WhatsApp', no_hp_notifikasi: 'WhatsApp notifikasi', alamat_singkat: 'Alamat singkat', alamat_kirim: 'Alamat kirim', link_maps: 'Link Google Maps' };
@@ -205,29 +205,29 @@ const koreksiTunggu = () => data.pesanan.filter(p => p.boleh_ubah && p.status !=
 function formKoreksi(p) {
   const kini = h('small'), nilai = h('textarea', { name: 'nilai', required: true, maxlength: 500 });
   const sel = pilihan('kolom', [['', 'Pilih'], ...Object.entries(KOREKSI)], '', { required: true, onchange: () => { kini.textContent = sel.value ? 'Sekarang: ' + (p[sel.value] || 'belum diisi') : ''; } });
-  formulir('Laporkan koreksi no. ' + p.id, 'Kirim laporan', async d => { await panggil('laporKoreksi', Object.assign(d, { id: p.id })); await selesai('Koreksi terkirim ke ' + p.nama_sales + ' dan panitia'); },
+  formulir('Laporkan koreksi ID#' + p.id, 'Kirim laporan', async d => { await panggil('laporKoreksi', Object.assign(d, { id: p.id })); await selesai('Koreksi terkirim ke ' + p.nama_sales + ' dan panitia'); },
     h('p', null, p.sebutan + ' ' + p.nama_pequrban + '. Data berubah setelah disetujui ' + p.nama_sales + ' atau panitia.'),
     bidang('Data yang salah', sel), kini, bidang('Data yang benar', nilai), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 300, placeholder: 'Contoh: sudah dicek ke tetangganya' })));
 }
 function tabKoreksi() {
   return [h('p', null, 'Usulan perbaikan dari petugas lain. Pastikan dulu ke pekurban sebelum menyetujui.'), tabel(['Pekurban', 'Data', 'Sekarang', 'Diusulkan', 'Pelapor', ''], koreksiTunggu().map(([p, k]) => h('tr', null,
-    h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'No. ' + p.id))), h('td', { 'data-l': 'Data' }, KOREKSI[k.kolom]), h('td', { 'data-l': 'Sekarang' }, p[k.kolom] || '-'), h('td', { 'data-l': 'Diusulkan' }, k.nilai_baru),
+    h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'ID#' + p.id))), h('td', { 'data-l': 'Data' }, KOREKSI[k.kolom]), h('td', { 'data-l': 'Sekarang' }, p[k.kolom] || '-'), h('td', { 'data-l': 'Diusulkan' }, k.nilai_baru),
     h('td', { 'data-l': 'Pelapor' }, h('span', null, k.dilaporkan_oleh, h('small', null, tgl(k.waktu, 1)))), h('td', null, h('button.tbl.kecil', { onclick: () => putuskanKoreksi(p, k) }, 'Putuskan')))), 'Tidak ada koreksi yang menunggu.')];
 }
 function putuskanKoreksi(p, k) {
   const al = h('input', { maxlength: 200 });
   const kirim = (setuju, teks) => ev => sibuk(ev.target, 'Menyimpan…', async () => { await panggil('putuskanKoreksi', { id_koreksi: k.id_koreksi, setuju, alasan: al.value }); await selesai(teks); });
-  dialog('Koreksi data no. ' + p.id, h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Data', KOREKSI[k.kolom]], ['Sekarang', p[k.kolom] || '-'], ['Diusulkan', k.nilai_baru], ['Keterangan', k.keterangan], ['Pelapor', k.dilaporkan_oleh]].filter(x => x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
+  dialog('Koreksi data ID#' + p.id, h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Data', KOREKSI[k.kolom]], ['Sekarang', p[k.kolom] || '-'], ['Diusulkan', k.nilai_baru], ['Keterangan', k.keterangan], ['Pelapor', k.dilaporkan_oleh]].filter(x => x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
     h('button.tbl', { onclick: kirim(true, 'Data sudah diperbaiki') }, 'Setujui'), bidang('Alasan bila ditolak', al), h('button.tbl.bahaya', { onclick: kirim(false, 'Koreksi ditolak') }, 'Tolak'));
 }
 function tabPeriksa() {
   const l = data.pesanan.flatMap(p => p.pembayaran.filter(b => b.status === 'menunggu').map(b => [p, b])).sort((a, b) => new Date(a[1].waktu_unggah) - new Date(b[1].waktu_unggah));
-  return [h('p', null, 'Cocokkan setiap bukti dengan mutasi rekening. Yang paling lama menunggu ada di atas.'), tabel(['Transfer', 'Pekurban', '#Nominal', 'Bank', 'Sales', ''], l.map(([p, b]) => h('tr', null, h('td', { 'data-l': 'Transfer' }, tgl(b.tgl_transfer || b.waktu_unggah, 1)), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'No. ' + p.id + ' · sisa ' + rp(p.sisa)))), h('td.angka', { 'data-l': 'Nominal' }, rp(b.nominal)), h('td', { 'data-l': 'Bank' }, b.bank || '-'), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => periksa(p, b)) }, 'Periksa')))), 'Tidak ada pembayaran yang menunggu.')];
+  return [h('p', null, 'Cocokkan setiap bukti dengan mutasi rekening. Yang paling lama menunggu ada di atas.'), tabel(['Transfer', 'Pekurban', '#Nominal', 'Bank', 'Sales', ''], l.map(([p, b]) => h('tr', null, h('td', { 'data-l': 'Transfer' }, tgl(b.tgl_transfer || b.waktu_unggah, 1)), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.nama_pequrban), h('small', null, 'ID#' + p.id + ' · sisa ' + rp(p.sisa)))), h('td.angka', { 'data-l': 'Nominal' }, rp(b.nominal)), h('td', { 'data-l': 'Bank' }, b.bank || '-'), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => periksa(p, b)) }, 'Periksa')))), 'Tidak ada pembayaran yang menunggu.')];
 }
 async function periksa(p, b) {
   const gbr = await ambilBukti(b), nom = h('input', { type: 'number', value: b.nominal, inputmode: 'numeric' }), al = h('input', { maxlength: 200, placeholder: 'Contoh: belum ada di mutasi' });
   const kirim = (terima, t) => ev => sibuk(ev.target, 'Menyimpan…', async () => { await panggil('periksaBayar', { id_bayar: b.id_bayar, terima, nominal: nom.value, alasan: al.value }); await selesai(t); });
-  dialog('Periksa pembayaran no. ' + p.id, h('p', null, p.nama_pequrban + ' · ' + (b.bank || 'bank tidak diisi') + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah, 1)), gbr, bidang('Nominal yang masuk di mutasi', nom), h('button.tbl', { onclick: kirim(true, 'Pembayaran diterima') }, 'Terima'), bidang('Alasan bila ditolak', al), h('button.tbl.bahaya', { onclick: kirim(false, 'Pembayaran ditolak') }, 'Tolak'));
+  dialog('Periksa pembayaran ID#' + p.id, h('p', null, p.nama_pequrban + ' · ' + (b.bank || 'bank tidak diisi') + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah, 1)), gbr, bidang('Nominal yang masuk di mutasi', nom), h('button.tbl', { onclick: kirim(true, 'Pembayaran diterima') }, 'Terima'), bidang('Alasan bila ditolak', al), h('button.tbl.bahaya', { onclick: kirim(false, 'Pembayaran ditolak') }, 'Tolak'));
 }
 function tabStatistik() {
   const luas = punya('admin', 'panitia', 'keuangan'), l = data.pesanan.filter(p => p.status !== 'batal' && (luas || p.milik)), jml = f => l.reduce((t, p) => t + f(p), 0);
