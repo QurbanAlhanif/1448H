@@ -3,7 +3,7 @@ const TEMA = { biru: ['Biru Al-Hanif', '#1b2282'], hijau: ['Hijau', '#0e4030'], 
 function pasangTema(t) {
   if (!Object.prototype.hasOwnProperty.call(TEMA, t)) t = document.documentElement.dataset.bawaan || 'biru'; // halaman pekurban memakai bawaan hijau
   document.documentElement.dataset.tema = t;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'hijau' && document.documentElement.dataset.bawaan ? '#04855b' : TEMA[t][1];
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = document.documentElement.dataset.kop && t === (document.documentElement.dataset.bawaan || 'biru') ? document.documentElement.dataset.kop : TEMA[t][1];
   return t;
 }
 pasangTema((() => { try { return localStorage.getItem('qurban-tema'); } catch (e) { return ''; } })());

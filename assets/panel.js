@@ -1,9 +1,9 @@
 const isi = $('#isi'), dlg = $('#dlg');
-let saya, data = { pesanan: [], kelas: [] }, tab = 'pesanan', orang = [], batas = 25;
+let saya, data = { pesanan: [], kelas: [] }, tab = 'pesanan', orang = [], halaman = 0, perHal = 10, naik = false;
 const alamatWeb = new URL('./', location.href).href; // folder tempat panel ini berada
 const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
 const punya = (...r) => saya.peran.some(x => r.includes(x));
-window.keluar = () => { urutMuat++; waktuMuat = 0; Sesi.simpan(''); if (dlg.open) dlg.close(); $('#akun').hidden = true; $('#siapa').textContent = 'Panel panitia dan sales'; layarMasuk(); };
+window.keluar = () => { urutMuat++; waktuMuat = 0; Sesi.simpan(''); if (dlg.open) dlg.close(); $('#akun').hidden = true; $('#siapa').textContent = 'Qurban Al-Hanif'; $('#peran').textContent = 'Panel panitia dan sales'; layarMasuk(); };
 $('#btnKeluar').onclick = () => keluar(); $('#btnPin').onclick = () => dialogPin();
 
 function dialog(judul, ...badan) {
@@ -25,9 +25,9 @@ function layarMasuk() {
   isi.replaceChildren(f);
 }
 async function mulai() {
-  $('#akun').hidden = false; $('#siapa').textContent = saya.nama + ' · ' + saya.peran.join(', ');
+  $('#akun').hidden = false; $('#siapa').textContent = saya.nama; $('#peran').textContent = saya.peran.join(' · ');
   // Saringan dan daftar pengguna milik akun sebelumnya tidak dibawa. Sales langsung melihat pesanannya sendiri.
-  Object.keys(saring).forEach(k => { saring[k] = ''; }); orang = []; batas = 25;
+  Object.keys(saring).forEach(k => { saring[k] = ''; }); orang = []; halaman = 0; naik = false;
   if (punya('sales') && !punya('admin', 'panitia', 'keuangan', 'pengiriman')) saring.sales = saya.username;
   tab = punya('keuangan') && !punya('admin', 'sales') ? 'periksa' : 'pesanan';
   isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat();
@@ -56,39 +56,55 @@ function gambar() {
   const antre = data.pesanan.flatMap(p => p.pembayaran).filter(b => b.status === 'menunggu').length;
   const izin = data.pesanan.filter(mintaTunggu).length, usul = koreksiTunggu().length;
   const t = [['pesanan', 'Pesanan'], punya('admin', 'panitia') && ['izin', 'Persetujuan' + (izin ? ' (' + izin + ')' : '')], punya('admin', 'panitia', 'sales') && ['koreksi', 'Koreksi data' + (usul ? ' (' + usul + ')' : '')], punya('admin', 'keuangan') && ['periksa', 'Periksa pembayaran' + (antre ? ' (' + antre + ')' : '')], punya('admin', 'panitia', 'keuangan', 'sales') && ['statistik', 'Statistik'], punya('admin', 'panitia') && ['stok', 'Harga dan stok'], punya('admin') && ['info', 'Informasi'], punya('admin') && ['pengguna', 'Pengguna']].filter(Boolean);
-  isi.replaceChildren(h('div.tabs', { role: 'tablist' }, t.map(([k, n]) => h('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; gambar(); } }, n))),
-    ...(tab === 'info' ? [] : [h('div.baris', { style: 'justify-content:space-between' }, h('small', null, 'Data pukul ' + new Date(waktuMuat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')), h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Memuat…', muat) }, 'Perbarui'))]),
+  isi.replaceChildren(h('div.judulHal', null, h('div', null, h('h1', null, 'Qurban Al-Hanif ' + saya.tahun), h('b', null, 'Yayasan Al-Hanif Cilegon')),
+    tab !== 'info' && h('div.baris', null, h('small', null, 'Data pukul ' + new Date(waktuMuat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')), h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Memuat…', muat) }, 'Perbarui'))), h('div.tabs', { role: 'tablist' }, t.map(([k, n]) => h('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; gambar(); } }, n))),
     ...{ pesanan: tabPesanan, periksa: tabPeriksa, izin: tabIzin, koreksi: tabKoreksi, statistik: tabStatistik, stok: tabStok, info: tabInfo, pengguna: tabPengguna }[tab]());
 }
 const tabel = (kepala, baris, kosong) => baris.length ? h('div.bingkai.tumpuk', null, h('table', null, h('thead', null, h('tr', null, kepala.map(k => h('th' + (k[0] === '#' ? '.angka' : ''), null, k.replace('#', ''))))), h('tbody', null, baris))) : h('div.kartu.kosong', null, kosong);
 const tanda = p => p.status === 'batal' ? h('span.tanda.BATAL', null, 'BATAL') : h('span.tanda.' + p.status_bayar, null, p.status_bayar);
 const CEK = { menunggu: 'Menunggu cek mutasi', terverifikasi: 'Sudah dicek', ditolak: 'Ditolak' };
 
+// Satu baris tabel pesanan. Mengeklik baris membuka detailnya, kecuali yang diklik tautan atau teks sedang disorot.
+function barisPesanan(p) {
+  const maps = p.pengelolaan === 'kirim' && urlAman(p.link_maps), bukti = p.pembayaran.filter(b => b.ada_bukti && b.status !== 'ditolak'), aktif = p.status !== 'batal';
+  const lihat = ev => bukti.length > 1 ? detail(p) : sibuk(ev.target, 'Membuka…', () => bukaBukti(bukti[0], () => dlg.close(), 'Tutup'));
+  return h('tr' + (aktif ? '' : '.dibatalkan'), { onclick: ev => { if (!ev.target.closest('a,button') && !String(getSelection())) detail(p); } },
+    h('td', null, h('button.idp', { 'aria-label': 'Buka pesanan ID#' + p.id, onclick: () => detail(p) }, p.id)), h('td.wkt', null, tgl(p.waktu, 1)), h('td', null, p.nama_sales),
+    h('td.nm', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('a', { href: 'https://wa.me/' + p.no_hp, target: '_blank', rel: 'noopener', title: 'Chat WhatsApp' }, p.no_hp)),
+    h('td', null, h('b', null, p.kelas), h('small', null, p.jumlah)),
+    h('td.sts', null, tanda(p), aktif && p.sisa > 0 && p.status_bayar !== 'DIPESAN' && h('small', null, 'Sisa ' + rp(p.sisa)), bukti.length > 0 && h('button.tautan', { onclick: lihat }, '🔗 Bukti')),
+    h('td.kll', null, KELOLA[p.pengelolaan]),
+    h('td.almt', null, p.pengelolaan === 'kirim' ? [h('span', null, '📍 ' + (p.alamat_kirim || '-')), maps && h('a', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, '🔗 Buka Maps')] : p.request_daging ? h('span.dg', null, '🥩 ' + p.request_daging) : '-'),
+    h('td.ket', null, p.catatan || '-'));
+}
 function tabPesanan() {
   const wadah = h('div', { style: 'display:grid;gap:12px' });
-  const ubah = k => ev => { saring[k] = ev.target.value; batas = 25; isiTabel(); };
+  const ubah = k => ev => { saring[k] = ev.target.value; halaman = 0; isiTabel(); };
   const namaSales = [...new Map(data.pesanan.map(p => [p.sales, p.nama_sales]))].filter(([u]) => !punya('sales') || u !== saya.username);
   function isiTabel() {
     const idSaja = /^\s*(id\s*)?#/i.test(saring.cari), c = saring.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''), hp = c.replace(/[\s-]/g, '').replace(/^(\+62|0)(?=8)/, '62'); // ID#001 dan 0812-… juga dikenali
     const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || !idSaja && (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c) || (/^628\d+$/.test(hp) && (p.no_hp + ' ' + p.no_hp_notifikasi).includes(hp))) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) &&
-      (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)).reverse();
-    wadah.replaceChildren(h('small', null, l.filter(p => p.status !== 'batal').length + ' pesanan' + (l.some(p => p.status === 'batal') ? ', ' + l.filter(p => p.status === 'batal').length + ' batal' : '')), tabel(['ID', 'Pekurban', 'Hewan', 'Pengelolaan', '#Sisa', 'Status', 'Sales', ''], l.slice(0, batas).map(p => h('tr' + (p.status === 'batal' ? '.dibatalkan' : ''), null,
-      h('td', { 'data-l': 'ID' }, p.id), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', null, p.no_hp))),
-      h('td', { 'data-l': 'Hewan' }, h('span', null, p.kelas, h('small', null, p.jumlah))), h('td', { 'data-l': 'Pengelolaan' }, h('span', null, KELOLA[p.pengelolaan], (p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging) && h('small', null, p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging))),
-      h('td.angka', { 'data-l': 'Sisa tagihan' }, p.status === 'batal' ? '-' : rp(p.sisa)), h('td', { 'data-l': 'Status' }, tanda(p)), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.polos.kecil', { onclick: () => detail(p) }, 'Buka')))),
-      data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. Bagikan link form Anda, atau tekan Pesanan baru.'),
-      ...(l.length > batas ? [h('button.tbl.polos', { onclick: () => { batas += 50; isiTabel(); } }, 'Tampilkan lebih banyak')] : []));
+      (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)); if (!naik) l.reverse();
+    const hal = Math.min(halaman, Math.max(0, Math.ceil(l.length / perHal) - 1)), awal = hal * perHal, batal = l.filter(p => p.status === 'batal').length; halaman = hal;
+    const pindah = n => () => { halaman = hal + n; isiTabel(); wadah.scrollIntoView({ block: 'start' }); };
+    if (!l.length) return wadah.replaceChildren(h('div.kartu.kosong', null, data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. Bagikan link form Anda, atau tekan Pesanan baru.'));
+    wadah.replaceChildren(h('div.bingkai.daftar', null, h('div.gulir', null, h('table', null,
+      h('thead', null, h('tr', null, h('th', { 'aria-sort': naik ? 'ascending' : 'descending' }, h('button.urut', { title: 'Balik urutan', onclick: () => { naik = !naik; halaman = 0; isiTabel(); } }, 'ID ' + (naik ? '▲' : '▼'))), ['Waktu', 'Sales', 'Nama pequrban', 'Jenis HQ', 'Status', 'Kelola', 'Alamat/Request', 'Keterangan'].map(k => h('th', null, k)))),
+      h('tbody', null, l.slice(awal, awal + perHal).map(barisPesanan)))),
+      h('div.kaki', null, h('b', null, 'Menampilkan ' + (awal + 1) + '-' + Math.min(awal + perHal, l.length) + ' dari ' + l.length + (batal ? ' (' + batal + ' batal)' : '')),
+        l.length > perHal && h('div.baris', null, h('button.tbl.polos.kecil', { disabled: !hal, onclick: pindah(-1) }, 'Sebelumnya'), h('button.tbl.polos.kecil', { disabled: awal + perHal >= l.length, onclick: pindah(1) }, 'Berikutnya')))));
   }
   isiTabel();
   const link = saya.kode_sales ? alamatWeb + '?s=' + saya.kode_sales : '';
   const urlSalah = punya('admin') && (saya.url_web || '').replace(/\/*$/, '/') !== alamatWeb;
   return [urlSalah && h('div.info', null, 'Link bukti pesanan belum benar. Di Google Sheet, tab Pengaturan, isi url_web dengan ' + alamatWeb + ' lalu muat ulang halaman ini.'),
     link && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', { style: 'min-width:0' }, h('b', null, 'Link form untuk pekurban Anda'), h('div', { style: 'overflow-wrap:anywhere' }, link)), h('button.tbl.polos.kecil', { onclick: () => salin(link) }, 'Salin link'))),
-    h('div.saring', null, h('input', { type: 'search', placeholder: 'Cari ID, nama, atau HP', 'aria-label': 'Cari pesanan', value: saring.cari, oninput: ubah('cari') }),
+    h('div.kartu.saring', null, h('input', { type: 'search', placeholder: 'Cari ID, nama, atau HP', 'aria-label': 'Cari pesanan', value: saring.cari, oninput: ubah('cari') }),
       pilihan('', [['', 'Semua hewan'], ...data.kelas.map(k => k.kelas)], saring.kelas, { 'aria-label': 'Hewan', onchange: ubah('kelas') }),
       pilihan('', [['', 'Semua status'], 'DIPESAN', 'DIBAYAR', 'DICICIL', 'LUNAS', 'BATAL'], saring.status, { 'aria-label': 'Status', onchange: ubah('status') }),
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
+      pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
       punya('admin', 'panitia', 'sales') && h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru')), wadah].filter(Boolean);
 }
 async function salin(t, teks) { try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
@@ -136,7 +152,7 @@ async function ambilBukti(b) {
   const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime }));
   return f.mime === 'application/pdf' ? h('a.tbl.polos', { href: url, target: '_blank' }, 'Buka PDF') : h('img.bukti', { src: url, alt: 'Bukti transfer ' + rp(b.nominal) });
 }
-async function bukaBukti(b, kembali) { const el = await ambilBukti(b); dialog('Bukti transfer ' + rp(b.nominal), el, h('button.tbl.polos', { onclick: kembali }, 'Kembali')); }
+async function bukaBukti(b, kembali, teks) { const el = await ambilBukti(b); dialog('Bukti transfer ' + rp(b.nominal), el, h('button.tbl.polos', { onclick: kembali }, teks || 'Kembali')); }
 
 const opsiHewan = (nilai) => [['', 'Pilih'], ...data.kelas.filter(k => k.aktif).map(k => { const n = k.slot_per_ekor > 1 ? k.sisa_slot + ' bagian' : k.sisa_ekor; return [k.kelas, k.kelas + ' (sisa ' + n + ')', !k.sisa_slot && k.kelas !== nilai]; })];
 function pilihHewan(kelas, jumlah, sendiri) {
