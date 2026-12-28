@@ -130,7 +130,7 @@ function tabPesanan() {
         l.length > perHal && h('div.baris', null, h('button.tbl.polos.kecil', { disabled: !hal, onclick: pindah(-1) }, 'Sebelumnya'), h('button.tbl.polos.kecil', { disabled: awal + perHal >= l.length, onclick: pindah(1) }, 'Berikutnya')))));
   }
   isiTabel();
-  const link = saya.kode_sales ? alamatWeb + '?s=' + saya.kode_sales : '';
+  const link = saya.kode_sales && punya('admin', 'panitia', 'sales') ? alamatWeb + '?s=' + saya.kode_sales : '';
   const urlSalah = punya('admin') && (saya.url_web || '').replace(/\/*$/, '/') !== alamatWeb;
   return [urlSalah && h('div.info', null, 'Link bukti pesanan belum benar. Di Google Sheet, tab Pengaturan, isi url_web dengan ' + alamatWeb + ' lalu muat ulang halaman ini.'),
     link && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', { style: 'min-width:0' }, h('b', null, 'Link form untuk pekurban Anda'), h('div', { style: 'overflow-wrap:anywhere' }, link)), h('button.tbl.polos.kecil', { onclick: () => salin(link) }, 'Salin link'))),
