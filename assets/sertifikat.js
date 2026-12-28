@@ -17,11 +17,14 @@ async function gambarSertifikat(d) {
   const biasa = '# "Open Sans", sans-serif', tebal = '700 ' + biasa, tinta = '#1f1503';
   tulis(nama, 604, 81, 1180, '# "Berkshire Swash", Georgia, serif', '#4a4a4a');
   tulis('Tebar Qurban Bersama Al Hanif Al Atsariyah ' + d.tahun, 790, 33, 1100, tebal, tinta);
-  if (d.tanggal) tulis(d.tanggal, 1021, 31, 1000, biasa, tinta);
+  // Penanda abu-abu hanya muncul di contoh pada panel, tidak pernah di sertifikat pekurban.
+  const kosong = '#8a8a8a', tanggal = d.tanggal || (d.contoh && '(Tanggal belum diisi)'), ketua = d.ketua || (d.contoh && '(Nama ketua belum diisi)');
+  if (tanggal) tulis(tanggal, 1021, 31, 1000, biasa, d.tanggal ? tinta : kosong);
   tulis('Ketua Panitia', 1064, 31, 600, tebal, tinta);
   if (ttd) { const s = Math.min(420 / ttd.naturalWidth, 240 / ttd.naturalHeight), w = ttd.naturalWidth * s, t = ttd.naturalHeight * s;
     x.globalCompositeOperation = 'multiply'; x.drawImage(ttd, 985 - w / 2, 1180 - t / 2, w, t); x.globalCompositeOperation = 'source-over'; } // latar putih gambar tidak ikut menutupi
-  if (d.ketua) tulis(d.ketua, 1300, 35, 640, tebal, '#000');
+  if (!ttd && d.contoh) { x.save(); x.strokeStyle = kosong; x.lineWidth = 3; x.setLineDash([14, 10]); x.strokeRect(790, 1084, 420, 170); x.restore(); tulis('Tanda tangan dan stempel', 1179, 28, 400, biasa, kosong); }
+  if (ketua) tulis(ketua, 1300, 35, 640, tebal, d.ketua ? '#000' : kosong);
   return c;
 }
 const namaSertifikat = d => 'ID ' + d.id + ' ' + d.nama.replace(/[\\/:*?"<>|]+/g, '').trim() + ' - Qurban Bersama Alhanif ' + d.tahun;
