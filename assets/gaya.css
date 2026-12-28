@@ -104,3 +104,7 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 [data-tema=gelap] #menuId .hijau{color:#6fdcae}[data-tema=gelap] #menuId .jingga{color:#ffb38a}[data-tema=gelap] #menuId .merah{color:#ff9d9d}
 #menuId small{border-top:1px solid var(--garis);background:var(--dasar);color:var(--redup);text-align:center;text-transform:uppercase;font-style:italic;font-weight:700;font-size:.7rem;padding:9px 12px}
 .pn .daftar tbody tr.dipilih{background:var(--sorot)}.daftar tr.dipilih .idp{background:var(--utama);color:#fff}
+/* Kolom ID tetap di tempat saat tabel digeser ke samping */
+.daftar tbody tr{background:var(--kartu)}.daftar thead tr{background:var(--dasar)}
+.daftar th:first-child,.daftar td:first-child{position:sticky;left:0;z-index:2;background:inherit;box-shadow:1px 0 0 var(--garis),6px 0 8px -6px #0f172a40}
+@media(max-width:820px){.daftar th:first-child,.daftar td:first-child{padding-left:8px;padding-right:8px}}
