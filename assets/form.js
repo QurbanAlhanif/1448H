@@ -44,8 +44,8 @@
       const d = isian(form); if (d.request_daging === 'lain') d.request_daging = d.daging_lain; delete d.daging_lain;
       const r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref }));
       const link = 'pesanan.html?k=' + r.kode;
-      isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesanan no. ' + r.id + ' sudah diterima'), h('p', null, 'Simpan link bukti pesanan ini. Di sana ada informasi penting, pembayaran, dan status hewan qurban Anda.'),
-        info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + '\nNomor ID: ' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),
+      isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesanan ID#' + r.id + ' sudah diterima'), h('p', null, 'Simpan link bukti pesanan ini. Di sana ada informasi penting, pembayaran, dan status hewan qurban Anda.'),
+        info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + '\nID#' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),
         h('a.tbl' + (info.sales.no_wa ? '.polos' : ''), { href: link }, 'Buka bukti pesanan'), h('button.tbl.polos', { onclick: async () => { const u = new URL(link, location.href).href; try { await navigator.clipboard.writeText(u); pesan('Link disalin'); } catch (e) { prompt('Salin link ini:', u); } } }, 'Salin link')));
       scrollTo(0, 0);
     });

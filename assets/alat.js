@@ -26,7 +26,8 @@ function h(tag, atr, ...anak) {
 }
 const $ = s => document.querySelector(s);
 const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
-const tgl = (s, jam) => s ? new Date(s).toLocaleString('id-ID', Object.assign({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }, jam ? { hour: '2-digit', minute: '2-digit' } : {})) : '-';
+// 28/12/2026, atau 28/12/2026 13:41 bila jam diminta (waktu WIB)
+const tgl = (s, jam) => s ? new Date(s).toLocaleString('en-GB', Object.assign({ day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Jakarta' }, jam ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } : {})).replace(',', '') : '-';
 const acak = () => crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
 const urlAman = u => /^https?:\/\//i.test(u || '') ? u : null;
 const KELOLA = { panitia: 'Dikelola Al-Hanif, disembelih panitia', sendiri: 'Dikelola Al-Hanif, disembelih sendiri', kirim: 'Dikirim hidup', ambil: 'Diambil sendiri di kandang' };
