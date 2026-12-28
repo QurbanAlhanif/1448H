@@ -23,6 +23,7 @@
     const sapi = !!k && k.slot_per_ekor > 1, patungan = sapi && jumlah.querySelector('select').value === 'slot', sel = form.elements.pengelolaan;
     const opsi = bolehKelola(sapi, patungan), tanda = opsi.map(o => o[0]).join();
     if (sel.dataset.o !== tanda) { sel.replaceChildren(...pilihan('', [['', 'Pilih'], ...opsi], opsi.some(o => o[0] === kelola) ? kelola : '').children); sel.value = opsi.some(o => o[0] === kelola) ? kelola : ''; sel.dataset.o = tanda; }
+    form.elements.catatan.placeholder = patungan ? 'Contoh: mohon digabung dengan keluarga Pak Ahmad' : ''; // hanya sapi patungan yang bisa digabung
     ketKelola.textContent = patungan ? 'Sapi patungan selalu dikelola Al-Hanif.' : { kirim: 'Hewan dikirim H-1 dalam keadaan hidup untuk disembelih sendiri.', ambil: 'Hewan hidup diambil sendiri di kandang.' }[sel.value] || '';
     alamat.hidden = sel.value !== 'kirim'; alamat.querySelectorAll('textarea,input').forEach(e => { e.disabled = alamat.hidden; });
     const jatah = k && dikelola(sel.value) ? k.daging : null, kunci = jatah ? jatah.pilihan.join() : '';
@@ -59,7 +60,7 @@
     h('div.kartu', null, h('h2', null, 'Hewan qurban'), hewan, jumlah),
     h('div.kartu', null, h('h2', null, 'Pengelolaan'), bidang('Hewan akan', pilihan('pengelolaan', [['', 'Pilih']], '', { required: true })), ketKelola),
     daging, alamat,
-    h('div.kartu', null, bidang('Catatan', h('textarea', { name: 'catatan', maxlength: 500, placeholder: 'Contoh: mohon digabung dengan keluarga Pak Ahmad' }), 'Boleh dikosongkan.')),
+    h('div.kartu', null, bidang('Catatan', h('textarea', { name: 'catatan', maxlength: 500 }), 'Boleh dikosongkan.')),
     h('input.perangkap', { name: 'situs_web', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true' }), tombol));
   isi.replaceChildren(h('div', null, h('h1', null, 'Form pesanan qurban ' + info.tahun), h('p', null, 'Dilayani oleh ' + info.sales.nama)), form);
   atur();
