@@ -125,7 +125,7 @@ function pilihHewan(kelas, jumlah, sendiri) {
   sel.onchange = atur; atur(); return h('div.dua', null, bidang('Jenis hewan', sel), jml);
 }
 function formPesanan(p) {
-  const kunci = p && (p.id_hewan || p.waktu_label) && !punya('admin', 'panitia'), v = p || {}, ref = acak();
+  const kunci = !!p && !!(p.id_hewan || p.waktu_label) && !punya('admin', 'panitia'), v = p || {}, ref = acak();
   const alamat = h('div', { style: 'display:grid;gap:14px' }, bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400 }, v.alamat_kirim)), h('div.dua', null, bidang('Link Google Maps', h('input', { name: 'link_maps', value: v.link_maps || '' })), bidang('Waktu kirim', pilihan('tgl_kirim', [['', 'Belum ditentukan'], 'H-1', 'H-2'], v.tgl_kirim, { disabled: kunci }))));
   const kelola = pilihan('pengelolaan', [['', 'Pilih'], ...Object.entries(KELOLA)], v.pengelolaan, { required: true, disabled: kunci });
   const saran = h('datalist', { id: 'saranDaging' });
@@ -134,9 +134,14 @@ function formPesanan(p) {
     const opsi = bolehKelola(sapi, p ? !p.utuh : sapi && f.jumlah.value === 'slot'), tanda = opsi.map(o => o[0]).join(), lama = kelola.value;
     if (kelola.dataset.o !== tanda) { kelola.replaceChildren(...pilihan('', [['', 'Pilih'], ...opsi], opsi.some(o => o[0] === lama) ? lama : '').children); kelola.value = opsi.some(o => o[0] === lama) ? lama : ''; kelola.dataset.o = tanda; }
     saran.replaceChildren(...(k ? k.daging.pilihan : []).map(x => h('option', { value: x })));
+    daging.hidden = gabung.hidden = !['panitia', 'sendiri'].includes(kelola.value); notif.style.gridColumn = gabung.hidden ? '1 / -1' : '';
     alamat.hidden = kelola.value !== 'kirim'; alamat.querySelector('textarea').required = !alamat.hidden;
   };
   const inp = (n, atr) => h('input', Object.assign({ name: n, value: v[n] || '', disabled: kunci }, atr));
+  // Hanya berlaku bila hewan disembelih di Al-Hanif; server mengosongkannya untuk hewan yang dikirim hidup atau diambil sendiri.
+  const daging = bidang('Permintaan daging', inp('request_daging', { disabled: false, maxlength: 200, list: 'saranDaging', placeholder: 'Pilih atau ketik' }));
+  const gabung = bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi nama grup yang sama untuk pekurban yang minta satu sapi.');
+  const notif = bidang('WhatsApp notifikasi', inp('no_hp_notifikasi', { type: 'tel', disabled: false }), 'Isi bila kabar dikirim ke nomor lain.');
   const milik = !p && punya('admin', 'panitia') && orang.length ? bidang('Atas nama sales', pilihan('sales', orang.filter(o => o.aktif).map(o => [o.username, o.nama]), saya.username)) : null;
   formulir(p ? 'Ubah pesanan no. ' + p.id : 'Pesanan baru', 'Simpan', async d => {
     const r = p ? await panggil('ubahPesanan', Object.assign(d, { id: p.id })) : await panggil('tambahPesanan', Object.assign(d, { ref_klien: ref }));
@@ -146,8 +151,7 @@ function formPesanan(p) {
     h('div.dua', null, bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], v.sebutan, { required: true, disabled: kunci })), bidang('Nama lengkap', inp('nama_pequrban', { required: true, maxlength: 120 }))),
     h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }))),
     bidang('Alamat singkat', inp('alamat_singkat', { maxlength: 120, disabled: false })), !p && pilihHewan(), h('div.dua', null, bidang('Pengelolaan', kelola), bidang('Ongkir', inp('ongkir', { type: 'number', min: 0, value: v.ongkir || 0 }))), alamat,
-    saran, bidang('Permintaan daging', inp('request_daging', { disabled: false, maxlength: 200, list: 'saranDaging', placeholder: 'Pilih atau ketik' }), 'Untuk hewan yang dikelola Al-Hanif.'),
-    h('div.dua', null, bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi nama grup yang sama untuk pekurban yang minta satu sapi.'), bidang('WhatsApp notifikasi', inp('no_hp_notifikasi', { type: 'tel', disabled: false }), 'Isi bila kabar dikirim ke nomor lain.')),
+    saran, daging, h('div.dua', null, gabung, notif),
     bidang('Keterangan lain', h('textarea', { name: 'catatan', maxlength: 500, disabled: kunci }, v.catatan), 'Tampil juga di bukti pesanan pekurban.')].filter(Boolean)); dlg.querySelector('form').addEventListener('change', atur); atur();
 }
 function formJenis(p) {
