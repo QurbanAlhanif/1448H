@@ -73,9 +73,20 @@ function tabPesanan() {
 }
 async function salin(t, teks) { try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
+const hpLokal = n => String(n || '').replace(/^62/, '0');
+// Isi pesan WhatsApp "Bukti Pesan". Baris yang datanya kosong tidak ditampilkan.
+function isiBuktiPesan(p) {
+  const garis = '━━━━━━━━━━━━━━', baris = (label, nilai) => nilai ? label + ': ' + nilai : null;
+  const bayar = p.pembayaran.filter(b => b.status !== 'ditolak').map(b => 'Bayar: ' + rp(b.nominal) + (b.bank ? ' via ' + b.bank : '') + ', ' + tgl(b.tgl_transfer || b.waktu_unggah, 1) + (b.status === 'menunggu' ? ' (menunggu dicek)' : ''));
+  return ['*Bukti Pesan Qurban ' + saya.tahun + '*', '*Nomor ID: ' + p.id + '*', 'Tgl pesan: ' + tgl(p.waktu, 1), garis,
+    'Pequrban: *' + p.sebutan + ' ' + p.nama_pequrban + '*', baris('HP', hpLokal(p.no_hp)), 'Jenis HQ: *' + p.kelas + '*', 'Jumlah: *' + p.jumlah + '*', 'Harga: ' + rp(p.harga),
+    p.ongkir ? 'Ongkir: ' + rp(p.ongkir) : null, p.ongkir ? 'Total: ' + rp(p.tagihan) : null, baris('Kelola', KELOLA[p.pengelolaan]),
+    p.pengelolaan === 'kirim' ? baris('Alamat kirim', p.alamat_kirim) : null, p.pengelolaan === 'kirim' ? baris('Waktu kirim', p.tgl_kirim) : null,
+    baris('Req daging', p.request_daging), baris('Keterangan', p.catatan), 'Status: *' + p.status_bayar + '*', ...bayar, p.sisa > 0 ? 'Sisa: *' + rp(p.sisa) + '*' : null, garis,
+    p.link ? 'Cek pesanan dan bukti bayar:\n' + p.link + '\n' : null, '_Jazaakumullaahu khairan._', '', '*Sales: ' + p.nama_sales + '*', baris('WA', hpLokal(p.wa_sales))].filter(x => x !== null).join('\n');
+}
 function detail(p) {
   const aktif = p.status !== 'batal', tulis = p.boleh_ubah, bayar = tulis || punya('keuangan');
-  const wa = 'Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\nPesanan qurban no. ' + p.id + ' (' + p.kelas + ', ' + p.jumlah + ').\nTagihan: ' + rp(p.tagihan) + '\n' + (p.sisa > 0 ? 'Sisa: ' + rp(p.sisa) : 'Status: LUNAS') + (p.link ? '\n\nPantau pesanan di sini:\n' + p.link : '');
   const maps = urlAman(p.link_maps);
   dialog('Pesanan no. ' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi')),
     p.permintaan && ['menunggu', 'ditolak'].includes(p.permintaan.status) && h('div.info' + (p.permintaan.status === 'ditolak' ? '.salah' : ''), null, p.permintaan.status === 'menunggu' ? 'Penggantian ke ' + p.permintaan.kelas + ' menunggu persetujuan panitia.' : 'Penggantian ke ' + p.permintaan.kelas + ' ditolak: ' + p.permintaan.alasan_tolak),
@@ -84,7 +95,8 @@ function detail(p) {
     p.pembayaran.length && h('div', { style: 'display:grid;gap:10px' }, h('h2', null, 'Pembayaran'), p.pembayaran.map(b => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, rp(b.nominal) + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah) + (b.bank ? ' · ' + b.bank : ''), b.alasan_tolak && h('small', { style: 'display:block' }, 'Ditolak: ' + b.alasan_tolak)), h('span.baris', null, h('span.tanda.' + b.status, null, CEK[b.status]), b.ada_bukti && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaBukti(b, () => detail(p))) }, 'Bukti'))))),
     h('div.baris', null,
       aktif && bayar && h('button.tbl', { onclick: () => formBayar(p) }, 'Unggah bukti bayar'),
-      h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + (bayar ? '?text=' + encodeURIComponent(wa) : ''), target: '_blank', rel: 'noopener' }, 'Kirim WA'),
+      aktif && bayar && h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(isiBuktiPesan(p)), target: '_blank', rel: 'noopener' }, 'Kirim bukti pesan'),
+      h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'),
       aktif && !tulis && h('button.tbl.polos', { onclick: () => formKoreksi(p) }, 'Laporkan koreksi'),
       p.link && h('button.tbl.polos', { onclick: () => salin(p.link) }, 'Salin link pekurban'),
       aktif && tulis && h('button.tbl.polos', { onclick: () => formPesanan(p) }, 'Ubah data'), aktif && tulis && !mintaTunggu(p) && h('button.tbl.polos', { onclick: () => formJenis(p) }, 'Ganti jenis hewan'),
@@ -118,8 +130,9 @@ function formPesanan(p) {
   const inp = (n, atr) => h('input', Object.assign({ name: n, value: v[n] || '', disabled: kunci }, atr));
   const milik = !p && punya('admin', 'panitia') && orang.length ? bidang('Atas nama sales', pilihan('sales', orang.filter(o => o.aktif).map(o => [o.username, o.nama]), saya.username)) : null;
   formulir(p ? 'Ubah pesanan no. ' + p.id : 'Pesanan baru', 'Simpan', async d => {
-    if (p) await panggil('ubahPesanan', Object.assign(d, { id: p.id })); else await panggil('tambahPesanan', Object.assign(d, { ref_klien: ref }));
-    await selesai(p ? 'Perubahan tersimpan' : 'Pesanan tersimpan');
+    const r = p ? await panggil('ubahPesanan', Object.assign(d, { id: p.id })) : await panggil('tambahPesanan', Object.assign(d, { ref_klien: ref }));
+    await selesai(p ? 'Perubahan tersimpan' : 'Pesanan tersimpan. Kirim bukti pesannya ke pekurban.');
+    const baru = !p && data.pesanan.find(x => x.id === r.id); if (baru) detail(baru); // supaya bukti pesan bisa langsung dikirim
   }, ...[kunci && h('div.info', null, 'Hewan sudah dipasangkan. Yang bisa diubah: alamat, catatan daging, dan nomor HP.'), milik,
     h('div.dua', null, bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], v.sebutan, { required: true, disabled: kunci })), bidang('Nama lengkap', inp('nama_pequrban', { required: true, maxlength: 120 }))),
     h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }))),
