@@ -40,7 +40,7 @@ async function muat() {
 }
 // Data dimuat ulang tiap 3 menit dan saat kembali ke halaman ini, kecuali petugas sedang mengisi sesuatu.
 let sedangSegar = false;
-const sedangIsi = () => dlg.open || tab === 'info' || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+const sedangIsi = () => dlg.open || !!$('#menuId') || tab === 'info' || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
 async function segarkan(jeda) {
   if (sedangSegar || !waktuMuat || document.hidden || sedangIsi() || Date.now() - waktuMuat < jeda) return;
   const no = urutMuat; sedangSegar = true; // muat() setelah menyimpan selalu didahulukan
@@ -64,12 +64,47 @@ const tabel = (kepala, baris, kosong) => baris.length ? h('div.bingkai.tumpuk', 
 const tanda = p => p.status === 'batal' ? h('span.tanda.BATAL', null, 'BATAL') : h('span.tanda.' + p.status_bayar, null, p.status_bayar);
 const CEK = { menunggu: 'Menunggu cek mutasi', terverifikasi: 'Sudah dicek', ditolak: 'Ditolak' };
 
+// Yang boleh dilakukan pada satu pesanan; dipakai menu ID dan jendela detail supaya selalu sama.
+// Pesanan LUNAS terkunci: tidak bisa dibayar lagi, dan hanya admin atau panitia yang bisa mengubah atau membatalkannya.
+function izinPesanan(p) {
+  const aktif = p.status !== 'batal', lunas = p.status_bayar === 'LUNAS', kelola = punya('admin', 'panitia'), pegang = p.boleh_ubah || punya('keuangan');
+  return { aktif, kirimWa: aktif && pegang, bayar: aktif && pegang && !lunas, ubah: aktif && p.boleh_ubah && (!lunas || kelola), lapor: aktif && (!p.boleh_ubah || (lunas && !kelola)), kunci: aktif && lunas };
+}
+const waPesanan = (p, isi) => 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + (isi ? '?text=' + encodeURIComponent(isiBuktiPesan(p)) : '');
+// Menu di bawah nomor ID, seperti aplikasi 1447H.
+function tutupMenu() { const m = $('#menuId'); if (m) m.tutup(); }
+function menuPesanan(p, tombol) {
+  const lama = $('#menuId'), sama = lama && lama.pemilik === tombol; tutupMenu(); if (sama) return;
+  const z = izinPesanan(p), pilih = f => () => { m.tutup(); f(p); };
+  const butir = (kelas, teks, f) => h('button.' + kelas, { role: 'menuitem', onclick: pilih(f) }, teks);
+  const m = h('div', { id: 'menuId', role: 'menu', 'aria-label': 'Pesanan ID#' + p.id }, butir('biru', '📋 Detail', detail),
+    h('a.hijau', { role: 'menuitem', href: waPesanan(p, z.kirimWa), target: '_blank', rel: 'noopener', onclick: () => m.tutup() }, z.kirimWa ? 'Kirim WA' : 'Chat WA'),
+    z.ubah && butir('biru', 'Edit data', formPesanan), z.lapor && butir('biru', 'Laporkan koreksi', formKoreksi),
+    z.bayar && butir('jingga', 'Bayar', formBayar), z.ubah && butir('merah', 'Batalkan', formBatal),
+    (z.kunci || !z.aktif) && h('small', null, !z.aktif ? 'Dibatalkan' : z.ubah ? 'Sudah lunas' : 'Terkunci (lunas)'));
+  const luar = ev => { if (!m.contains(ev.target) && !tombol.contains(ev.target)) m.tutup(); };
+  const gulir = () => m.tutup();
+  const tuts = ev => {
+    if (ev.key === 'Escape') { m.tutup(); tombol.focus(); return; }
+    if (ev.key === 'Tab') return m.tutup();
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    ev.preventDefault(); const l = [...m.querySelectorAll('button,a')], i = l.indexOf(document.activeElement); l[(i + (ev.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus();
+  };
+  m.pemilik = tombol;
+  m.tutup = () => { m.remove(); tombol.setAttribute('aria-expanded', 'false'); tombol.closest('tr').classList.remove('dipilih'); removeEventListener('pointerdown', luar, true); removeEventListener('scroll', gulir, true); removeEventListener('resize', gulir); removeEventListener('keydown', tuts, true); };
+  document.body.append(m); tombol.setAttribute('aria-expanded', 'true'); tombol.closest('tr').classList.add('dipilih');
+  const r = tombol.getBoundingClientRect(), t = m.offsetHeight; // muncul ke atas bila di bawah tidak cukup tempat
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.top = (r.bottom + t + 12 > innerHeight && r.top - t - 6 > 0 ? r.top - t - 6 : r.bottom + 6) + 'px';
+  m.querySelector('button').focus({ preventScroll: true });
+  addEventListener('pointerdown', luar, true); addEventListener('scroll', gulir, true); addEventListener('resize', gulir); addEventListener('keydown', tuts, true);
+}
 // Satu baris tabel pesanan. Mengeklik baris membuka detailnya, kecuali yang diklik tautan atau teks sedang disorot.
 function barisPesanan(p) {
   const maps = p.pengelolaan === 'kirim' && urlAman(p.link_maps), bukti = p.pembayaran.filter(b => b.ada_bukti && b.status !== 'ditolak'), aktif = p.status !== 'batal';
   const lihat = ev => bukti.length > 1 ? detail(p) : sibuk(ev.target, 'Membuka…', () => bukaBukti(bukti[0], () => dlg.close(), 'Tutup'));
   return h('tr' + (aktif ? '' : '.dibatalkan'), { onclick: ev => { if (!ev.target.closest('a,button') && !String(getSelection())) detail(p); } },
-    h('td', null, h('button.idp', { 'aria-label': 'Buka pesanan ID#' + p.id, onclick: () => detail(p) }, p.id)), h('td.wkt', null, tgl(p.waktu, 1)), h('td', null, p.nama_sales),
+    h('td', null, h('button.idp', { 'aria-label': 'Menu pesanan ID#' + p.id, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: ev => menuPesanan(p, ev.currentTarget) }, p.id)), h('td.wkt', null, tgl(p.waktu, 1)), h('td', null, p.nama_sales),
     h('td.nm', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('a', { href: 'https://wa.me/' + p.no_hp, target: '_blank', rel: 'noopener', title: 'Chat WhatsApp' }, p.no_hp)),
     h('td', null, h('b', null, p.kelas), h('small', null, p.jumlah)),
     h('td.sts', null, tanda(p), aktif && p.sisa > 0 && p.status_bayar !== 'DIPESAN' && h('small', null, 'Sisa ' + rp(p.sisa)), bukti.length > 0 && h('button.tautan', { onclick: lihat }, '🔗 Bukti')),
@@ -131,21 +166,21 @@ function isiBuktiPesan(p) {
     '_Jazaakumullaahu khairan._', '', '*Sales: ' + p.nama_sales + '*', ...p.wa_sales.map(n => 'WA: ' + nomorCantik(n, p.nama_sales))].filter(x => x !== null).join('\n');
 }
 function detail(p) {
-  const aktif = p.status !== 'batal', tulis = p.boleh_ubah, bayar = tulis || punya('keuangan');
+  const aktif = p.status !== 'batal', z = izinPesanan(p);
   const maps = urlAman(p.link_maps), kirim = p.pengelolaan === 'kirim';
-  dialog('Pesanan ID#' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi')),
+  dialog('Pesanan ID#' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi'), z.kunci && h('small', null, z.ubah ? 'Sudah lunas' : 'Terkunci karena sudah lunas. Bila ada data yang salah, laporkan koreksi.')),
     p.permintaan && ['menunggu', 'ditolak'].includes(p.permintaan.status) && h('div.info' + (p.permintaan.status === 'ditolak' ? '.salah' : ''), null, p.permintaan.status === 'menunggu' ? 'Penggantian ke ' + p.permintaan.kelas + ' menunggu persetujuan panitia.' : 'Penggantian ke ' + p.permintaan.kelas + ' ditolak: ' + p.permintaan.alasan_tolak),
-    aktif && p.koreksi.map(k => h('div.info', null, 'Usulan koreksi ' + KOREKSI[k.kolom].toLowerCase() + ' dari ' + k.dilaporkan_oleh + ': ' + k.nilai_baru + (tulis ? '' : ' (menunggu persetujuan)'), tulis && h('div', { style: 'margin-top:8px' }, h('button.tbl.kecil', { onclick: () => putuskanKoreksi(p, k) }, 'Putuskan')))),
+    aktif && p.koreksi.map(k => h('div.info', null, 'Usulan koreksi ' + KOREKSI[k.kolom].toLowerCase() + ' dari ' + k.dilaporkan_oleh + ': ' + k.nilai_baru + (z.ubah ? '' : ' (menunggu persetujuan)'), z.ubah && h('div', { style: 'margin-top:8px' }, h('button.tbl.kecil', { onclick: () => putuskanKoreksi(p, k) }, 'Putuskan')))),
     h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Panggilan', p.nama_pendek], ['WhatsApp', p.no_hp], ['WhatsApp notifikasi', p.no_hp_notifikasi], ['Hewan', p.kelas + ', ' + p.jumlah], ['Pengelolaan', KELOLA[p.pengelolaan]], ['Alamat singkat', p.alamat_singkat], kirim && ['Alamat kirim', p.alamat_kirim], ['Peta', kirim && maps && h('a', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, 'Buka peta')], kirim && ['Waktu kirim', p.tgl_kirim], ['Permintaan daging', p.request_daging], ['Digabung dengan', p.grup], ['Catatan', p.catatan], ['Sales', p.nama_sales], ['Dipesan', tgl(p.waktu, 1)], ['Harga', rp(p.harga)], p.ongkir && ['Ongkir', rp(p.ongkir)], ['Sudah diterima', rp(p.terbayar)], ['Sisa', rp(p.sisa)]].filter(x => x && x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
     p.pembayaran.length && h('div', { style: 'display:grid;gap:10px' }, h('h2', null, 'Pembayaran'), p.pembayaran.map(b => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, rp(b.nominal) + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah, 1) + (b.bank ? ' · ' + b.bank : ''), b.alasan_tolak && h('small', { style: 'display:block' }, 'Ditolak: ' + b.alasan_tolak)), h('span.baris', null, h('span.tanda.' + b.status, null, CEK[b.status]), b.ada_bukti && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaBukti(b, () => detail(p))) }, 'Bukti'), punya('admin') && b.status !== 'menunggu' && h('button.tbl.polos.kecil', { onclick: () => formPeriksaUlang(p, b) }, 'Periksa ulang'))))),
     h('div.baris', null,
-      aktif && bayar && h('button.tbl', { onclick: () => formBayar(p) }, 'Unggah bukti bayar'),
-      aktif && bayar && h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(isiBuktiPesan(p)), target: '_blank', rel: 'noopener' }, 'Kirim bukti pesan'),
-      h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'),
-      aktif && !tulis && h('button.tbl.polos', { onclick: () => formKoreksi(p) }, 'Laporkan koreksi'),
+      z.bayar && h('button.tbl', { onclick: () => formBayar(p) }, 'Unggah bukti bayar'),
+      z.kirimWa && h('a.tbl.polos', { href: waPesanan(p, true), target: '_blank', rel: 'noopener' }, 'Kirim bukti pesan'),
+      h('a.tbl.polos', { href: waPesanan(p), target: '_blank', rel: 'noopener' }, 'Chat WA'),
+      z.lapor && h('button.tbl.polos', { onclick: () => formKoreksi(p) }, 'Laporkan koreksi'),
       p.link && h('button.tbl.polos', { onclick: () => salin(p.link) }, 'Salin link pekurban'),
-      aktif && tulis && h('button.tbl.polos', { onclick: () => formPesanan(p) }, 'Ubah data'), aktif && tulis && !mintaTunggu(p) && h('button.tbl.polos', { onclick: () => formJenis(p) }, 'Ganti jenis hewan'),
-      aktif && punya('admin', 'panitia') && h('button.tbl.polos', { onclick: ev => sibuk(ev.target, 'Menyimpan…', async () => { await panggil('tandaiLabel', { id: p.id, label: !p.waktu_label }); await selesai(p.waktu_label ? 'Tanda kalung dilepas' : 'Ditandai sudah dikalungi'); }) }, p.waktu_label ? 'Lepas tanda kalung' : 'Tandai sudah dikalungi'), aktif && tulis && h('button.tbl.bahaya', { onclick: () => formBatal(p) }, 'Batalkan pesanan')));
+      z.ubah && h('button.tbl.polos', { onclick: () => formPesanan(p) }, 'Ubah data'), z.ubah && !mintaTunggu(p) && h('button.tbl.polos', { onclick: () => formJenis(p) }, 'Ganti jenis hewan'),
+      aktif && punya('admin', 'panitia') && h('button.tbl.polos', { onclick: ev => sibuk(ev.target, 'Menyimpan…', async () => { await panggil('tandaiLabel', { id: p.id, label: !p.waktu_label }); await selesai(p.waktu_label ? 'Tanda kalung dilepas' : 'Ditandai sudah dikalungi'); }) }, p.waktu_label ? 'Lepas tanda kalung' : 'Tandai sudah dikalungi'), z.ubah && h('button.tbl.bahaya', { onclick: () => formBatal(p) }, 'Batalkan pesanan')));
 }
 async function ambilBukti(b) {
   const f = await panggil('lihatBukti', { id_bayar: b.id_bayar });
@@ -243,12 +278,13 @@ function putuskan(p) {
     h('p', null, 'Setelah disetujui, tagihan mengikuti harga baru dan hewan pengganti perlu diberi kalung baru.'), h('button.tbl', { onclick: kirim(true, 'Penggantian disetujui') }, 'Setujui'), bidang('Alasan bila ditolak', al), h('button.tbl.bahaya', { onclick: kirim(false, 'Permintaan ditolak') }, 'Tolak'));
 }
 const KOREKSI = { no_hp: 'Nomor WhatsApp', no_hp_notifikasi: 'WhatsApp notifikasi', alamat_singkat: 'Alamat singkat', alamat_kirim: 'Alamat kirim', link_maps: 'Link Google Maps' };
-const koreksiTunggu = () => data.pesanan.filter(p => p.boleh_ubah && p.status !== 'batal').flatMap(p => p.koreksi.map(k => [p, k]));
+const koreksiTunggu = () => data.pesanan.filter(p => izinPesanan(p).ubah).flatMap(p => p.koreksi.map(k => [p, k]));
 function formKoreksi(p) {
+  const lunas = p.status_bayar === 'LUNAS'; // pesanan lunas terkunci untuk sales, jadi panitia yang memutuskan
   const kini = h('small'), nilai = h('textarea', { name: 'nilai', required: true, maxlength: 500 });
   const sel = pilihan('kolom', [['', 'Pilih'], ...Object.entries(KOREKSI).filter(([k]) => p.pengelolaan === 'kirim' || !['alamat_kirim', 'link_maps'].includes(k))], '', { required: true, onchange: () => { kini.textContent = sel.value ? 'Sekarang: ' + (p[sel.value] || 'belum diisi') : ''; } });
-  formulir('Laporkan koreksi ID#' + p.id, 'Kirim laporan', async d => { await panggil('laporKoreksi', Object.assign(d, { id: p.id })); await selesai('Koreksi terkirim ke ' + p.nama_sales + ' dan panitia'); },
-    h('p', null, p.sebutan + ' ' + p.nama_pequrban + '. Data berubah setelah disetujui ' + p.nama_sales + ' atau panitia.'),
+  formulir('Laporkan koreksi ID#' + p.id, 'Kirim laporan', async d => { await panggil('laporKoreksi', Object.assign(d, { id: p.id })); await selesai('Koreksi terkirim ke ' + (lunas ? '' : p.nama_sales + ' dan ') + 'panitia'); },
+    h('p', null, p.sebutan + ' ' + p.nama_pequrban + '. Data berubah setelah disetujui ' + (lunas ? '' : p.nama_sales + ' atau ') + 'panitia.'),
     bidang('Data yang salah', sel), kini, bidang('Data yang benar', nilai), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 300, placeholder: 'Contoh: sudah dicek ke tetangganya' })));
 }
 function tabKoreksi() {
