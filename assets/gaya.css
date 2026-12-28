@@ -108,3 +108,9 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .daftar tbody tr{background:var(--kartu)}.daftar thead tr{background:var(--dasar)}
 .daftar th:first-child,.daftar td:first-child{position:sticky;left:0;z-index:2;background:inherit;box-shadow:1px 0 0 var(--garis),6px 0 8px -6px #0f172a40}
 @media(max-width:820px){.daftar th:first-child,.daftar td:first-child{padding-left:8px;padding-right:8px}}
+/* Foto hewan */
+.pq button.foto{font:inherit;text-align:left;width:100%;cursor:pointer;min-height:48px}
+.saringFoto{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}.petakFoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.petakFoto .kartu{align-content:space-between}
+.petakFoto .idp{cursor:default;min-height:0}.petakFoto .idp:hover{background:var(--sorot);color:var(--aksen)}
+.pilihLain{display:grid;gap:10px;max-height:240px;overflow:auto;border:1px solid var(--garis);border-radius:10px;padding:12px}
+@media(max-width:820px){.saringFoto{grid-template-columns:1fr 1fr}.saringFoto>:first-child{grid-column:1/-1}}

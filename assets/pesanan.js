@@ -25,8 +25,12 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, 'Bukti bayar ' + rp(b.nominal)), h('button.tutup', { 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')),
       f.mime === 'application/pdf' ? h('a.tbl.polos', { href: url, target: '_blank' }, 'Buka PDF') : h('img.bukti', { src: url, alt: 'Bukti bayar ' + rp(b.nominal) }))); dlg.showModal();
   });
-  // Urutan foto mengikuti cara pengelolaan. Tautan foto diisi server pada tahap berikutnya.
-  const tahap = p.kelola === 'sendiri' ? [['kandang', 'Foto di kandang'], ['hari_h', 'Foto hari H'], ['sembelih', 'Foto sembelih']] : { panitia: [['kandang', 'Foto di kandang'], ['hari_h', 'Foto hari H'], ['sembelih', 'Foto sembelih']], kirim: [['kandang', 'Foto di kandang'], ['kirim', 'Foto pengiriman']], ambil: [['kandang', 'Foto di kandang']] }[p.kelola] || [];
+  // Urutan foto mengikuti cara pengelolaan; fotonya dibuka lewat server memakai kode pesanan ini.
+  const tahap = (TAHAP_KELOLA[p.kelola] || []).map(t => [t, TAHAP[t]]);
+  const lihatFoto = (t, n) => ev => { const b = ev.currentTarget, ket = b.querySelector('small'), lama = ket.textContent; if (b.disabled) return; b.disabled = true; ket.textContent = 'Membuka…';
+    panggil('fotoPublik', { kode, tahap: t }).then(f => { const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime }));
+      dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, n), h('button.tutup', { 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), h('img.bukti', { src: url, alt: n + ' qurban ID#' + p.id }), h('a.tbl.polos', { href: url, download: 'Qurban ' + p.id + ' ' + n + '.jpg' }, 'Simpan foto'))); dlg.showModal(); })
+      .catch(e => pesan(e.message, 'salah')).finally(() => { b.disabled = false; ket.textContent = lama; }); };
   const foto = Object.fromEntries((p.foto || []).map(f => [f.tahap, f]));
 
   // Mengubah *tebal* dan alamat https menjadi elemen; teks lain dipasang apa adanya.
@@ -55,8 +59,8 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
       p.sisa > 0 && !p.batal && p.info_rekening && h('div.garis', null, label('Pembayaran ke', h('div.teks', null, kaya(p.info_rekening))))),
     ...p.pembayaran.map(b => h('section.abu.bayar', null, label('Tgl Bayar', h('b', null, tgl(b.tgl, 1))), label('Bank', h('b', null, b.bank || '-')), b.ada_bukti ? label('Bukti', h('button.tbl.kecil', { onclick: lihat(b) }, 'Lihat')) : h('div'),
       h('div.bawah', null, h('b', null, rp(b.nominal)), h('span.tanda.' + b.status, null, st[b.status])))),
-    !p.batal && h('section.hijau', null, h('h2', null, ikon('kamera'), 'Dokumentasi Qurban'), tahap.map(([k, n]) => { const f = foto[k], url = f && urlAman(f.url), dalam = [ikon(k === 'kirim' ? 'truk' : 'foto'), h('b', null, n), h('small', null, f ? tgl(f.waktu, 1) : 'Belum ada')];
-      return url ? h('a.foto', { href: url, target: '_blank', rel: 'noopener noreferrer' }, dalam) : h('div.foto.belum', null, dalam); })),
+    !p.batal && h('section.hijau', null, h('h2', null, ikon('kamera'), 'Dokumentasi Qurban'), tahap.map(([k, n]) => { const f = foto[k], dalam = [ikon(k === 'kirim' ? 'truk' : 'foto'), h('b', null, n), h('small', null, f ? tgl(f.waktu, 1) : 'Belum ada')];
+      return f ? h('button.foto', { type: 'button', onclick: lihatFoto(k, n) }, dalam) : h('div.foto.belum', null, dalam); })),
     !p.batal && h('section.kotak1.apit', null, h('div.lbl', null, 'Sertifikat'), urlAman(p.sertifikat) ? h('a.tbl.kecil', { href: p.sertifikat, target: '_blank', rel: 'noopener noreferrer' }, 'Lihat') : h('small', null, 'Belum terbit')),
     p.sales.no_wa && h('a.tbl.polos', { href: 'https://wa.me/' + p.sales.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum, saya ingin bertanya tentang pesanan qurban ID#' + p.id), target: '_blank', rel: 'noopener' }, ikon('wa'), 'Hubungi Sales (' + p.sales.nama + ')'),
     h('button.tbl.polos', { id: 'btnPasang', hidden: true }, 'Pasang di layar utama HP'),

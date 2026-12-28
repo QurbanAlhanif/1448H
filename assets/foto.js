@@ -1,0 +1,115 @@
+// Tab Foto di panel. Setiap foto masuk ke antrean di HP dulu, lalu dikirim; bila sinyal putus, foto menunggu dan dikirim lagi sendiri.
+// Antrean hanya berisi nomor pesanan dan fotonya, tanpa nama atau nomor HP pekurban.
+const Antrean = (() => {
+  let janji = null; const cadangan = new Map(); // dipakai bila penyimpanan HP tidak tersedia (mode samaran)
+  const buka = () => janji = janji || new Promise((ok, gagal) => {
+    const r = indexedDB.open('qurban-foto-' + CFG.TAHUN, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('foto', { keyPath: 'ref' }); r.onsuccess = () => ok(r.result); r.onerror = () => gagal(r.error);
+  });
+  const kerja = async (mode, fn) => { const db = await buka(); return new Promise((ok, gagal) => { const t = db.transaction('foto', mode), r = fn(t.objectStore('foto')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => gagal(t.error); }); };
+  return {
+    async simpan(x) { try { await kerja('readwrite', s => s.put(x)); cadangan.delete(x.ref); return true; } catch (e) { cadangan.set(x.ref, x); return false; } },
+    async hapus(ref) { cadangan.delete(ref); try { await kerja('readwrite', s => s.delete(ref)); } catch (e) {} },
+    async semua() { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} return [...l, ...cadangan.values()].filter(x => saya && x.username === saya.username).sort((a, b) => a.waktu - b.waktu); }
+  };
+})();
+let antreFoto = [], sedangKirim = false;
+const saringFoto = { tahap: '', cari: '', isi: 'belum', batas: 30 };
+const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].includes(t) && (punya('admin', 'panitia') || (p.milik && punya('sales')) || (t === 'kirim' && punya('pengiriman')));
+const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales') || t === 'kirim');
+const dalamAntrean = (id, t) => antreFoto.find(x => x.tahap === t && x.ids.includes(id));
+
+async function segarkanAntrean() { antreFoto = await Antrean.semua(); const w = $('#antreFoto'); if (w) isiAntrean(w); const n = $('#tabFoto'); if (n) n.textContent = namaTabFoto(); }
+const namaTabFoto = () => 'Foto hewan' + (antreFoto.length ? ' (' + antreFoto.length + ')' : '');
+// Mengirim satu per satu. Gangguan sinyal: berhenti dan dicoba lagi nanti. Ditolak server: ditandai, menunggu keputusan petugas.
+async function kirimAntrean(paksa) {
+  if (sedangKirim || !saya || !Sesi.ambil()) return;
+  sedangKirim = true; const siapa = saya.username; let berhasil = 0;
+  try {
+    await segarkanAntrean();
+    for (const x of antreFoto.slice()) {
+      if (x.galat && !paksa) continue;
+      try {
+        await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
+        await Antrean.hapus(x.ref); berhasil++;
+        x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; });
+      } catch (e) {
+        if (e.kode === 'SESI') { keluar(); pesan('Sesi berakhir. Masuk lagi, foto yang belum terkirim masih tersimpan.', 'salah'); break; }
+        if (e.kode === 'JARINGAN') break;
+        await Antrean.simpan(Object.assign(x, { galat: e.message }));
+      }
+      if (!saya || saya.username !== siapa || !Sesi.ambil()) break;
+    }
+  } finally { sedangKirim = false; }
+  if (!Sesi.ambil()) return;
+  await segarkanAntrean();
+  if (berhasil) { pesan(berhasil + ' foto terkirim'); const w = $('#daftarFoto'); if (w) w.isi(); }
+}
+addEventListener('online', () => kirimAntrean());
+setInterval(() => { if (antreFoto.some(x => !x.galat) && navigator.onLine) kirimAntrean(); }, 60e3);
+
+function isiAntrean(w) {
+  w.hidden = !antreFoto.length;
+  w.replaceChildren(h('div.baris', { style: 'justify-content:space-between' }, h('b', null, antreFoto.length + ' foto belum terkirim'), h('button.tbl.kecil', { onclick: ev => sibuk(ev.target, 'Mengirim…', () => kirimAntrean(true)) }, 'Kirim sekarang')),
+    h('small', null, 'Tersimpan di HP ini dan dikirim sendiri saat ada sinyal. Jangan hapus data browser sebelum semuanya terkirim.'),
+    ...antreFoto.map(x => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, x.ids.map(i => 'ID#' + i).join(', ') + ' · ' + TAHAP[x.tahap], x.galat && h('small', { style: 'display:block' }, 'Ditolak: ' + x.galat)),
+      h('button.tbl.polos.kecil', { onclick: () => { if (confirm('Buang foto ' + x.ids.map(i => 'ID#' + i).join(', ') + ' yang belum terkirim?')) Antrean.hapus(x.ref).then(segarkanAntrean).then(() => $('#daftarFoto') && $('#daftarFoto').isi()); } }, 'Buang'))));
+}
+
+function tabFoto() {
+  const tahap = tahapSaya(); if (!tahap.includes(saringFoto.tahap)) saringFoto.tahap = tahap[0];
+  const antre = h('div.kartu', { id: 'antreFoto', hidden: true }), wadah = h('div', { id: 'daftarFoto', style: 'display:grid;gap:12px' });
+  const ubah = k => ev => { saringFoto[k] = ev.target.value; saringFoto.batas = 30; isiDaftar(); };
+  function isiDaftar() {
+    const t = saringFoto.tahap, c = saringFoto.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
+    const tugas = data.pesanan.filter(p => bolehFoto(p, t)), sudah = p => !!p.foto[t] || !!dalamAntrean(p.id, t);
+    const l = tugas.filter(p => (saringFoto.isi === 'semua' || sudah(p) === (saringFoto.isi === 'sudah')) && (!c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c)));
+    wadah.replaceChildren(h('small', null, tugas.filter(sudah).length + ' dari ' + tugas.length + ' pesanan sudah difoto'),
+      l.length ? h('div.petakFoto', null, l.slice(0, saringFoto.batas).map(p => kartuFoto(p, t))) : h('div.kartu.kosong', null, tugas.length ? (saringFoto.isi === 'belum' && !c ? 'Semua sudah difoto untuk tahap ini.' : 'Tidak ada pesanan yang cocok.') : 'Belum ada pesanan untuk tahap ini.'),
+      l.length > saringFoto.batas ? h('button.tbl.polos', { onclick: () => { saringFoto.batas += 30; isiDaftar(); } }, 'Tampilkan lebih banyak') : '');
+  }
+  wadah.isi = isiDaftar; isiAntrean(antre); isiDaftar();
+  return [antre, h('div.kartu.saringFoto', null, bidang('Tahap foto', pilihan('', tahap.map(t => [t, TAHAP[t]]), saringFoto.tahap, { onchange: ubah('tahap') })),
+    bidang('Tampilkan', pilihan('', [['belum', 'Belum difoto'], ['sudah', 'Sudah difoto'], ['semua', 'Semua']], saringFoto.isi, { onchange: ubah('isi') })),
+    bidang('Cari', h('input', { type: 'search', placeholder: 'ID, nama, atau hewan', value: saringFoto.cari, oninput: ubah('cari') }))), wadah];
+}
+function kartuFoto(p, t) {
+  const f = p.foto[t], a = dalamAntrean(p.id, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
+  return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : 'Belum difoto')),
+    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''), p.pengelolaan === 'kirim' && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + (p.alamat_kirim || '-')))),
+    h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
+      f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
+      f && p.link && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
+      hapus && h('button.tbl.polos.kecil', { onclick: () => hapusFoto(p, t) }, 'Hapus')));
+}
+const pesanFoto = (p, t) => 'Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\nAlhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
+async function gambarFoto(aksi, isi, nama) {
+  const f = await panggil(aksi, isi);
+  return h('img.bukti', { src: URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime })), alt: nama });
+}
+async function bukaFoto(p, t) { const g = await gambarFoto('lihatFoto', { id: p.id, tahap: t }, TAHAP[t] + ' ID#' + p.id); dialog(TAHAP[t] + ' ID#' + p.id, h('small', null, 'Diambil ' + tgl(p.foto[t].waktu, 1) + ' oleh ' + p.foto[t].oleh), g); }
+function hapusFoto(p, t) {
+  const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menghapus…', async () => { await panggil('hapusFoto', { id: p.id, tahap: t }); delete p.foto[t]; dlg.close(); pesan('Foto dihapus dari halaman pekurban'); const w = $('#daftarFoto'); if (w) w.isi(); }) }, 'Hapus foto');
+  dialog('Hapus foto ID#' + p.id, h('p', null, TAHAP[t] + ' milik ' + p.sebutan + ' ' + p.nama_pequrban + ' tidak akan tampil lagi di halamannya. Berkasnya tetap ada di folder Drive.'), b);
+}
+function formFoto(p, t) {
+  const patungan = !p.utuh, lain = patungan ? data.pesanan.filter(q => q.id !== p.id && !q.utuh && q.kelas === p.kelas && bolehFoto(q, t)) : [];
+  const bobot = q => (p.grup && q.grup === p.grup ? 0 : 2) + (q.foto[t] || dalamAntrean(q.id, t) ? 1 : 0); lain.sort((a, b) => bobot(a) - bobot(b));
+  const lihat = h('img.bukti', { hidden: true, alt: 'Pratinjau foto' }); let siap = null, waktu = 0, url = '';
+  const f = formulir(TAHAP[t] + ' ID#' + p.id, 'Simpan foto', async () => {
+    const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
+    if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pekurban.');
+    const b = await siap; if (!b) throw new Error('Pilih fotonya dulu.');
+    const aman = await Antrean.simpan({ ref: acak(), username: saya.username, ids, tahap: t, waktu, base64: b.base64 });
+    await segarkanAntrean(); dlg.close(); const w = $('#daftarFoto'); if (w) w.isi();
+    kirimAntrean().then(() => { if (!antreFoto.some(x => x.ids.includes(p.id) && x.tahap === t)) return; // sudah terkirim
+      pesan(aman ? 'Foto belum terkirim, tetapi sudah tersimpan di HP ini' : 'Foto belum terkirim. Jangan tutup halaman ini.', aman ? '' : 'salah'); });
+  }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ' · ' + p.kelas + ', ' + p.jumlah), p.foto[t] && h('div.info', null, 'Foto baru akan menggantikan foto yang sekarang tampil.'),
+    bidang('Foto', h('input', { name: 'foto', type: 'file', accept: 'image/*', required: true, onchange: ev => {
+      const file = ev.target.files[0]; if (url) URL.revokeObjectURL(url); lihat.hidden = !file; siap = null; if (!file) return;
+      const kini = Date.now(); waktu = file.lastModified > kini - 6 * 864e5 && file.lastModified <= kini ? file.lastModified : kini; // jam foto diambil
+      url = lihat.src = URL.createObjectURL(file); siap = siapkanBerkas(file, true); siap.catch(e => pesan(e.message, 'salah'));
+    } }), 'Bisa langsung dari kamera atau dari galeri.'), lihat,
+    lain.length > 0 && h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Foto ini juga untuk'), h('small', null, 'Centang pekurban yang berbagi sapi yang sama, paling banyak 6 orang lagi.'),
+      h('div.pilihLain', null, lain.map(q => h('label.cek', null, h('input', { type: 'checkbox', name: 'lain', value: q.id }), h('span', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', { style: 'display:block' }, [q.grup, q.foto[t] ? 'sudah ada foto' : ''].filter(Boolean).join(' · '))))))));
+}

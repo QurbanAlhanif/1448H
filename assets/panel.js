@@ -30,7 +30,8 @@ async function mulai() {
   Object.keys(saring).forEach(k => { saring[k] = ''; }); orang = []; halaman = 0; naik = false;
   if (punya('sales') && !punya('admin', 'panitia', 'keuangan', 'pengiriman')) saring.sales = saya.username;
   tab = punya('keuangan') && !punya('admin', 'sales') ? 'periksa' : 'pesanan';
-  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat();
+  antreFoto = []; Object.assign(saringFoto, { tahap: '', cari: '', isi: 'belum', batas: 30 });
+  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat(); kirimAntrean(); // foto yang tertunda dari pemakaian sebelumnya
 }
 let urutMuat = 0, waktuMuat = 0;
 async function muat() {
@@ -55,10 +56,10 @@ document.addEventListener('visibilitychange', () => segarkan(30e3));
 function gambar() {
   const antre = data.pesanan.flatMap(p => p.pembayaran).filter(b => b.status === 'menunggu').length;
   const izin = data.pesanan.filter(mintaTunggu).length, usul = koreksiTunggu().length;
-  const t = [['pesanan', 'Pesanan'], punya('admin', 'panitia') && ['izin', 'Persetujuan' + (izin ? ' (' + izin + ')' : '')], punya('admin', 'panitia', 'sales') && ['koreksi', 'Koreksi data' + (usul ? ' (' + usul + ')' : '')], punya('admin', 'keuangan') && ['periksa', 'Periksa pembayaran' + (antre ? ' (' + antre + ')' : '')], punya('admin', 'panitia', 'keuangan', 'sales') && ['statistik', 'Statistik'], punya('admin', 'panitia') && ['stok', 'Harga dan stok'], punya('admin') && ['info', 'Informasi'], punya('admin') && ['pengguna', 'Pengguna']].filter(Boolean);
+  const t = [['pesanan', 'Pesanan'], punya('admin', 'panitia', 'sales', 'pengiriman') && ['foto', namaTabFoto()], punya('admin', 'panitia') && ['izin', 'Persetujuan' + (izin ? ' (' + izin + ')' : '')], punya('admin', 'panitia', 'sales') && ['koreksi', 'Koreksi data' + (usul ? ' (' + usul + ')' : '')], punya('admin', 'keuangan') && ['periksa', 'Periksa pembayaran' + (antre ? ' (' + antre + ')' : '')], punya('admin', 'panitia', 'keuangan', 'sales') && ['statistik', 'Statistik'], punya('admin', 'panitia') && ['stok', 'Harga dan stok'], punya('admin') && ['info', 'Informasi'], punya('admin') && ['pengguna', 'Pengguna']].filter(Boolean);
   isi.replaceChildren(h('div.judulHal', null, h('div', null, h('h1', null, 'Qurban Al-Hanif ' + saya.tahun), h('b', null, 'Yayasan Al-Hanif Cilegon')),
-    tab !== 'info' && h('div.baris', null, h('small', null, 'Data pukul ' + new Date(waktuMuat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')), h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Memuat…', muat) }, 'Perbarui'))), h('div.tabs', { role: 'tablist' }, t.map(([k, n]) => h('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; gambar(); } }, n))),
-    ...{ pesanan: tabPesanan, periksa: tabPeriksa, izin: tabIzin, koreksi: tabKoreksi, statistik: tabStatistik, stok: tabStok, info: tabInfo, pengguna: tabPengguna }[tab]());
+    tab !== 'info' && h('div.baris', null, h('small', null, 'Data pukul ' + new Date(waktuMuat).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':')), h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Memuat…', muat) }, 'Perbarui'))), h('div.tabs', { role: 'tablist' }, t.map(([k, n]) => h('button', { id: k === 'foto' && 'tabFoto', role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; gambar(); } }, n))),
+    ...{ pesanan: tabPesanan, foto: tabFoto, periksa: tabPeriksa, izin: tabIzin, koreksi: tabKoreksi, statistik: tabStatistik, stok: tabStok, info: tabInfo, pengguna: tabPengguna }[tab]());
 }
 const tabel = (kepala, baris, kosong) => baris.length ? h('div.bingkai.tumpuk', null, h('table', null, h('thead', null, h('tr', null, kepala.map(k => h('th' + (k[0] === '#' ? '.angka' : ''), null, k.replace('#', ''))))), h('tbody', null, baris))) : h('div.kartu.kosong', null, kosong);
 const tanda = p => p.status === 'batal' ? h('span.tanda.BATAL', null, 'BATAL') : h('span.tanda.' + p.status_bayar, null, p.status_bayar);

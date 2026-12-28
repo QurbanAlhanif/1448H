@@ -10,7 +10,7 @@ async function panggil(aksi, data) {
   try {
     const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil() }) });
     r = await res.json();
-  } catch (e) { throw new Error('Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); }
+  } catch (x) { const e = new Error('Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; throw e; }
   if (!r.ok) { const e = new Error(r.pesan); e.kode = r.kode; throw e; }
   return r.data;
 }
@@ -31,6 +31,9 @@ const tgl = (s, jam) => s ? new Date(s).toLocaleString('en-GB', Object.assign({ 
 const acak = () => crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
 const urlAman = u => /^https?:\/\//i.test(u || '') ? u : null;
 const KELOLA = { panitia: 'Dikelola Al-Hanif, disembelih panitia', sendiri: 'Dikelola Al-Hanif, disembelih sendiri', kirim: 'Dikirim hidup', ambil: 'Diambil sendiri di kandang' };
+// Tahap foto hewan, berbeda menurut cara pengelolaannya. Sama dengan TAHAP_KELOLA di server.
+const TAHAP = { kandang: 'Foto di kandang', hari_h: 'Foto hari H', sembelih: 'Foto sembelih', kirim: 'Foto pengiriman' };
+const TAHAP_KELOLA = { panitia: ['kandang', 'hari_h', 'sembelih'], sendiri: ['kandang', 'hari_h', 'sembelih'], kirim: ['kandang', 'kirim'], ambil: ['kandang'] };
 const dikelola = k => k === 'panitia' || k === 'sendiri';
 // Pilihan pengelolaan yang boleh untuk hewan ini.
 const bolehKelola = (sapi, patungan) => Object.entries(KELOLA).filter(([k]) => dikelola(k) || (k === 'kirim' ? !patungan : !sapi));
@@ -51,11 +54,11 @@ function pilihan(name, opsi, nilai, atr) {
 }
 const isian = form => Object.fromEntries(new FormData(form));
 // Foto dikecilkan di HP sebelum diunggah; PDF dikirim apa adanya.
-async function siapkanBerkas(f) {
-  if (!f || !f.size) throw new Error('Pilih foto bukti transfer.');
+async function siapkanBerkas(f, foto) {
+  if (!f || !f.size) throw new Error(foto ? 'Pilih fotonya dulu.' : 'Pilih foto bukti transfer.');
   let b = f;
-  if (f.type !== 'application/pdf') {
-    let img; try { img = await createImageBitmap(f); } catch (e) { throw new Error('Foto tidak bisa dibaca. Coba JPG, PNG, atau PDF.'); }
+  if (foto || f.type !== 'application/pdf') {
+    let img; try { img = await createImageBitmap(f); } catch (e) { throw new Error('Foto tidak bisa dibaca. Coba JPG' + (foto ? ' atau PNG.' : ', PNG, atau PDF.')); }
     const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = h('canvas', { width: Math.round(img.width * s), height: Math.round(img.height * s) });
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
     b = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
@@ -80,7 +83,7 @@ async function pasangAplikasi() {
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; siapkanPasang(); });
 addEventListener('appinstalled', () => { tawaran = null; siapkanPasang(); pesan('Aplikasi sudah terpasang'); });
-const tandaOffline = h('div.offline', { role: 'status', hidden: navigator.onLine }, 'Tidak ada internet. Data belum bisa dimuat atau disimpan.');
+const tandaOffline = h('div.offline', { role: 'status', hidden: navigator.onLine }, 'Tidak ada internet. Data belum bisa dimuat atau disimpan' + (document.body.classList.contains('pn') ? ', kecuali foto hewan yang menunggu di HP ini.' : '.'));
 document.querySelector('.kop').after(tandaOffline);
 addEventListener('offline', () => { tandaOffline.hidden = false; }); addEventListener('online', () => { tandaOffline.hidden = true; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
