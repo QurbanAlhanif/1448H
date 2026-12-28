@@ -10,7 +10,7 @@ function kodePesanan() {
   try { p = await panggil('buktiPesanan', { kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   const rinci = b => h('dl.rinci', null, b.filter(x => x && x[1]).map(([a, c]) => [h('dt', null, a), h('dd', null, c)]));
   const antara = { style: 'justify-content:space-between;flex-wrap:nowrap' };
-  const st = { menunggu: 'Menunggu verifikasi', terverifikasi: 'Diterima', ditolak: 'Belum cocok' }, maps = urlAman(p.link_maps);
+  const st = { menunggu: 'Sedang dicek panitia', terverifikasi: 'Sudah dicek', ditolak: 'Belum cocok' }, maps = urlAman(p.link_maps);
   const lihat = b => ev => sibuk(ev.target, 'Membuka…', async () => {
     const f = await panggil('buktiBayarPublik', { kode, id_bayar: b.id_bayar });
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime }));
@@ -27,7 +27,7 @@ function kodePesanan() {
       h('div', null, h('small', null, 'Nama pekurban'), h('h1', null, p.sebutan + ' ' + p.nama), h('small', null, 'WhatsApp ' + p.no_hp)), rinci([['Petugas sales', p.sales.nama]])),
     h('section.kartu', null, h('h2', null, 'Hewan qurban'), rinci([['Jenis hewan', p.kelas], ['Jumlah', p.jumlah], ['Pengelolaan', p.pengelolaan], p.kelola === 'kirim' && ['Alamat kirim', p.alamat_kirim], p.kelola === 'kirim' && ['Waktu kirim', p.tgl_kirim], ['Permintaan daging', p.request_daging], ['Keterangan lain', p.catatan]]),
       p.kelola === 'kirim' && maps && h('a.tbl.polos.kecil', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, 'Buka Google Maps')),
-    h('section.kartu', null, h('div.baris', antara, h('h2', null, 'Pembayaran'), h('span.tanda.' + p.status_bayar.split(' ')[0], null, p.status_bayar)),
+    h('section.kartu', null, h('div.baris', antara, h('h2', null, 'Pembayaran'), h('span.tanda.' + (p.batal ? 'BATAL' : p.status_bayar), null, p.batal ? 'BATAL' : p.status_bayar)),
       p.sisa > 0 && h('div', null, h('small', null, 'Sisa tagihan'), h('div.besar', null, rp(p.sisa))),
       rinci([['Harga', rp(p.harga)], p.ongkir && ['Ongkir', rp(p.ongkir)], p.ongkir && ['Total', rp(p.tagihan)], ['Sudah diterima', rp(p.terbayar)]]),
       p.sisa < 0 && h('p', null, 'Kelebihan bayar ' + rp(-p.sisa) + '. Silakan hubungi sales.'),

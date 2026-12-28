@@ -39,7 +39,8 @@ function gambar() {
     ...{ pesanan: tabPesanan, periksa: tabPeriksa, izin: tabIzin, statistik: tabStatistik, stok: tabStok, pengguna: tabPengguna }[tab]());
 }
 const tabel = (kepala, baris, kosong) => baris.length ? h('div.bingkai.tumpuk', null, h('table', null, h('thead', null, h('tr', null, kepala.map(k => h('th' + (k[0] === '#' ? '.angka' : ''), null, k.replace('#', ''))))), h('tbody', null, baris))) : h('div.kartu.kosong', null, kosong);
-const tanda = p => p.status === 'batal' ? h('span.tanda.batal', null, 'Batal') : h('span.tanda.' + p.status_bayar.split(' ')[0], null, p.status_bayar);
+const tanda = p => p.status === 'batal' ? h('span.tanda.BATAL', null, 'BATAL') : h('span.tanda.' + p.status_bayar, null, p.status_bayar);
+const CEK = { menunggu: 'Menunggu cek mutasi', terverifikasi: 'Sudah dicek', ditolak: 'Ditolak' };
 
 function tabPesanan() {
   const wadah = h('div', { style: 'display:grid;gap:12px' });
@@ -48,11 +49,11 @@ function tabPesanan() {
   function isiTabel() {
     const c = saring.cari.trim().toLowerCase();
     const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c)) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) &&
-      (saring.status === 'batal' ? p.status === 'batal' : p.status !== 'batal' && (!saring.status || p.status_bayar === saring.status))).reverse();
-    wadah.replaceChildren(h('small', null, l.length + ' pesanan'), tabel(['No.', 'Pekurban', 'Hewan', 'Pengelolaan', '#Sisa', 'Status', 'Sales', ''], l.slice(0, batas).map(p => h('tr' + (p.status === 'batal' ? '.mati' : ''), null,
+      (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)).reverse();
+    wadah.replaceChildren(h('small', null, l.filter(p => p.status !== 'batal').length + ' pesanan' + (l.some(p => p.status === 'batal') ? ', ' + l.filter(p => p.status === 'batal').length + ' batal' : '')), tabel(['No.', 'Pekurban', 'Hewan', 'Pengelolaan', '#Sisa', 'Status', 'Sales', ''], l.slice(0, batas).map(p => h('tr' + (p.status === 'batal' ? '.dibatalkan' : ''), null,
       h('td', { 'data-l': 'No.' }, p.id), h('td', { 'data-l': 'Pekurban' }, h('span', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', null, p.no_hp))),
       h('td', { 'data-l': 'Hewan' }, h('span', null, p.kelas, h('small', null, p.jumlah))), h('td', { 'data-l': 'Pengelolaan' }, h('span', null, KELOLA[p.pengelolaan], (p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging) && h('small', null, p.pengelolaan === 'kirim' ? p.alamat_kirim : p.request_daging))),
-      h('td.angka', { 'data-l': 'Sisa tagihan' }, rp(p.sisa)), h('td', { 'data-l': 'Status' }, tanda(p)), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.polos.kecil', { onclick: () => detail(p) }, 'Buka')))),
+      h('td.angka', { 'data-l': 'Sisa tagihan' }, p.status === 'batal' ? '-' : rp(p.sisa)), h('td', { 'data-l': 'Status' }, tanda(p)), h('td', { 'data-l': 'Sales' }, p.nama_sales), h('td', null, h('button.tbl.polos.kecil', { onclick: () => detail(p) }, 'Buka')))),
       data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. Bagikan link form Anda, atau tekan Pesanan baru.'),
       ...(l.length > batas ? [h('button.tbl.polos', { onclick: () => { batas += 50; isiTabel(); } }, 'Tampilkan lebih banyak')] : []));
   }
@@ -63,7 +64,7 @@ function tabPesanan() {
     link && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', { style: 'min-width:0' }, h('b', null, 'Link form untuk pekurban Anda'), h('div', { style: 'overflow-wrap:anywhere' }, link)), h('button.tbl.polos.kecil', { onclick: () => salin(link) }, 'Salin link'))),
     h('div.saring', null, h('input', { type: 'search', placeholder: 'Cari nomor, nama, atau HP', 'aria-label': 'Cari pesanan', value: saring.cari, oninput: ubah('cari') }),
       pilihan('', [['', 'Semua hewan'], ...data.kelas.map(k => k.kelas)], saring.kelas, { 'aria-label': 'Hewan', onchange: ubah('kelas') }),
-      pilihan('', [['', 'Semua status'], 'Belum bayar', 'Menunggu verifikasi', 'Dicicil', 'Lunas', ['batal', 'Dibatalkan']], saring.status, { 'aria-label': 'Status', onchange: ubah('status') }),
+      pilihan('', [['', 'Semua status'], 'DIPESAN', 'DIBAYAR', 'DICICIL', 'LUNAS', 'BATAL'], saring.status, { 'aria-label': 'Status', onchange: ubah('status') }),
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       punya('admin', 'panitia', 'keuangan') && pilihan('', [['', 'Semua sales'], ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       punya('admin', 'panitia', 'sales') && h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru')), wadah].filter(Boolean);
@@ -74,10 +75,10 @@ function detail(p) {
   const aktif = p.status !== 'batal', tulis = punya('admin', 'panitia', 'sales');
   const wa = 'Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\nPesanan qurban no. ' + p.id + ' (' + p.kelas + ', ' + p.jumlah + ').\nTagihan: ' + rp(p.tagihan) + '\n' + (p.sisa > 0 ? 'Sisa: ' + rp(p.sisa) : 'Status: LUNAS') + (p.link ? '\n\nPantau pesanan di sini:\n' + p.link : '');
   const maps = urlAman(p.link_maps);
-  dialog('Pesanan no. ' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.Dicicil', null, 'Sudah dikalungi')),
+  dialog('Pesanan no. ' + p.id, h('div.baris', null, tanda(p), p.id_hewan && h('span.tanda', null, 'Hewan ' + p.id_hewan), p.waktu_label && h('span.tanda.kalung', null, 'Sudah dikalungi')),
     p.permintaan && ['menunggu', 'ditolak'].includes(p.permintaan.status) && h('div.info' + (p.permintaan.status === 'ditolak' ? '.salah' : ''), null, p.permintaan.status === 'menunggu' ? 'Penggantian ke ' + p.permintaan.kelas + ' menunggu persetujuan panitia.' : 'Penggantian ke ' + p.permintaan.kelas + ' ditolak: ' + p.permintaan.alasan_tolak),
     h('dl.rinci', null, [['Pekurban', p.sebutan + ' ' + p.nama_pequrban], ['Panggilan', p.nama_pendek], ['WhatsApp', p.no_hp], ['WhatsApp notifikasi', p.no_hp_notifikasi], ['Hewan', p.kelas + ', ' + p.jumlah], ['Pengelolaan', KELOLA[p.pengelolaan]], ['Alamat singkat', p.alamat_singkat], ['Alamat kirim', p.alamat_kirim], ['Peta', maps && h('a', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, 'Buka peta')], ['Waktu kirim', p.tgl_kirim], ['Permintaan daging', p.request_daging], ['Digabung dengan', p.grup], ['Catatan', p.catatan], ['Sales', p.nama_sales], ['Dipesan', tgl(p.waktu, 1)], ['Harga', rp(p.harga)], p.ongkir && ['Ongkir', rp(p.ongkir)], ['Sudah diterima', rp(p.terbayar)], ['Sisa', rp(p.sisa)]].filter(x => x && x[1]).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
-    p.pembayaran.length && h('div', { style: 'display:grid;gap:10px' }, h('h2', null, 'Pembayaran'), p.pembayaran.map(b => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, rp(b.nominal) + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah) + (b.bank ? ' · ' + b.bank : ''), b.alasan_tolak && h('small', { style: 'display:block' }, 'Ditolak: ' + b.alasan_tolak)), h('span.baris', null, h('span.tanda.' + b.status, null, b.status), b.ada_bukti && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaBukti(b, () => detail(p))) }, 'Bukti'))))),
+    p.pembayaran.length && h('div', { style: 'display:grid;gap:10px' }, h('h2', null, 'Pembayaran'), p.pembayaran.map(b => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, rp(b.nominal) + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah) + (b.bank ? ' · ' + b.bank : ''), b.alasan_tolak && h('small', { style: 'display:block' }, 'Ditolak: ' + b.alasan_tolak)), h('span.baris', null, h('span.tanda.' + b.status, null, CEK[b.status]), b.ada_bukti && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaBukti(b, () => detail(p))) }, 'Bukti'))))),
     h('div.baris', null,
       aktif && h('button.tbl', { onclick: () => formBayar(p) }, 'Unggah bukti bayar'),
       h('a.tbl.polos', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(wa), target: '_blank', rel: 'noopener' }, 'Kirim WA'),
