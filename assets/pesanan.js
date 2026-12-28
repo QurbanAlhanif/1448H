@@ -31,6 +31,12 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     panggil('fotoPublik', { kode, tahap: t }).then(f => { const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime }));
       dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, n), h('button.tutup', { 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), h('img.bukti', { src: url, alt: n + ' qurban ID#' + p.id }), h('a.tbl.polos', { href: url, download: 'Qurban ' + p.id + ' ' + n + '.jpg' }, 'Simpan foto'))); dlg.showModal(); })
       .catch(e => pesan(e.message, 'salah')).finally(() => { b.disabled = false; ket.textContent = lama; }); };
+  const lihatSertifikat = ev => sibuk(ev.target, 'Membuka…', async () => {
+    const d = await panggil('sertifikatPublik', { kode }), c = await gambarSertifikat(d), jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+    const gambar = URL.createObjectURL(jpg), pdf = URL.createObjectURL(await pdfDariJpg(jpg, c.width, c.height)), nama = namaSertifikat(d);
+    dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, 'Sertifikat qurban'), h('button.tutup', { 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), h('img.bukti', { src: gambar, alt: 'Sertifikat qurban atas nama ' + d.sebutan + ' ' + d.nama }),
+      h('a.tbl', { href: pdf, download: nama + '.pdf' }, 'Simpan PDF'), h('a.tbl.polos', { href: gambar, download: nama + '.jpg' }, 'Simpan gambar'))); dlg.showModal();
+  });
   const foto = Object.fromEntries((p.foto || []).map(f => [f.tahap, f]));
 
   // Mengubah *tebal* dan alamat https menjadi elemen; teks lain dipasang apa adanya.
@@ -61,7 +67,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
       h('div.bawah', null, h('b', null, rp(b.nominal)), h('span.tanda.' + b.status, null, st[b.status])))),
     !p.batal && h('section.hijau', null, h('h2', null, ikon('kamera'), 'Dokumentasi Qurban'), tahap.map(([k, n]) => { const f = foto[k], dalam = [ikon(k === 'kirim' ? 'truk' : 'foto'), h('b', null, n), h('small', null, f ? tgl(f.waktu, 1) : 'Belum ada')];
       return f ? h('button.foto', { type: 'button', onclick: lihatFoto(k, n) }, dalam) : h('div.foto.belum', null, dalam); })),
-    !p.batal && h('section.kotak1.apit', null, h('div.lbl', null, 'Sertifikat'), urlAman(p.sertifikat) ? h('a.tbl.kecil', { href: p.sertifikat, target: '_blank', rel: 'noopener noreferrer' }, 'Lihat') : h('small', null, 'Belum terbit')),
+    !p.batal && h('section.kotak1.apit', null, h('div.lbl', null, 'Sertifikat'), p.sertifikat === 'terbit' ? h('button.tbl.kecil', { type: 'button', onclick: lihatSertifikat }, 'Lihat') : h('small', null, p.sertifikat ? 'Terbit setelah lunas' : 'Belum terbit')),
     p.sales.no_wa && h('a.tbl.polos', { href: 'https://wa.me/' + p.sales.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum, saya ingin bertanya tentang pesanan qurban ID#' + p.id), target: '_blank', rel: 'noopener' }, ikon('wa'), 'Hubungi Sales (' + p.sales.nama + ')'),
     h('button.tbl.polos', { id: 'btnPasang', hidden: true }, 'Pasang di layar utama HP'),
     h('footer', null, 'Qurban Bersama Al-Hanif (QuBAH) ' + p.tahun, h('br'), 'Dibuka pada: ' + tgl(new Date(), 1), h('br'), '© Yayasan Al-Hanif Cilegon')

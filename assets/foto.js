@@ -15,8 +15,8 @@ const Antrean = (() => {
 })();
 let antreFoto = [], sedangKirim = false;
 const saringFoto = { tahap: '', cari: '', isi: 'belum', batas: 30 };
-const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].includes(t) && (punya('admin', 'panitia') || (p.milik && punya('sales')) || (t === 'kirim' && punya('pengiriman')));
-const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales') || t === 'kirim');
+const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].includes(t) && (punya('admin', 'panitia', 'jurkam') || (p.milik && punya('sales')) || (t === 'kirim' && punya('pengiriman')));
+const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales', 'jurkam') || t === 'kirim');
 const dalamAntrean = (id, t) => antreFoto.find(x => x.tahap === t && x.ids.includes(id));
 
 async function segarkanAntrean() { antreFoto = await Antrean.semua(); const w = $('#antreFoto'); if (w) isiAntrean(w); const n = $('#tabFoto'); if (n) n.textContent = namaTabFoto(); }
@@ -76,7 +76,7 @@ function tabFoto() {
 function kartuFoto(p, t) {
   const f = p.foto[t], a = dalamAntrean(p.id, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
   return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : 'Belum difoto')),
-    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''), p.pengelolaan === 'kirim' && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + (p.alamat_kirim || '-')))),
+    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
     h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
       f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
       f && p.link && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
