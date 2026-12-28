@@ -215,7 +215,7 @@ function formPesanan(p) {
   const inp = (n, atr) => h('input', Object.assign({ name: n, value: v[n] || '', disabled: kunci }, atr));
   // Hanya berlaku bila hewan disembelih di Al-Hanif; server mengosongkannya untuk hewan yang dikirim hidup atau diambil sendiri.
   const daging = bidang('Permintaan daging', inp('request_daging', { disabled: false, maxlength: 200, list: 'saranDaging', placeholder: 'Pilih atau ketik' }));
-  const gabung = bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi nama grup yang sama untuk pekurban yang minta satu sapi.');
+  const gabung = bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi yang sama untuk pekurban satu sapi. Kode sapi seperti SE8 tampil di halaman pekurban; tulisan lain hanya dilihat petugas.');
   const notif = bidang('WhatsApp notifikasi', inp('no_hp_notifikasi', { type: 'tel', disabled: false }), 'Isi bila kabar dikirim ke nomor lain.');
   const milik = !p && punya('admin', 'panitia') && data.sales ? bidang('Atas nama sales', pilihan('sales', [...(punya('sales') ? [] : [['', 'Pilih']]), ...data.sales, ...(punya('sales') ? [] : [[saya.username, 'Tanpa sales (' + saya.nama + ')']])], punya('sales') ? saya.username : '', { required: true })) : null;
   formulir(p ? 'Ubah pesanan ID#' + p.id : 'Pesanan baru', 'Simpan', async d => {

@@ -51,7 +51,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section.apit', null, label('ID Qurban', h('div.kode', null, '#' + p.id)), label('Tgl Pesan', h('div.kode', null, tgl(p.waktu, 1)))),
     h('section', null, label('Petugas Sales', h('div', null, p.sales.nama || '-'))),
     h('section', null, label('Nama Pequrban', h('h1', null, h('span', null, p.sebutan), ' ' + p.nama), h('div.wa', null, ikon('wa'), p.no_hp))),
-    h('section.abu.apit', null, label('Jenis Hewan', h('b', null, hewan + ' ' + p.kelas)), label('Jumlah', h('b', null, p.jumlah))),
+    h('section.abu.apit', null, label('Jenis Hewan', h('b', null, hewan + ' ' + p.kelas)), label('Jumlah', h('b', null, p.jumlah)), p.grup && label('Grup', h('b', null, p.grup))),
     h('section.hijau', null, label('Metode Pengelolaan', h('div.cara', null, '"' + p.pengelolaan + '"')),
       p.request_daging && h('div.garis', null, label('Request Daging', h('i', null, p.request_daging))),
       p.kelola === 'kirim' && h('div.garis', null, label('Alamat Kirim', h('div', null, p.alamat_kirim || '-')), p.tgl_kirim && label('Waktu Kirim', h('div', null, p.tgl_kirim + ' Idul Adha')),
