@@ -21,10 +21,16 @@ function kodePesanan() {
   const tahap = p.kelola === 'sendiri' ? [['kandang', 'Foto di kandang'], ['hari_h', 'Foto hari H'], ['sembelih', 'Foto sembelih']] : { panitia: [['kandang', 'Foto di kandang'], ['hari_h', 'Foto hari H'], ['sembelih', 'Foto sembelih']], kirim: [['kandang', 'Foto di kandang'], ['kirim', 'Foto pengiriman']], ambil: [['kandang', 'Foto di kandang']] }[p.kelola] || [];
   const foto = Object.fromEntries((p.foto || []).map(f => [f.tahap, f]));
 
+  // Mengubah *tebal* dan alamat https menjadi elemen; teks lain dipasang apa adanya.
+  const kaya = t => t.split(/(\*[^*]+\*|https:\/\/[^\s<>"]+)/).filter(Boolean).map(x => /^\*[^*]+\*$/.test(x) ? h('b', null, x.slice(1, -1)) : /^https:/.test(x) ? h('a', { href: x, target: '_blank', rel: 'noopener noreferrer' }, x.replace('https://', '')) : x);
+  const info = p.info_penting || [], grup = /^https:\/\/chat\.whatsapp\.com\//.test(p.link_grup || '') && p.link_grup;
+
   isi.replaceChildren(...[
     p.batal && h('div.info.salah', null, 'Pesanan ini sudah dibatalkan.'),
     h('section.kartu', null, h('div.baris', antara, h('span', null, h('small', null, 'ID qurban'), h('div.besar', null, '#' + p.id)), h('span', { style: 'text-align:right' }, h('small', null, 'Tanggal pesan'), h('div', null, h('b', null, tgl(p.waktu, 1))))),
       h('div', null, h('small', null, 'Nama pekurban'), h('h1', null, p.sebutan + ' ' + p.nama), h('small', null, 'WhatsApp ' + p.no_hp)), rinci([['Petugas sales', p.sales.nama]])),
+    !p.batal && (info.length > 0 || grup) && h('section.kartu', null, h('h2', null, 'Informasi penting'), info.length > 0 && h('ul', { style: 'margin:0;padding-left:20px;display:grid;gap:8px;overflow-wrap:anywhere' }, info.map(t => h('li', null, kaya(t)))),
+      grup && h('a.tbl', { href: grup, target: '_blank', rel: 'noopener noreferrer' }, 'Gabung grup info qurban')),
     h('section.kartu', null, h('h2', null, 'Hewan qurban'), rinci([['Jenis hewan', p.kelas], ['Jumlah', p.jumlah], ['Pengelolaan', p.pengelolaan], p.kelola === 'kirim' && ['Alamat kirim', p.alamat_kirim], p.kelola === 'kirim' && ['Waktu kirim', p.tgl_kirim], ['Permintaan daging', p.request_daging], ['Keterangan lain', p.catatan]]),
       p.kelola === 'kirim' && maps && h('a.tbl.polos.kecil', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, 'Buka Google Maps')),
     h('section.kartu', null, h('div.baris', antara, h('h2', null, 'Pembayaran'), h('span.tanda.' + (p.batal ? 'BATAL' : p.status_bayar), null, p.batal ? 'BATAL' : p.status_bayar)),
