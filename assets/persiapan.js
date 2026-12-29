@@ -43,7 +43,7 @@ function tabSapi() {
   }
   isiDaftar();
   const ubah = k => ev => { s[k] = ev.target.value; isiDaftar(); };
-  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Pembagian sapi patungan'),
+  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Pembagian sapi patungan'), h('button.tbl.kecil', { onclick: dialogKelompok }, 'Lembar kelompok'),
       h('button.tbl.polos.kecil', { onclick: async () => { const t = teksKurang(); if (!t) return pesan('Tidak ada sapi yang kurang peserta'); try { await navigator.clipboard.writeText(t); pesan('Daftar kekurangan disalin, siap ditempel di WhatsApp'); } catch (e) { prompt('Salin teks ini:', t); } } }, 'Salin daftar kekurangan')),
     h('p', null, atur ? 'Centang pekurban, lalu pilih sapinya. Kode sapi juga tampil di halaman pekurban dan label kalung.' : 'Sapi yang masih kurang peserta bisa Anda tawarkan. Pembagiannya diatur panitia.')),
     h('div.kartu.saringKalung', null, bidang('Jenis sapi', pilihan('', [['', 'Semua'], ...data.kelas.filter(k => k.slot_per_ekor > 1).map(k => k.kelas)], s.kelas, { onchange: ubah('kelas') })),

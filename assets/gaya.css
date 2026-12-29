@@ -193,3 +193,8 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .kakiTag{background:var(--tim);color:#fff;font-weight:700;display:grid;min-height:0}.garisTag{align-self:end;border-bottom:.3cqw solid #111;margin:0 3cqw 5cqw}#ukurKalung .label.nt{height:700px}
 .titikTim{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--tim);margin-right:.4em}.contohTag{width:min(100%,380px);margin:auto}.contohTag .label{aspect-ratio:10/7;background:#fff;color:#111;outline:0}
 .kakiTag.tulis{background:#fff;color:#111;border-top:.3cqw solid var(--tim)}.kakiTag.tulis .pas{place-items:center start;padding-left:3cqw}
+
+/* Lembar kelompok sapi patungan */
+.contohKelompok img{width:100%;display:block;border-radius:8px}#cetak .halKelompok{display:grid;place-items:center;height:209.8mm;break-after:page;break-inside:avoid}#cetak .halKelompok:last-child{break-after:auto}#cetak .halKelompok img{width:285mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.urutSapi li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center}.urutSapi input{width:8.5em}
+.tayangSapi{position:fixed;inset:0;z-index:50;background:#0b1040;display:grid;place-items:center;border:0;padding:0;max-width:none;max-height:none;width:100vw;height:100vh}.tayangSapi:not([open]){display:none}.tayangSapi img{width:100vw;height:100vh;object-fit:contain}.tayangSapi button{position:absolute;top:12px;right:12px;opacity:.75}
