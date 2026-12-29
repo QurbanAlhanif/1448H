@@ -55,6 +55,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section.hijau', null, label('Metode Pengelolaan', h('div.cara', null, '"' + p.pengelolaan + '"')),
       p.request_daging && h('div.garis', null, label('Request Daging', h('i', null, p.request_daging))),
       p.kelola === 'kirim' && h('div.garis', null, label('Alamat Kirim', h('div', null, p.alamat_kirim || '-')), p.tgl_kirim && label('Waktu Kirim', h('div', null, p.tgl_kirim + ' Idul Adha')),
+        p.kirim && label('Status Pengiriman', h('b', null, p.kirim.status === 'terkirim' ? 'Sudah diterima ' + p.kirim.penerima + ', ' + tgl(p.kirim.waktu, 1) : 'Sedang diantar sejak ' + tgl(p.kirim.waktu, 1))),
         maps && h('a.tbl.polos.kecil', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, ikon('peta'), 'Google Maps'))),
     h('section', null, label('Keterangan Lain', h('div.teks', null, p.catatan || '-'))),
     !p.batal && (info.length > 0 || grup) && h('section.info', null, h('h2', null, 'Informasi Penting'), info.length > 0 && h('ul', null, info.map(t => h('li', null, kaya(t)))),
