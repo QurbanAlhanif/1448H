@@ -24,7 +24,7 @@ function bukaContoh(k) {
   if (!kode) return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesan lewat link sales'), h('p', null, 'Form pesanan dibuka dari link yang diberikan sales Anda. Mintalah link itu kepada sales atau panitia atau ', h('a', { href: './?s=AZ' }, 'klik disini'), '.')), h('a.tbl.polos', { href: 'panel.html' }, 'Masuk sebagai petugas'));
   let info;
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
-  if (!info.dibuka) return isi.replaceChildren(h('div.info', null, 'Form pesanan sedang ditutup. Silakan hubungi ' + info.sales.nama + '.'));
+  if (!info.dibuka) return isi.replaceChildren(h('div.info', null, (info.tutup && new Date(info.tutup) <= new Date() ? 'Pemesanan sudah ditutup pada ' + tgl(info.tutup, 1) + ' WIB.' : 'Form pesanan sedang ditutup.') + ' Silakan hubungi ' + info.sales.nama + '.'), info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa, target: '_blank', rel: 'noopener' }, 'Hubungi ' + info.sales.nama));
 
   const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {};
   const tombolSampul = k => sampul[k.kelas] = h('button.sampul', { type: 'button', 'aria-label': 'Lihat ' + k.foto.length + ' foto ' + k.kelas, onclick: () => bukaContoh(k) }, h('span', null, k.foto.length > 1 ? k.foto.length + ' foto' : 'Lihat'));
@@ -87,6 +87,6 @@ function bukaContoh(k) {
     daging, alamat,
     h('div.kartu', null, bidang('Catatan', h('textarea', { name: 'catatan', maxlength: 500 }), 'Boleh dikosongkan.')),
     h('input.perangkap', { name: 'situs_web', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true' }), tombol));
-  isi.replaceChildren(h('div', null, h('h1', null, 'Form pesanan qurban ' + info.tahun), h('p', null, 'Dilayani oleh ' + info.sales.nama)), form);
+  isi.replaceChildren(info.tutup ? h('div.barMundur', null, lencanaTutup(info.tutup), h('small', null, tgl(info.tutup, 1) + ' WIB')) : '', h('div', null, h('h1', null, 'Form pesanan qurban ' + info.tahun), h('p', null, 'Dilayani oleh ' + info.sales.nama)), form);
   atur();
 })();

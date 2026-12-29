@@ -66,6 +66,14 @@ async function siapkanBerkas(f, foto) {
   if (b.size > 5 * 1024 * 1024) throw new Error('Ukuran berkas maksimal 5 MB.');
   return { base64: await new Promise((r, x) => { const d = new FileReader(); d.onload = () => r(d.result.split(',')[1]); d.onerror = x; d.readAsDataURL(b); }) };
 }
+// Hitung mundur penutupan pesanan: hari menurut kalender WIB, lalu jam dan menit pada 24 jam terakhir.
+function sisaWaktu(t, kini = Date.now()) {
+  const ms = +new Date(t) - kini, hari = x => Math.floor((x + 7 * 36e5) / 864e5), menit = Math.ceil(ms / 6e4);
+  return ms <= 0 ? 'Pemesanan ditutup' : ms >= 864e5 ? hari(+new Date(t)) - hari(kini) + ' hari lagi' : menit >= 60 ? Math.floor(menit / 60) + ' jam lagi' : menit + ' menit lagi';
+}
+function isiMundur(el) { const ms = +new Date(el.dataset.tutup) - Date.now(), s = sisaWaktu(el.dataset.tutup); el.textContent = ms > 0 ? '⏳ Pemesanan tutup ' + s : s; el.classList.toggle('dekat', ms < 3 * 864e5); }
+function lencanaTutup(t) { const el = h('span.mundur', { 'data-tutup': t, title: 'Pemesanan ditutup ' + tgl(t, 1) + ' WIB' }); isiMundur(el); return el; }
+setInterval(() => document.querySelectorAll('.mundur').forEach(isiMundur), 30e3);
 document.querySelectorAll('[data-tahun]').forEach(e => { e.textContent = CFG.TAHUN; });
 
 /* ===== PWA: pasang di HP dan tanda offline ===== */
