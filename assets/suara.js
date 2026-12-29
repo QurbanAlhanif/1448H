@@ -24,7 +24,7 @@ function namaUcap(t) {
 // Satu potong ucapan untuk tiap pequrban, supaya nama tidak terpisah dari ID-nya. Sapi patungan bisa berisi beberapa nama.
 function teksPanggil(g) {
   const l = g.orang.map(a => 'Nomor I D, ' + terbilang(a.id) + '. ' + ((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.');
-  l[0] = 'Nomor antrean, ' + ({ D: 'dé', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
+  l[0] = 'Nomor antrian, ' + ({ D: 'dé', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
 }
 function bunyiBel() {
   try {
