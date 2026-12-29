@@ -1,8 +1,8 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
-const AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':6';
+const AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':7';
 const BERKAS = ['index.html', 'panel.html', 'pesanan.html', 'config.js', 'panel.webmanifest', 'pesanan.webmanifest', 'assets/gaya.css', 'assets/alat.js', 'assets/tema.js',
-  'assets/form.js', 'assets/foto.js', 'assets/panel.js', 'assets/sertifikat.js', 'assets/cetak.js', 'assets/kalung.js', 'assets/pesanan.js', 'ikon/ikon-192.png', 'ikon/logo.svg'];
+  'assets/form.js', 'assets/foto.js', 'assets/panel.js', 'assets/sertifikat.js', 'assets/cetak.js', 'assets/kalung.js', 'assets/ceklis.js', 'assets/pesanan.js', 'ikon/ikon-192.png', 'ikon/logo.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SIMPANAN).then(c => c.addAll(BERKAS.map(b => new Request(b, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith(AWALAN + ':') && n !== SIMPANAN).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
