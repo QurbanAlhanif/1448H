@@ -21,8 +21,11 @@ function namaUcap(t) {
     return (m[1].length > 1 && m[1] === m[1].toUpperCase() ? m[1][0] + m[1].slice(1).toLowerCase() : m[1]) + m[3];
   }).join(' ').replace(/\s+,/g, ',').replace(/(,\s*)+/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '');
 }
-// Tiap potong diucapkan terpisah supaya ada jeda seperti orang memanggil.
-const teksPanggil = g => ['Nomor antrean, ' + ({ D: 'dé', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '.', ...g.orang.flatMap(a => ['Nomor I D, ' + terbilang(a.id) + '.', ((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.'])];
+// Satu potong ucapan untuk tiap pequrban, supaya nama tidak terpisah dari ID-nya. Sapi patungan bisa berisi beberapa nama.
+function teksPanggil(g) {
+  const l = g.orang.map(a => 'Nomor I D, ' + terbilang(a.id) + '. ' + ((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.');
+  l[0] = 'Nomor antrean, ' + ({ D: 'dé', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
+}
 function bunyiBel() {
   try {
     belSuara = belSuara || new (window.AudioContext || window.webkitAudioContext)(); belSuara.resume(); const t = belSuara.currentTime + .05;
