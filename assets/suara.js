@@ -1,4 +1,4 @@
-// Suara panggilan antrean: nomor antrean, nomor ID, lalu nama pequrban. Pilihan suara diingat di perangkat ini.
+// Suara panggilan antrian: nomor antrian, nomor ID, lalu nama pequrban. Pilihan suara diingat di perangkat ini.
 const KUNCI_SUARA = 'qurban-suara', bacaSuara = () => { try { return JSON.parse(localStorage.getItem(KUNCI_SUARA)) || {}; } catch (e) { return {}; } };
 const daftarSuara = () => window.speechSynthesis ? speechSynthesis.getVoices() : [], bahasaKita = v => /^(id|in)([-_]|$)/i.test(v.lang);
 const suaraPria = v => /ardi|andika|\b(male|pria|laki)/i.test(v.name); // Ardi (Edge) dan Andika (Windows)
@@ -24,7 +24,7 @@ function namaUcap(t) {
 // Satu potong ucapan untuk tiap pequrban, supaya nama tidak terpisah dari ID-nya. Sapi patungan bisa berisi beberapa nama.
 function teksPanggil(g) {
   const l = g.orang.map(a => 'Nomor I D, ' + terbilang(a.id) + '. ' + ((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.');
-  l[0] = 'Nomor antrian, ' + ({ D: 'dé', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
+  l[0] = 'Nomor antrian, ' + ({ D: 'ka', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
 }
 function bunyiBel() {
   try {
@@ -44,5 +44,5 @@ function dialogSuara(g) {
   dialog('Atur suara panggilan', l.length ? bidang('Suara', pilihan('', l.map(v => [v.name, v.name.replace(/ - Indonesian.*$/, '') + (suaraPria(v) ? ' (pria)' : '')]), (l.find(v => v.name === s.nama) || l[0]).name, { onchange: ev => { s.nama = ev.target.value; simpan(); } })) : h('div.info.salah', null, h('b', null, 'Belum ada suara Bahasa Indonesia di browser ini. '), 'Karena itu nama dibaca dengan logat asing.'),
     !alami && h('p', null, 'Agar suaranya pria dan paling alami, buka panel ini di laptop dengan Microsoft Edge. Suara Ardi terpilih sendiri. Perlu internet.' + (l.length && !l.some(suaraPria) ? ' Di browser ini tidak ditemukan suara pria, jadi suara yang ada direndahkan nadanya.' : '') + (l.length ? '' : ' Google Chrome juga punya suara Indonesia. Di HP Android, pasang bahasa Indonesia di Setelan, bagian Text-to-speech.')),
     bidang('Kecepatan', pilihan('', [['0.8', 'Pelan'], ['0.9', 'Sedang'], ['1', 'Biasa']], String(s.laju || .9), { onchange: ev => { s.laju = Number(ev.target.value); simpan(); } })), h('label.cek', null, h('input', { type: 'checkbox', checked: s.bel !== false, onchange: ev => { s.bel = ev.target.checked; simpan(); } }), 'Bunyikan bel sebelum memanggil'),
-    h('small', null, 'Yang dibaca: ' + teksPanggil(contoh).join(' ').replace('dé', 'D').replace('ès', 'S')), h('button.tbl', { onclick: () => bunyikan(contoh, true) }, l.length ? '🔊 Coba suara' : '🔊 Bunyikan apa adanya'), h('small', null, 'Pengaturan ini hanya berlaku di perangkat ini. Suara yang memakai internet mengirim teks panggilan ke Google atau Microsoft untuk diucapkan.'));
+    h('small', null, 'Yang dibaca: ' + teksPanggil(contoh).join(' ').replace(', ka,', ', K,').replace('ès', 'S')), h('button.tbl', { onclick: () => bunyikan(contoh, true) }, l.length ? '🔊 Coba suara' : '🔊 Bunyikan apa adanya'), h('small', null, 'Pengaturan ini hanya berlaku di perangkat ini. Suara yang memakai internet mengirim teks panggilan ke Google atau Microsoft untuk diucapkan.'));
 }
