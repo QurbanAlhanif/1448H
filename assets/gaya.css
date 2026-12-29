@@ -173,3 +173,7 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .antre1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}.antre1>.baris{grid-column:1/-1}.antre1 small{display:block}.antre1.panggil{background:var(--ok2);border-radius:12px;padding:12px}
 .qrAntre svg{display:block;width:min(100%,320px);height:auto;margin:auto;background:#fff;border-radius:8px}
 .posterQr{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#000;background:#fff;text-align:center;display:grid;justify-items:center;gap:7mm}.posterQr h1{font-size:34pt;line-height:1.15}.posterQr p{font-size:18pt}.posterQr svg{width:120mm;height:120mm}.posterQr ol{font-size:16pt;text-align:left;margin:0;display:grid;gap:3mm}
+
+/* Distribusi daging */
+.tigaAngka{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:end}.penerima1{display:grid;gap:6px}.penerima1.beres{opacity:.75}
+.cetakBagi td{height:11mm}.cetakBagi td.ttd{width:38mm}

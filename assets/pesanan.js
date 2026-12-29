@@ -54,6 +54,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section.abu.apit', null, label('Jenis Hewan', h('b', null, hewan + ' ' + p.kelas)), label('Jumlah', h('b', null, p.jumlah)), p.grup && label('Grup', h('b', null, p.grup))),
     h('section.hijau', null, label('Metode Pengelolaan', h('div.cara', null, '"' + p.pengelolaan + '"')),
       p.request_daging && h('div.garis', null, label('Request Daging', h('i', null, p.request_daging))),
+      p.daging && h('div.garis', null, label('Status Daging', h('b', null, p.daging.diambil ? 'Sudah diambil ' + tgl(p.daging.diambil, 1) : 'Sudah siap diambil di ' + p.daging.lokasi), p.daging.siap && h('small', { style: 'display:block' }, 'Sejak ' + tgl(p.daging.siap, 1) + '. Mohon segera diambil dan sebutkan nomor ID.'))),
       p.kelola === 'kirim' && h('div.garis', null, label('Alamat Kirim', h('div', null, p.alamat_kirim || '-')), p.tgl_kirim && label('Waktu Kirim', h('div', null, p.tgl_kirim + ' Idul Adha')),
         p.kirim && label('Status Pengiriman', h('b', null, p.kirim.status === 'terkirim' ? 'Sudah diterima ' + p.kirim.penerima + ', ' + tgl(p.kirim.waktu, 1) : 'Sedang diantar sejak ' + tgl(p.kirim.waktu, 1))),
         maps && h('a.tbl.polos.kecil', { href: maps, target: '_blank', rel: 'noopener noreferrer' }, ikon('peta'), 'Google Maps'))),
