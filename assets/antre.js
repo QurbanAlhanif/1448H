@@ -17,11 +17,11 @@ async function muatAntre(w) {
   try { const d = await panggil('dataAntre'); if (no === sibukAntre) susunAntre(d); } catch (e) { if (e.kode === 'SESI') return keluar(); if (!isiAntre && w) w.replaceChildren(h('div.info.salah', null, e.message)); }
 }
 setInterval(() => { if (saya && tab === 'antre' && $('#wadahAntre') && !document.hidden && !dlg.open) muatAntre(); }, 15e3);
-async function kirimAntre(aksi, d) { sibukAntre++; try { susunAntre(await panggil(aksi, d)); sibukAntre++; } catch (e) { if (e.kode === 'SUDAH') await muatAntre(); throw e; } }
+async function kirimAntre(aksi, d) { sibukAntre++; try { susunAntre(await panggil(aksi, d)); sibukAntre++; if (isiAntre.wa && (d.ke || aksi === 'tambahAntre')) panggil('dorongWa').catch(() => {}); } catch (e) { if (e.kode === 'SUDAH') await muatAntre(); throw e; } }
 const tandaiAntre = (g, ke) => kirimAntre('tandaiAntre', { id_antrean: g.orang[0].id_antrean, dari: g.status, ke });
 function badanAntre() {
   const d = isiAntre, tbl = (teks, f, kelas = '.polos') => h('button.tbl.kecil' + kelas, { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', f) }, teks);
-  const orang = g => h('div', null, g.orang.map(a => h('div', null, h('b', null, a.sebutan + ' ' + a.nama), h('small', null, 'ID#' + a.id + ' · ' + a.kelas + (a.grup && kodeSapi(a.grup) ? ' ' + a.grup : '') + ' · ' + (a.keperluan === 'sembelih' ? 'menyembelih sendiri' : 'melihat') + (a.batal ? ' · PESANAN DIBATALKAN' : '')), g.status === 'menunggu' && a.diingatkan === 'wa' && h('small', null, 'Pengingat WA dikirim'), g.status === 'menunggu' && a.diingatkan === 'gagal' && h('small', null, 'Pengingat WA tidak terkirim'))));
+  const orang = g => h('div', null, g.orang.map(a => h('div', null, h('b', null, a.sebutan + ' ' + a.nama), h('small', null, 'ID#' + a.id + ' · ' + a.kelas + (a.grup && kodeSapi(a.grup) ? ' ' + a.grup : '') + ' · ' + (a.keperluan === 'sembelih' ? 'menyembelih sendiri' : 'melihat') + (a.batal ? ' · PESANAN DIBATALKAN' : '')), g.status === 'dipanggil' && a.diingatkan === 'panggil' && h('small', null, 'WA panggilan dikirim'), g.status === 'dipanggil' && a.diingatkan === 'gagal' && h('small', null, 'WA panggilan tidak terkirim'), g.status === 'menunggu' && a.diingatkan === 'wa' && h('small', null, 'Pengingat WA dikirim'), g.status === 'menunggu' && a.diingatkan === 'gagal' && h('small', null, 'Pengingat WA tidak terkirim'))));
   const baris = (g, ...tombol) => h('div.antre1' + (g.status === 'dipanggil' ? '.panggil' : '.garis'), null, h('div.nomorKecil', null, g.label), orang(g), tombol.length > 0 && h('div.baris', null, tombol));
   const lepas = g => h('button.tbl.polos.kecil', { onclick: () => dialog('Batalkan antrean ' + g.label, h('p', null, 'Pilih pekurban yang keluar dari antrean.'), g.orang.map(a => tbl(a.sebutan + ' ' + a.nama + ' (ID#' + a.id + ')', async () => { await kirimAntre('tandaiAntre', { id_antrean: a.id_antrean, dari: g.status, ke: 'batal' }); dlg.close(); }, '.bahaya')).flat()) }, 'Batalkan');
   const kolom = j => {
@@ -35,14 +35,14 @@ function badanAntre() {
   };
   return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran lewat QR ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Pekurban bisa mendaftar dengan scan QR di lokasi.' : 'Petugas tetap bisa menambahkan pekurban dan memanggil.')),
       h('div.baris', null, d.kode && h('button.tbl.polos.kecil', { onclick: dialogQr }, 'Lihat dan cetak QR'), tbl(d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran', () => kirimAntre('aturAntre', { buka: !d.buka }), d.buka ? '.polos' : ''), h('button.tbl.polos.kecil', { onclick: tambahAntre }, 'Tambah pekurban'), h('button.tbl.polos.kecil', { onclick: () => dialogSuara() }, 'Atur suara'))),
-      !d.wa && h('div.info', null, 'Pengiriman WhatsApp otomatis belum aktif, jadi pengingat tidak terkirim.')),
+      !d.wa && h('div.info', null, 'Pengiriman WhatsApp otomatis belum aktif, jadi pengingat dan panggilan tidak terkirim.')),
     h('div.jalurAntre', null, kolom('D'), kolom('S')),
     punya('admin', 'panitia') && d.daftar.length > 0 && h('div', null, h('button.tbl.polos.kecil', { onclick: () => { const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Mengosongkan…', async () => { await kirimAntre('aturAntre', { kosongkan: true }); dlg.close(); pesan('Antrean dikosongkan'); }) }, 'Ya, kosongkan'); dialog('Kosongkan antrean', h('p', null, 'Semua nomor dihapus dari antrean, dan nomor berikutnya mulai lagi dari 1. Pakai setelah percobaan atau sebelum hari baru.'), b); } }, 'Kosongkan antrean'))].filter(Boolean);
 }
 function tambahAntre() {
   const siapa = h('small', { role: 'status' }), cari = ev => { const n = Number(ev.target.value.replace(/\D/g, '')), p = n && data.pesanan.find(x => Number(x.id) === n); siapa.textContent = p ? p.sebutan + ' ' + p.nama_pequrban + ', ' + p.kelas + (dikelola(p.pengelolaan) ? '' : ' (tidak disembelih di Al-Hanif)') : n ? 'ID tidak ditemukan' : ''; };
   formulir('Tambah ke antrean', 'Tambahkan', async d => { await kirimAntre('tambahAntre', d); dlg.close(); pesan('Pekurban masuk antrean'); }, bidang('Nomor ID qurban', h('input', { name: 'id', required: true, inputmode: 'numeric', oninput: cari })), siapa,
-    bidang('Keperluan', pilihan('keperluan', [['sembelih', 'Menyembelih sendiri'], ['lihat', 'Melihat penyembelihan']], 'sembelih')), h('small', null, 'Pengingat dikirim ke nomor WhatsApp di pesanannya.'));
+    bidang('Keperluan', pilihan('keperluan', [['sembelih', 'Menyembelih sendiri'], ['lihat', 'Melihat penyembelihan']], 'sembelih')), h('small', null, 'Pengingat dan panggilan dikirim ke nomor WhatsApp di pesanannya.'));
 }
 function dialogQr() {
   const baru = h('button.tbl.polos', { onclick: () => { if (confirm('Buat QR baru? QR yang sudah dicetak tidak bisa dipakai lagi.')) sibuk(baru, 'Membuat…', async () => { await kirimAntre('aturAntre', { kode_baru: true }); dialogQr(); }); } }, 'Buat QR baru');
