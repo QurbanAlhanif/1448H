@@ -1,3 +1,24 @@
+// Foto contoh hewan: digeser dengan jari, tombol, atau panah papan ketik. Foto yang sudah dimuat disimpan selama halaman terbuka.
+const contohMuat = {};
+const muatContoh = id => contohMuat[id] = contohMuat[id] || panggil('fotoContoh', { id_foto: id }).then(f => URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime }))).catch(e => { delete contohMuat[id]; throw e; });
+function bukaContoh(k) {
+  const n = k.foto.length, hitung = h('small', { 'aria-live': 'polite' }), titik = h('div.titik', { 'aria-hidden': 'true' }, k.foto.map(() => h('i')));
+  const slide = k.foto.map((id, i) => h('div.slide', { role: 'group', 'aria-label': 'Foto ' + (i + 1) + ' dari ' + n }));
+  const rel = h('div.rel', { tabindex: 0, 'aria-label': 'Foto ' + k.kelas, onscroll: () => tandai() }, slide);
+  const isiSlide = i => {
+    const s = slide[i]; if (!s || s.dataset.m) return; s.dataset.m = 1; s.replaceChildren(h('small', null, 'Memuat foto…'));
+    muatContoh(k.foto[i]).then(u => s.replaceChildren(h('img', { src: u, alt: 'Contoh ' + k.kelas + ', foto ' + (i + 1) })), e => { delete s.dataset.m; s.replaceChildren(h('small', null, e.message), h('button.tbl.polos.kecil', { type: 'button', onclick: () => isiSlide(i) }, 'Coba lagi')); });
+  };
+  let kini = -1;
+  const tandai = () => { const i = Math.max(0, Math.min(n - 1, Math.round(rel.scrollLeft / (rel.clientWidth || 1)))); if (i === kini) return; kini = i;
+    hitung.textContent = (i + 1) + ' dari ' + n; [...titik.children].forEach((t, j) => t.classList.toggle('kini', j === i)); mundur.disabled = !i; maju.disabled = i === n - 1; isiSlide(i); isiSlide(i + 1); };
+  const ke = i => rel.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * rel.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const mundur = h('button.geser.kiri', { type: 'button', 'aria-label': 'Foto sebelumnya', onclick: () => ke(kini - 1) }, '‹'), maju = h('button.geser.kanan', { type: 'button', 'aria-label': 'Foto berikutnya', onclick: () => ke(kini + 1) }, '›');
+  const d = h('dialog.contohHewan', { 'aria-label': 'Foto ' + k.kelas, onclose: () => d.remove(), onclick: ev => { if (ev.target === d) d.close(); }, onkeydown: ev => { const a = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (a) { ev.preventDefault(); ke(kini + a); } } },
+    h('div.isi', null, h('div.judul', null, h('div', null, h('h2', null, k.kelas), h('small', null, k.berat)), h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => d.close() }, '×')),
+      h('div.bingkaiRel', null, rel, n > 1 && [mundur, maju]), n > 1 && h('div.kakiRel', null, titik, hitung), h('small', null, 'Foto hanya gambaran ukuran dan bentuk. Hewan Anda bisa berbeda warna dan rupanya.')));
+  document.body.append(d); d.showModal(); tandai();
+}
 (async () => {
   const isi = $('#isi'), kode = new URLSearchParams(location.search).get('s') || '', ref = acak();
   if (!kode) return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesan lewat link sales'), h('p', null, 'Form pesanan dibuka dari link yang diberikan sales Anda. Mintalah link itu kepada sales atau panitia atau ', h('a', { href: './?s=AZ' }, 'klik disini'), '.')), h('a.tbl.polos', { href: 'panel.html' }, 'Masuk sebagai petugas'));
@@ -5,16 +26,20 @@
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   if (!info.dibuka) return isi.replaceChildren(h('div.info', null, 'Form pesanan sedang ditutup. Silakan hubungi ' + info.sales.nama + '.'));
 
-  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small');
+  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {};
+  const tombolSampul = k => sampul[k.kelas] = h('button.sampul', { type: 'button', 'aria-label': 'Lihat ' + k.foto.length + ' foto ' + k.kelas, onclick: () => bukaContoh(k) }, h('span', null, k.foto.length > 1 ? k.foto.length + ' foto' : 'Lihat'));
   [...new Set(info.kelas.map(k => k.jenis))].forEach(j => {
     hewan.append(h('h3', null, j));
     info.kelas.filter(k => k.jenis === j).forEach(k => {
       const habis = !k.bisa_slot && !k.bisa_utuh, sapi = k.slot_per_ekor > 1;
-      hewan.append(h('label.opsi' + (habis ? '.habis' : ''), null, h('input', { type: 'radio', name: 'kelas', value: k.kelas, required: true, disabled: habis }),
+      const baris = (tag, ...awal) => h(tag + (habis ? '.habis' : ''), null, ...awal, h('input', { type: 'radio', name: 'kelas', value: k.kelas, required: true, disabled: habis }),
         h('span', null, h('b', null, k.kelas), h('small', null, k.berat)),
-        h('span.hrg', null, habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), !habis && sapi && h('small', null, 'per orang'))));
+        h('span.hrg', null, habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), !habis && sapi && h('small', null, 'per orang')));
+      hewan.append(k.foto && k.foto.length ? h('div.opsi.berfoto', null, tombolSampul(k), baris('label.isiOpsi')) : baris('label.opsi'));
     });
   });
+  // Foto hanya gambaran ukuran dan bentuk: membukanya tidak memilih hewan dan tidak ikut terkirim.
+  if (Object.keys(sampul).length) panggil('sampulContoh').then(r => Object.entries(r).forEach(([k, m]) => { if (sampul[k]) sampul[k].prepend(h('img', { src: 'data:image/jpeg;base64,' + m, alt: '' })); })).catch(() => {});
   const atur = () => {
     const k = info.kelas.find(x => x.kelas === (form.elements.kelas.value)), kelola = form.elements.pengelolaan.value;
     const lama = jumlah.querySelector('select');
