@@ -22,9 +22,10 @@ function namaUcap(t) {
   }).join(' ').replace(/\s+,/g, ',').replace(/(,\s*)+/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '');
 }
 // Satu potong ucapan untuk tiap pequrban, supaya nama tidak terpisah dari ID-nya. Sapi patungan bisa berisi beberapa nama.
-function teksPanggil(g) {
+// Huruf K: suara Microsoft (Edge) membaca "K" dengan benar tetapi "ka" keliru, sedangkan suara Google memakai "ka".
+function teksPanggil(g, v) {
   const l = g.orang.map(a => 'Nomor I D, ' + terbilang(a.id) + '. ' + ((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.');
-  l[0] = 'Nomor antrian, ' + ({ D: 'ka', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Terima kasih.'; return l;
+  l[0] = 'Nomor antrian, ' + ({ D: v && /microsoft/i.test(v.name) ? 'K' : 'ka', S: 'ès' }[g.jalur] || g.jalur) + ', ' + terbilang(g.nomor) + '. ' + l[0]; l[l.length - 1] += ' Silakan menuju tempat penyembelihan. Syukron.'; return l;
 }
 // Bel bergaya ruang tunggu bank: nada lonceng yang lambat dan bergema. Bunyinya dihitung sendiri, jadi tidak perlu berkas audio. Isi nada: [frekuensi, mulai pada detik ke-].
 const NADA_BEL = { tiga: ['Ding dang dong (3 nada)', [[784, 0], [659.3, .7], [523.3, 1.4]]], dua: ['Ding dong (2 nada)', [[659.3, 0], [523.3, .95]]], empat: ['Empat nada', [[659.3, 0], [523.3, .65], [587.3, 1.3], [392, 1.95]]] };
@@ -53,7 +54,7 @@ function bunyikan(g, paksa) {
   if (!window.speechSynthesis) return pesan('Perangkat ini tidak bisa membunyikan suara', 'salah');
   const s = bacaSuara(), ada = suaraIndonesia(), v = ada.find(x => x.name === s.nama) || ada[0]; if (!v && daftarSuara().length && !paksa) return dialogSuara(g);
   const no = ++noSuara; speechSynthesis.cancel(); const diam = new SpeechSynthesisUtterance(' '); diam.volume = 0; speechSynthesis.speak(diam); // membuka izin suara di iPhone selagi masih dalam ketukan
-  setTimeout(() => { if (no !== noSuara) return; ucapanJalan = teksPanggil(g).map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ u.onerror = e => { if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan.forEach(u => speechSynthesis.speak(u)); }, s.bel === false ? 80 : bunyiBel(s));
+  setTimeout(() => { if (no !== noSuara) return; ucapanJalan = teksPanggil(g, v).map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ u.onerror = e => { if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan.forEach(u => speechSynthesis.speak(u)); }, s.bel === false ? 80 : bunyiBel(s));
 }
 function dialogSuara(g) {
   const s = bacaSuara(), l = suaraIndonesia(), alami = l.some(v => suaraPria(v) && /natural|neural/i.test(v.name)), contoh = g && g.orang ? g : { jalur: 'D', nomor: 5, orang: [{ id: 27, sebutan: 'Bpk', nama: 'Ahmad Fulan bin Abdullah' }] }, simpan = () => { try { localStorage.setItem(KUNCI_SUARA, JSON.stringify(s)); } catch (e) {} };
