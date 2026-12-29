@@ -201,3 +201,11 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 /* Rundown */
 .acara{display:grid;grid-template-columns:6.6rem minmax(0,1fr);gap:4px 14px;align-items:start;border-top:1px solid var(--garis);padding:12px 0 0}.acara .jam{font-variant-numeric:tabular-nums;color:var(--aksen)}.acara small{display:block;overflow-wrap:anywhere}.acara>.baris{grid-column:2}.acara .tanda{margin-left:8px}.acara.kini{background:var(--ok2);border-radius:12px;border-top:0;padding:12px}.acara.beres>div:not(.baris),.acara.beres>.jam{opacity:.6}.acara.beres b{text-decoration:line-through}
 #cetak .cetakRundown td{vertical-align:top}#cetak .cetakRundown td:first-child{white-space:nowrap}#cetak .cetakRundown small{display:block}#cetak .cetakRundown tr{break-inside:avoid}#cetak .cetakRundown h2{break-after:avoid;margin-top:4mm}
+/* Perlengkapan dan notulen */
+.acara.barang{grid-template-columns:minmax(0,1fr) auto}.acara.barang>.baris{grid-column:1/-1}.acara .hitung{display:grid;gap:4px;justify-items:end}.acara .hitung .tanda{margin:0}
+.isiNotulen{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}dialog .isiNotulen{max-height:60vh;overflow:auto}.kelompokPoin{display:grid;gap:10px}.kelompokPoin h3{margin:6px 0 0}
+.poin1{display:grid;grid-template-columns:8.2rem minmax(0,1fr);gap:6px 12px;align-items:start;border-top:1px solid var(--garis);padding-top:10px}.poin1 .tanda{justify-self:start}.poin1 small{display:block;overflow-wrap:anywhere}.poin1>.baris{grid-column:2}.poin1.beres>div:not(.baris){opacity:.6}
+.poin-masalah{background:#fde2e0;color:#8c1d18}.poin-perbaikan{background:#fff0c9;color:#6b4700}.poin-keputusan{background:#dbe7ff;color:#1e3a8a}.poin-baik{background:#d9f2e1;color:#0b5a32}
+.tautan{background:none;border:0;padding:0;color:var(--aksen);font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline}.batang{height:6px;border-radius:3px;background:var(--aksen);margin-top:5px;min-width:6px}.tbl[aria-pressed=true]{background:var(--aksen);color:#fff}
+@media(max-width:560px){.poin1{grid-template-columns:minmax(0,1fr)}.poin1>.baris{grid-column:1}}#cetak .cetakNotulen h3{break-after:avoid;margin:3mm 0 1mm}#cetak .cetakNotulen td:first-child{white-space:normal}
+.rekap .tautan{display:block;width:100%;text-align:left;justify-content:flex-start}
