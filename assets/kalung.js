@@ -37,14 +37,17 @@ const isiLabel = x => x.sapi
     h('div.namaKalung', null, h('img', { src: 'ikon/logo.svg', alt: '' }), h('div.pas', { 'data-maks': 13 }, h('span', null, x.pesanan[0].nama_pequrban))));
 
 // Ukuran huruf terbesar yang muat di tiap kotak, tanpa memotong kata. Diukur di tempat tersembunyi selebar label sebenarnya.
-function labelKalung(l) {
-  let u = $('#ukurKalung'); if (!u) document.body.append(u = h('div', { id: 'ukurKalung', 'aria-hidden': 'true' }));
-  const el = l.map(x => h('div.label' + (x.sapi ? '.a4' : ''), null, isiLabel(x))); u.replaceChildren(...el);
+function paskanHuruf(u) {
   u.querySelectorAll('.pas').forEach(k => {
     const t = k.firstChild, g = getComputedStyle(k); let a = 1.5, b = Number(k.dataset.maks);
     const muatkah = c => { t.style.fontSize = c + 'cqw'; return t.offsetHeight <= k.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom) + .5 && t.scrollWidth <= k.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + .5; };
     if (muatkah(b)) return; while (b - a > .08) { const c = (a + b) / 2; muatkah(c) ? a = c : b = c; } t.style.fontSize = Math.floor(a * 96) / 100 + 'cqw';
   });
+}
+function labelKalung(l) {
+  let u = $('#ukurKalung'); if (!u) document.body.append(u = h('div', { id: 'ukurKalung', 'aria-hidden': 'true' }));
+  const el = l.map(x => h('div.label' + (x.sapi ? '.a4' : ''), null, isiLabel(x))); u.replaceChildren(...el);
+  paskanHuruf(u);
   u.replaceChildren(); return el;
 }
 function lembarKalung(l) {

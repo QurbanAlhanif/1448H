@@ -177,3 +177,12 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 /* Distribusi daging */
 .tigaAngka{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:end}.penerima1{display:grid;gap:6px}.penerima1.beres{opacity:.75}
 .cetakBagi td{height:11mm}.cetakBagi td.ttd{width:38mm}
+
+/* Label bungkus daging: A4 tegak, 2 x 5 (105 x 57 mm) atau 3 x 8 (70 x 37 mm) */
+.lembarDaging{background:#fff;color:#111;width:100%;aspect-ratio:210/297;display:grid;align-content:center;overflow:hidden}.lembarDaging.k10{grid-template-columns:repeat(2,1fr)}.lembarDaging.k24{grid-template-columns:repeat(3,1fr)}
+.label.dg{aspect-ratio:105/57}.label.dg.k24{aspect-ratio:70/37}#ukurKalung .label.dg{height:543px}#ukurKalung .label.dg.k24{height:529px}.label.dg{grid-template-columns:36% minmax(0,1fr);grid-template-rows:100%}
+.kiriDg{display:grid;align-content:center;justify-items:center;padding:0 0 0 3cqw}.kiriDg svg{width:33cqw;height:33cqw}.kiriDg small{font-size:3cqw;color:#111}
+.kananDg{display:grid;grid-template-rows:auto 13cqw minmax(0,1fr);gap:1cqw;padding:5cqw 5cqw 4cqw 2cqw;min-height:0}.atasDg{display:flex;justify-content:space-between;align-items:center;gap:2cqw;border-bottom:.4cqw solid #111;padding-bottom:1cqw}.atasDg b{font-size:10cqw;line-height:1}.atasDg span{font-size:4.6cqw;font-weight:700;border:.4cqw solid #111;padding:.6cqw 1.6cqw;white-space:nowrap}
+.kananDg .pas{justify-items:start;text-align:left;padding:0;min-width:0;min-height:0;overflow:hidden;border:0}.namaDg{font-weight:700}.mintaDg{align-items:start}.mintaDg span,.namaDg span{overflow-wrap:anywhere}
+@media print{#cetak .lembarDaging{width:210mm;height:296.8mm;aspect-ratio:auto;break-after:page;break-inside:avoid}#cetak .lembarDaging:last-child{break-after:auto}#cetak .lembarDaging .label{outline-color:#ccc}}
+.layarScan{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;margin:auto;width:100%}.layarScan video{width:100%;height:100%;object-fit:cover;display:block}.ketikId input{flex:1;min-width:0}

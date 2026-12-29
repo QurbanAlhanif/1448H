@@ -1,9 +1,9 @@
 // Dua ceklis penyerahan: daging (panitia pembagian daging) dan hewan yang diambil sendiri di kandang (sales pemiliknya atau petugas kandang).
 const saringDaging = { cari: '', isi: 'belum', batas: 30 }, saringJemput = { cari: '', isi: 'belum', batas: 30 };
-const tabCeklis = () => ceklis({ s: saringDaging, aksi: 'tandaiDaging', kunci: 'diambil', nama: 'daging', ikon: '🥩', isi: p => p.request_daging || 'Permintaan belum diisi',
+const tabCeklis = () => [h('div', null, h('button.tbl', { onclick: () => pindai('ambil') }, '📷 Scan label')), ...ceklis({ s: saringDaging, aksi: 'tandaiDaging', kunci: 'diambil', nama: 'daging', ikon: '🥩', isi: p => p.request_daging || 'Permintaan belum diisi',
   milik: p => !!p.jatah, perlu: p => p.jatah === 'minta' || (p.jatah === 'kosong' && !!p.diambil), // yang belum diisi permintaannya ikut dihitung setelah diambil
   centang: p => p.jatah !== 'sedekah', batal: () => true, tanpa: 'Tidak minta daging', placeholder: 'ID, nama, atau kode sapi',
-  info: l => { const n = l.filter(p => p.jatah === 'kosong' && !p.diambil).length; return n ? n + ' pesanan belum diisi permintaan dagingnya. Lihat di pilihan "Tidak minta daging".' : ''; } });
+  info: l => { const n = l.filter(p => p.jatah === 'kosong' && !p.diambil).length; return n ? n + ' pesanan belum diisi permintaan dagingnya. Lihat di pilihan "Tidak minta daging".' : ''; } })];
 function tabJemput() {
   const boleh = p => punya('kandang') || (p.milik && punya('sales')), semua = punya('admin', 'panitia', 'kandang');
   return ceklis({ s: saringJemput, aksi: 'tandaiHewan', kunci: 'hewan_diambil', nama: 'hewan', ikon: '🐑', isi: p => p.kelas + ', ' + p.jumlah,
