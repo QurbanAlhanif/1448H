@@ -2,11 +2,6 @@
 const JALUR = { D: 'Domba dan kambing', S: 'Sapi' }, PANGGILAN = { Bpk: 'Bapak', Ibu: 'Ibu', Sdr: 'Saudara', Sdri: 'Saudari' };
 let isiAntre = null, siapaAntre = '', sibukAntre = 0;
 const alamatQr = kode => alamatWeb + 'antrean.html?q=' + kode;
-function bunyikan(g) {
-  if (!window.speechSynthesis) return pesan('HP ini tidak bisa membunyikan suara', 'salah');
-  const u = new SpeechSynthesisUtterance('Nomor antrean ' + g.jalur + ', ' + g.nomor + '. ' + g.orang.map(a => (PANGGILAN[a.sebutan] || '') + ' ' + a.nama).join(', ') + '. Silakan menuju tempat penyembelihan ' + JALUR[g.jalur].toLowerCase() + '.');
-  u.lang = 'id-ID'; u.rate = .9; const s = speechSynthesis.getVoices().find(v => /^id/i.test(v.lang)); if (s) u.voice = s; speechSynthesis.cancel(); speechSynthesis.speak(u);
-}
 function kelompokAntre(l) {
   const m = new Map(); l.forEach(a => { const k = a.jalur + a.nomor + a.status; if (!m.has(k)) m.set(k, { jalur: a.jalur, nomor: a.nomor, label: a.label, status: a.status, urutan: a.urutan, waktu_panggil: a.waktu_panggil, orang: [] }); m.get(k).orang.push(a); });
   return [...m.values()].sort((a, b) => a.urutan - b.urutan || a.nomor - b.nomor);
@@ -39,7 +34,7 @@ function badanAntre() {
       selesai.length > 0 && h('details', null, h('summary', null, selesai.length + ' selesai'), selesai.map(g => baris(g, tbl('Kembalikan', () => tandaiAntre(g, 'dipanggil'))))));
   };
   return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran lewat QR ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Pekurban bisa mendaftar dengan scan QR di lokasi.' : 'Petugas tetap bisa menambahkan pekurban dan memanggil.')),
-      h('div.baris', null, d.kode && h('button.tbl.polos.kecil', { onclick: dialogQr }, 'Lihat dan cetak QR'), tbl(d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran', () => kirimAntre('aturAntre', { buka: !d.buka }), d.buka ? '.polos' : ''), h('button.tbl.polos.kecil', { onclick: tambahAntre }, 'Tambah pekurban'))),
+      h('div.baris', null, d.kode && h('button.tbl.polos.kecil', { onclick: dialogQr }, 'Lihat dan cetak QR'), tbl(d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran', () => kirimAntre('aturAntre', { buka: !d.buka }), d.buka ? '.polos' : ''), h('button.tbl.polos.kecil', { onclick: tambahAntre }, 'Tambah pekurban'), h('button.tbl.polos.kecil', { onclick: () => dialogSuara() }, 'Atur suara'))),
       !d.wa && h('div.info', null, 'Pengiriman WhatsApp otomatis belum aktif, jadi pengingat tidak terkirim.')),
     h('div.jalurAntre', null, kolom('D'), kolom('S')),
     punya('admin', 'panitia') && d.daftar.length > 0 && h('div', null, h('button.tbl.polos.kecil', { onclick: () => { const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Mengosongkan…', async () => { await kirimAntre('aturAntre', { kosongkan: true }); dlg.close(); pesan('Antrean dikosongkan'); }) }, 'Ya, kosongkan'); dialog('Kosongkan antrean', h('p', null, 'Semua nomor dihapus dari antrean, dan nomor berikutnya mulai lagi dari 1. Pakai setelah percobaan atau sebelum hari baru.'), b); } }, 'Kosongkan antrean'))].filter(Boolean);
