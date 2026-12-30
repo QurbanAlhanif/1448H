@@ -6,11 +6,13 @@ const Sesi = {
 };
 async function panggil(aksi, data) {
   if (!/^(https:\/\/|\/)/.test(CFG.API_URL)) throw new Error('config.js belum diisi alamat Web App.');
-  let r;
+  // Sinyal buruk bisa membuat permintaan menggantung; setelah batas ini tombolnya kembali bisa ditekan.
+  let r, habis = false; const henti = new AbortController(), batas = setTimeout(() => { habis = true; henti.abort(); }, data && data.berkas ? 150e3 : 75e3);
   try {
-    const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil() }) });
+    const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil() }), signal: henti.signal });
     r = await res.json();
-  } catch (x) { const e = new Error('Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; throw e; }
+  } catch (x) { const e = new Error(habis ? 'Server belum menjawab. Periksa sinyal dan lihat dulu apakah datanya sudah masuk, lalu coba lagi.' : 'Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; throw e; }
+  finally { clearTimeout(batas); }
   if (!r.ok) { const e = new Error(r.pesan); e.kode = r.kode; throw e; }
   return r.data;
 }
@@ -48,6 +50,10 @@ async function sibuk(btn, teks, fn) {
   try { return await fn(); } catch (e) { if (e.kode === 'SESI' && window.keluar) keluar(); pesan(e.message, 'salah'); }
   finally { btn.disabled = false; btn.textContent = asli; }
 }
+// Angka rupiah dibacakan di bawah kotaknya, supaya salah nol langsung terlihat.
+function bacaRp(i) { const s = h('small', { role: 'status' }); i.bacaRp = () => { s.textContent = i.value ? 'Terbaca ' + rp(i.value) : ''; }; i.addEventListener('input', i.bacaRp); i.bacaRp(); return [i, s]; }
+// Roda mouse di atas kotak angka tidak boleh mengubah isinya.
+document.addEventListener('wheel', () => { const a = document.activeElement; if (a && a.type === 'number') a.blur(); }, { passive: true });
 function bidang(label, isi, bantuan) { return h('label.bidang', null, h('span', null, label), isi, bantuan && h('small', null, bantuan)); }
 function pilihan(name, opsi, nilai, atr) {
   return h('select', Object.assign({ name }, atr), opsi.map(o => { const [v, t, mati] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v, disabled: mati, selected: String(v) === String(nilai ?? '') }, t); }));

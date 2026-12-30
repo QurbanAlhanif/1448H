@@ -17,6 +17,7 @@ async function tandaiKirim(p, ke, isi) {
   try { await panggil('tandaiKirim', Object.assign({ id: p.id, ke, dari: p.kirim.status }, isi)); }
   catch (e) { if (e.kode === 'SUDAH') { if (dlg.open) dlg.close(); await muat().catch(() => {}); } throw e; }
   await selesai('ID#' + p.id + ({ dimuat: ' ditandai sudah dimuat', terkirim: ' ditandai terkirim' }[ke] || ' dikembalikan ke status sebelumnya'));
+  const q = ke === 'terkirim' && data.pesanan.find(x => x.id === p.id); if (q && !q.foto.kirim && bolehFoto(q, 'kirim')) formFoto(q, 'kirim'); // langsung difoto selagi di lokasi
 }
 const daftarLain = l => h('ul.anggota', null, l.map(q => h('li', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', null, q.kelas + ' · ' + STATUS_KIRIM[statusKirim(q)] + (q.kirim.nama_mobil ? ' · ' + q.kirim.nama_mobil : '')))));
 function muatHewan(p, btn) {
@@ -57,7 +58,7 @@ function tabKirim() {
       lain.length > 0 && k.status !== 'terkirim' && h('div.info', null, h('b', null, 'Nomor WA yang sama punya ' + lain.length + ' hewan lain'), daftarLain(lain.slice(0, 5))),
       !k.status && p.foto.kirim && h('div.info', null, 'Foto pengiriman sudah ada, tetapi belum ditandai terkirim.'),
       h('div.baris', null, atur && t === 'siap' && h('button.tbl.kecil', { onclick: ev => muatHewan(p, ev.currentTarget) }, 'Sudah dimuat'), atur && t === 'dimuat' && h('button.tbl.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'),
-        atur && t === 'terkirim' && !p.foto.kirim && h('button.tbl.kecil', { onclick: () => formFoto(p, 'kirim') }, 'Ambil foto'), k.status && h('a.tbl.polos.kecil', { href: waKirim(p), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
+        atur && k.status && !p.foto.kirim && h('button.tbl.kecil', { onclick: () => formFoto(p, 'kirim') }, 'Ambil foto'), k.status && h('a.tbl.polos.kecil', { href: waKirim(p), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
         peta && t !== 'terkirim' && h('a.tbl.polos.kecil', { href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Peta'), !k.status && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'),
         atur && t === 'siap' && p.foto.kirim && h('button.tbl.polos.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'), atur && k.status && h('button.tbl.polos.kecil', { onclick: () => batalKirim(p) }, 'Batalkan')));
   };

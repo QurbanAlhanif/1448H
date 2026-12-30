@@ -61,6 +61,7 @@ async function nyalakanKamera(video, kena) {
   let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }); }
   catch (e) { throw new Error(e.name === 'NotAllowedError' ? 'Kamera belum diizinkan. Izinkan kamera untuk halaman ini di pengaturan peramban, atau ketik nomor ID.' : 'Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakai kamera, atau ketik nomor ID.'); }
   const hidup = () => video.isConnected && dlg.open;
+  jagaLayar(); // layar tidak padam selama memindai
   try {
     if (!hidup()) return; video.srcObject = st; await video.play(); const baca = await pembacaQr(); let akhir = '', lihat = 0;
     while (hidup()) {
@@ -76,6 +77,13 @@ function bip(baik) {
 }
 
 /* ---------- Pemindaian ---------- */
+// Selama pemindai terbuka datanya tetap disegarkan tiap 2 menit, tanpa menggambar ulang tab di belakangnya.
+let tungguTutup = false;
+async function segarkanDiam(jeda) {
+  if (!saya || !waktuMuat || Date.now() - waktuMuat < jeda) return; const no = urutMuat;
+  try { const baru = await panggil('daftar'); if (no === urutMuat) { data = baru; waktuMuat = Date.now(); if (!tungguTutup) { tungguTutup = true; dlg.addEventListener('close', () => { tungguTutup = false; if (saya) gambar(); }, { once: true }); } } } catch (e) {}
+}
+setInterval(() => { if (dlg.open && dlg.querySelector('.layarScan') && !document.hidden) segarkanDiam(120e3); }, 30e3);
 let kabariScan = false;
 /** cara: 'ambil' = serahkan ke pekurban (dipastikan satu per satu), 'siap' = tandai siap diambil (berurutan tanpa menekan apa pun). */
 function pindai(cara) {
@@ -86,7 +94,8 @@ function pindai(cara) {
   const lokasi = pilihan('', [['', 'Pilih tempat'], ...data.lokasi_daging], lokasiAkhir, { onchange: ev => { lokasiAkhir = ev.target.value; } });
   const baris = (id, teks, baik) => { const li = h('li', null, h('b' + (baik === false ? '.minus' : ''), null, 'ID#' + id + ' '), h('span', null, teks)); hasil.prepend(li); while (hasil.children.length > 30) hasil.lastChild.remove(); return li; };
   const tolak = (id, teks) => { bip(false); baris(id, teks, false); };
-  function terima(id) {
+  async function terima(id) {
+    if (!cariId(id)) { ket.textContent = 'Mencari ID#' + id + '…'; await segarkanDiam(0); if (!video.isConnected || !dlg.open) return; } // pesanan yang baru masuk
     const p = cariId(id); if (cara === 'ambil') { bip(!!p); return dialogBungkus(id, true); }
     if (!lokasiAkhir) { bip(false); ket.textContent = 'Pilih dulu tempat pengambilannya.'; return; }
     if (!p) return tolak(id, 'tidak ditemukan. Tekan Perbarui, lalu coba lagi.'); if (!mintaDaging(p)) return tolak(p.id, p.status === 'batal' ? 'pesanannya dibatalkan' : 'tidak minta bagian daging'); if (p.diambil) return tolak(p.id, 'sudah diambil ' + tgl(p.diambil.waktu, 1));

@@ -13,7 +13,7 @@ const Antrean = (() => {
     async semua() { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} return [...l, ...cadangan.values()].filter(x => saya && x.username === saya.username).sort((a, b) => a.waktu - b.waktu); }
   };
 })();
-let antreFoto = [], sedangKirim = false;
+let antreFoto = [], sedangKirim = false; const KUNCI_TAHAP = 'qurban-tahap-' + CFG.TAHUN; // tahap terakhir diingat di HP ini
 const saringFoto = { tahap: '', cari: '', isi: 'belum', batas: 30 };
 const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].includes(t) && (punya('admin', 'panitia', 'jurkam') || (p.milik && punya('sales')) || (t === 'kirim' && punya('pengiriman')));
 const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales', 'jurkam') || t === 'kirim');
@@ -57,9 +57,9 @@ function isiAntrean(w) {
 }
 
 function tabFoto() {
-  const tahap = tahapSaya(); if (!tahap.includes(saringFoto.tahap)) saringFoto.tahap = tahap[0];
+  const tahap = tahapSaya(); if (!tahap.includes(saringFoto.tahap)) { let l = ''; try { l = localStorage.getItem(KUNCI_TAHAP); } catch (e) {} saringFoto.tahap = tahap.includes(l) ? l : tahap[0]; }
   const antre = h('div.kartu', { id: 'antreFoto', hidden: true }), wadah = h('div', { id: 'daftarFoto', style: 'display:grid;gap:12px' });
-  const ubah = k => ev => { saringFoto[k] = ev.target.value; saringFoto.batas = 30; isiDaftar(); };
+  const ubah = k => ev => { saringFoto[k] = ev.target.value; saringFoto.batas = 30; if (k === 'tahap') try { localStorage.setItem(KUNCI_TAHAP, saringFoto.tahap); } catch (e) {} isiDaftar(); };
   function isiDaftar() {
     const t = saringFoto.tahap, c = saringFoto.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
     const tugas = data.pesanan.filter(p => bolehFoto(p, t)), sudah = p => !!p.foto[t] || !!dalamAntrean(p.id, t);
@@ -93,13 +93,13 @@ function hapusFoto(p, t) {
   dialog('Hapus foto ID#' + p.id, h('p', null, TAHAP[t] + ' milik ' + p.sebutan + ' ' + p.nama_pequrban + ' tidak akan tampil lagi di halamannya. Berkasnya tetap ada di folder Drive.'), b);
 }
 /** Masukan foto dengan dua tombol: kamera belakang HP, atau galeri. Di komputer keduanya membuka pilihan berkas. */
-function bidangFoto(label, bantuan, saatPilih) {
-  let url = ''; const nama = h('small', { role: 'status' }, 'Belum ada foto'), lihat = h('img.bukti', { hidden: true, alt: 'Pratinjau foto' });
+function bidangFoto(label, bantuan, saatPilih, bukti) { // bukti bayar: biasanya tangkapan layar atau PDF, kamera untuk kuitansi tunai
+  let url = ''; const kosong = bukti ? 'Belum ada bukti' : 'Belum ada foto', nama = h('small', { role: 'status' }, kosong), lihat = h('img.bukti', { hidden: true, alt: 'Pratinjau foto' });
   const i = h('input', { name: 'foto', type: 'file', accept: 'image/*', hidden: true, onchange: () => {
-    const f = i.files[0]; if (url) URL.revokeObjectURL(url); url = f ? URL.createObjectURL(f) : ''; lihat.hidden = !f; if (f) lihat.src = url; nama.textContent = f ? 'Foto sudah dipilih' : 'Belum ada foto'; if (saatPilih) saatPilih(f);
+    const f = i.files[0], gambar = !!f && f.type !== 'application/pdf'; if (url) URL.revokeObjectURL(url); url = f ? URL.createObjectURL(f) : ''; lihat.hidden = !gambar; if (gambar) lihat.src = url; nama.textContent = !f ? kosong : gambar ? 'Foto sudah dipilih' : 'PDF dipilih: ' + f.name; if (saatPilih) saatPilih(f);
   } });
-  const buka = kamera => () => { if (kamera) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click(); };
-  return h('div.bidang', { role: 'group', 'aria-label': label }, h('span', null, label), h('div.baris', null, h('button.tbl', { type: 'button', onclick: buka(true) }, '📷 Buka kamera'), h('button.tbl.polos', { type: 'button', onclick: buka(false) }, 'Pilih dari galeri')), i, nama, lihat, bantuan && h('small', null, bantuan));
+  const buka = kamera => () => { if (kamera) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.accept = bukti && !kamera ? 'image/*,application/pdf' : 'image/*'; i.click(); }, tombol = (teks, kamera, utama) => h('button.tbl' + (utama ? '' : '.polos'), { type: 'button', onclick: buka(kamera) }, teks);
+  return h('div.bidang', { role: 'group', 'aria-label': label }, h('span', null, label), h('div.baris', null, bukti ? [tombol('Pilih gambar atau PDF', false, true), tombol('📷 Foto kuitansi', true)] : [tombol('📷 Buka kamera', true, true), tombol('Pilih dari galeri', false)]), i, nama, lihat, bantuan && h('small', null, bantuan));
 }
 function formFoto(p, t) {
   const patungan = !p.utuh, lain = patungan ? data.pesanan.filter(q => q.id !== p.id && !q.utuh && q.kelas === p.kelas && bolehFoto(q, t)) : [];

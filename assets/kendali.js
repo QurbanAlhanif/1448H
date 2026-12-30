@@ -15,10 +15,11 @@ async function muatKendali(w) {
 }
 const lihatKendali = () => saya && tab === 'kendali' && !!$('#wadahKendali') && !document.hidden;
 setInterval(() => { if (lihatKendali() && !dlg.open) muatKendali(); jagaLayar(); }, 30e3);
-document.addEventListener('visibilitychange', () => { if (lihatKendali()) { muatKendali(); jagaLayar(); } });
-// Layar HP atau laptop operator tidak padam selama tab ini terbuka (bila browsernya mendukung).
+document.addEventListener('visibilitychange', () => { if (lihatKendali()) muatKendali(); jagaLayar(); });
+// Layar tidak padam di tab ini, di tab Antrian sembelih, dan selama memindai QR (bila browsernya mendukung).
+const perluNyala = () => lihatKendali() || (saya && !document.hidden && ((tab === 'antre' && !!$('#wadahAntre')) || (dlg.open && !!dlg.querySelector('.layarScan'))));
 async function jagaLayar() {
-  try { if (lihatKendali()) { if (!layarNyala && navigator.wakeLock) { layarNyala = await navigator.wakeLock.request('screen'); layarNyala.addEventListener('release', () => { layarNyala = null; }); } } else if (layarNyala) await layarNyala.release(); } catch (e) { layarNyala = null; }
+  try { if (perluNyala()) { if (!layarNyala && navigator.wakeLock) { layarNyala = await navigator.wakeLock.request('screen'); layarNyala.addEventListener('release', () => { layarNyala = null; }); } } else if (layarNyala) await layarNyala.release(); } catch (e) { layarNyala = null; }
 }
 /** Acara hari ini dibagi: yang lewat jamnya tapi belum ditandai, yang sedang berjalan, dan yang berikutnya. */
 function bagiAcara(l, [hari, jam] = kiniRun()) {
