@@ -7,3 +7,6 @@ function pasangTema(t) {
   return t;
 }
 pasangTema((() => { try { return localStorage.getItem('qurban-tema'); } catch (e) { return ''; } })());
+// Berkas aplikasi gagal dimuat atau versinya tercampur: muat ulang sendiri, paling banyak sekali per menit. Hanya saat halaman baru dibuka, jadi isian tidak hilang.
+function pulihkan() { try { if (Date.now() - Number(sessionStorage.getItem('pulih') || 0) < 6e4) return false; sessionStorage.setItem('pulih', Date.now()); } catch (x) { return false; } location.reload(); return true; }
+addEventListener('error', e => { const t = e.target; if (document.readyState === 'loading' && t && t.tagName === 'SCRIPT' && t.src.startsWith(location.origin)) pulihkan(); }, true);

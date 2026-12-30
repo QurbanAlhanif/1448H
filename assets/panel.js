@@ -20,7 +20,7 @@ async function selesai(teks) { if (dlg.open) dlg.close(); pesan(teks); await mua
 
 function layarMasuk() {
   isi.className = 'sempit'; const b = h('button.tbl', null, 'Masuk');
-  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const d = isian(f); const r = await panggil('masuk', { username: d.username.trim(), pin: d.pin.trim(), alat: alatIni }); Sesi.simpan(r.token); saya = r.profil; await mulai(); }); } },
+  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const d = isian(f); const r = await panggil('masuk', { username: d.username.trim(), pin: d.pin.trim(), alat: alatIni }); Sesi.simpan(r.token); saya = r.profil; try { await mulai(); } catch (e) { if (!(e instanceof ReferenceError && pulihkan())) throw e; } }); } },
     h('h1', null, 'Masuk'), bidang('Username', h('input', { name: 'username', required: true, autocomplete: 'username', autocapitalize: 'none' })),
     bidang('PIN', h('input', { name: 'pin', type: 'password', required: true, autocomplete: 'current-password', autocapitalize: 'none' })),
     h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => { f.elements.pin.type = ev.target.checked ? 'text' : 'password'; } }), 'Tampilkan PIN'), b);
@@ -393,6 +393,6 @@ function dialogPin() { formulir('Ganti PIN', 'Simpan PIN', async d => { ['lama',
 (async () => {
   if (!Sesi.ambil()) return layarMasuk();
   isi.replaceChildren(h('p.kosong', null, 'Memuat data…'));
-  try { saya = await panggil('saya'); jejak('buka'); await mulai(); } catch (e) { if (e.kode === 'SESI') return keluar(); isi.replaceChildren(h('div.info.salah', null, e.message), h('button.tbl.polos', { onclick: () => location.reload() }, 'Coba lagi')); }
+  try { saya = await panggil('saya'); jejak('buka'); await mulai(); } catch (e) { if (e.kode === 'SESI') return keluar(); if (e instanceof ReferenceError && pulihkan()) return; isi.replaceChildren(h('div.info.salah', null, e.message), h('button.tbl.polos', { onclick: () => location.reload() }, 'Coba lagi')); }
 })();
 siapkanPasang();
