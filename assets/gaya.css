@@ -244,3 +244,5 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 .pitaUji{background:#fef3c7;color:#5b3a00;text-align:center;font-size:.86rem;font-weight:600;padding:8px 16px}
 .uji .daftar .idp::after,.uji dialog .judul h2::after{content:"Ujicoba";background:#f59e0b;color:#231500;font-weight:800;text-transform:uppercase;border-radius:5px}.uji .daftar .idp::after{display:block;font-size:.56rem;padding:1px 4px;margin-top:3px}.uji dialog .judul h2::after{display:inline-block;font-size:.62rem;padding:3px 7px;margin-left:8px;vertical-align:middle}
 @media print{.uji #cetak::before{content:"UJICOBA";position:fixed;inset:0;display:grid;place-items:center;font:800 90pt sans-serif;color:#c0392b40;transform:rotate(-30deg);z-index:9;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.bantuMasuk{text-align:center;display:grid;gap:2px}.bantuMasuk p{margin:0}.bantuMasuk a{color:var(--aksen);font-weight:700;display:inline-block;padding:9px 4px}.bantuMasuk .tautan{display:inline-block;padding:9px 4px;text-align:center;text-decoration:underline;justify-self:center}

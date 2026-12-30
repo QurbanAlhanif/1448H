@@ -1,6 +1,6 @@
 // Form pendaftaran petugas panel dan halaman statusnya. PIN dibuat sendiri oleh pendaftar. Kode pendaftaran diingat di HP ini.
 (async () => {
-  const isi = $('#isi'), KUNCI = 'qurban-petugas-' + CFG.TAHUN, cari = new URLSearchParams(location.search), link = cari.get('k') || ''; let kode = cari.get('t') || '';
+  const isi = $('#isi'), KUNCI = 'qurban-petugas-' + CFG.TAHUN, cari = new URLSearchParams(location.search), kodeUrl = cari.get('t') || ''; let kode = kodeUrl;
   const PILIHAN = Object.keys(INFO_PERAN).filter(k => !PERAN_KHUSUS.includes(k)), simpan = v => { try { v ? localStorage.setItem(KUNCI, v) : localStorage.removeItem(KUNCI); } catch (e) {} };
   if (!kode) try { kode = localStorage.getItem(KUNCI) || ''; } catch (e) {}
   const tombolInfo = teks => h('button.tbl.polos', { type: 'button', onclick: () => bukaInfoPeran([], PILIHAN) }, teks);
@@ -12,16 +12,16 @@
       h('div', null, h('small', { style: 'display:block' }, jadi ? 'Peran' : 'Tugas yang diusulkan'), h('b', null, r.peran.map(k => NAMA_PERAN[k] || k).join(', '))),
       jadi ? h('a.tbl', { href: 'panel.html' }, 'Masuk ke panel') : r.status === 'menunggu' && cek,
       h('button.tbl.polos', { type: 'button', onclick: () => bukaInfoPeran(r.peran, jadi ? undefined : PILIHAN) }, 'Lihat penjelasan peran'),
-      link && h('button.tbl.polos', { type: 'button', onclick: () => { simpan(''); kode = ''; formDaftar(); } }, 'Daftarkan orang lain')));
+      h('button.tbl.polos', { type: 'button', onclick: () => { simpan(''); kode = ''; history.replaceState(null, '', 'daftar.html'); formDaftar(); } }, 'Daftarkan orang lain')));
   }
   async function formDaftar() {
-    let d; try { d = await panggil('infoPetugas', { link }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
-    if (!d.buka) return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pendaftaran petugas ' + d.tahun), h('p', null, 'Pendaftaran sedang ditutup, atau linknya sudah diganti. Minta link terbaru kepada Admin.'), h('p', null, 'Sudah punya akun? ', h('a', { href: 'panel.html' }, 'Masuk ke panel'))));
+    let d; try { d = await panggil('infoPetugas'); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
+    if (!d.buka) return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pendaftaran petugas ' + d.tahun), h('p', null, 'Pendaftaran sedang ditutup. Silakan hubungi Admin.'), h('p', null, 'Sudah punya akun? ', h('a', { href: 'panel.html' }, 'Masuk ke panel'))));
     const ref = acak(), b = h('button.tbl', null, 'Kirim pendaftaran'), pin = (name, a) => h('input', { name, type: 'password', required: true, minlength: 6, maxlength: 40, autocomplete: 'new-password', autocapitalize: 'none', ...a });
     const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Mengirim…', async () => {
       const x = isian(f), minat = [...f.querySelectorAll('[name=minat]:checked')].map(c => c.value);
       if (!minat.length) throw new Error('Pilih minimal satu tugas.'); if (x.pin.trim() !== x.ulang.trim()) throw new Error('PIN dan pengulangannya tidak sama.');
-      kode = (await panggil('daftarPetugas', { link, nama: x.nama, no_wa: x.no_wa, username: x.username, pin: x.pin.trim(), minat: minat.join(','), catatan: x.catatan, situs_web: x.situs_web, ref_klien: ref })).kode;
+      kode = (await panggil('daftarPetugas', { nama: x.nama, no_wa: x.no_wa, username: x.username, pin: x.pin.trim(), minat: minat.join(','), catatan: x.catatan, situs_web: x.situs_web, ref_klien: ref })).kode;
       simpan(kode); history.replaceState(null, '', 'daftar.html?t=' + kode); await status(); scrollTo(0, 0); }); } },
       h('h1', null, 'Daftar petugas qurban ' + d.tahun), h('p', null, 'Untuk panitia yang perlu masuk ke panel. Akun aktif setelah disetujui Admin. Relawan lapangan tidak memerlukan akun.'),
       bidang('Nama lengkap', h('input', { name: 'nama', required: true, minlength: 3, maxlength: 60, autocomplete: 'name' })),
@@ -31,7 +31,7 @@
       bidang('Buat PIN', pin('pin'), 'Minimal 6 karakter, boleh huruf dan angka. Jangan memakai PIN bank atau ATM.'), bidang('Ulangi PIN', pin('ulang')),
       h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => ['pin', 'ulang'].forEach(k => { f.elements[k].type = ev.target.checked ? 'text' : 'password'; }) }), 'Tampilkan PIN'),
       bidang('Catatan untuk Admin', h('input', { name: 'catatan', maxlength: 200, placeholder: 'Contoh: kode sales, atau nama tim' }), 'Boleh dikosongkan.'),
-      h('input.perangkap', { name: 'situs_web', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true' }), b);
+      h('input.perangkap', { name: 'situs_web', tabindex: -1, autocomplete: 'off', 'aria-hidden': 'true' }), b, h('p', null, 'Sudah punya akun? ', h('a', { href: 'panel.html' }, 'Masuk ke panel')));
     isi.replaceChildren(f);
   }
   if (kode) try { return await status(); } catch (e) { if (e.kode !== 'HILANG') return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); simpan(''); kode = ''; }

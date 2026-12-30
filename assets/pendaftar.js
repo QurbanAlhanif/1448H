@@ -1,8 +1,8 @@
-// Tab Pengguna, bagian atas: membuka link pendaftaran petugas dan memutuskan yang menunggu.
+// Tab Pengguna, bagian atas: membuka pendaftaran petugas dan memutuskan yang menunggu.
 let isiDaf = null;
-const linkDaf = () => alamatWeb + 'daftar.html?k=' + isiDaf.link;
+const linkDaf = () => alamatWeb + 'daftar.html';
 const waDaf = (o, peran) => 'https://wa.me/' + o.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + o.nama + ',\n\nAkun Anda untuk panel Qurban Al-Hanif ' + saya.tahun + ' sudah aktif.\n\nUsername: ' + o.username + '\nPIN: yang Anda buat saat mendaftar\nPeran: ' + peran.map(k => NAMA_PERAN[k] || k).join(', ') + '\n\nMasuk di sini:\n' + alamatWeb + 'panel.html\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif');
-const teksAjak = () => 'Assalamu\'alaikum,\n\nPendaftaran akun petugas panel Qurban Al-Hanif ' + saya.tahun + ' sudah dibuka. Isi data, pilih tugas, dan buat PIN Anda sendiri di sini:\n' + linkDaf() + '\n\nPenjelasan setiap peran ada di halaman itu. Akun aktif setelah disetujui Admin.\nMohon link ini tidak diteruskan ke luar kepanitiaan.\n\nJazakumullahu khairan.';
+const teksAjak = () => 'Assalamu\'alaikum,\n\nPendaftaran akun petugas panel Qurban Al-Hanif ' + saya.tahun + ' sudah dibuka. Isi data, pilih tugas, dan buat PIN Anda sendiri di sini:\n' + linkDaf() + '\n\nPenjelasan setiap peran ada di halaman itu. Akun aktif setelah disetujui Admin.\n\nJazakumullahu khairan.';
 function susunDaf(d) { isiDaf = d; data.pendaftar = d.orang.length; const w = $('#wadahDaf'); if (w) w.replaceChildren(...badanDaf()); }
 function bagianPendaftar() {
   const w = h('div', { id: 'wadahDaf', style: 'display:grid;gap:12px' }, h('p.kosong', null, 'Memuat pendaftaran…'));
@@ -10,8 +10,8 @@ function bagianPendaftar() {
   return w;
 }
 function badanDaf() {
-  const d = isiDaf, atur = h('button.tbl.kecil' + (d.buka ? '.polos' : ''), { onclick: () => sibuk(atur, 'Menyimpan…', async () => { susunDaf(await panggil('aturPendaftaran', { buka: !d.buka })); pesan(d.buka ? 'Pendaftaran ditutup, link lama tidak berlaku lagi' : 'Pendaftaran dibuka'); }) }, d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran');
-  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran petugas ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Bagikan link hanya ke grup panitia. Tutup bila semua sudah mendaftar.' : 'Setiap kali dibuka, linknya baru dan link lama tidak berlaku lagi.')),
+  const d = isiDaf, atur = h('button.tbl.kecil' + (d.buka ? '.polos' : ''), { onclick: () => sibuk(atur, 'Menyimpan…', async () => { susunDaf(await panggil('aturPendaftaran', { buka: !d.buka })); pesan(d.buka ? 'Pendaftaran ditutup' : 'Pendaftaran dibuka'); }) }, d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran');
+  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran petugas ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Linknya juga ada di halaman masuk panel. Siapa pun bisa mendaftar, jadi periksa orangnya sebelum menyetujui. Tutup bila semua sudah mendaftar.' : 'Orang yang membuka link pendaftaran akan diminta menghubungi Admin.')),
     h('div.baris', null, atur, d.buka && h('button.tbl.kecil', { onclick: () => salin(teksAjak(), 'Pesan undangan disalin') }, 'Salin pesan undangan'), d.buka && h('button.tbl.polos.kecil', { onclick: () => salin(linkDaf(), 'Link pendaftaran disalin') }, 'Salin link')))),
     d.orang.length > 0 && h('section.kartu', null, h('h2', null, d.orang.length + ' pendaftar menunggu'), d.orang.map(o => h('div.garis.pendaftar', null, h('div', null, h('b', null, o.nama), h('small', null, 'Username ' + o.username + ' · ' + o.no_wa + ' · ' + tgl(o.waktu, 1)), h('small', null, 'Tugas yang diusulkan: ' + o.minat.split(',').map(k => NAMA_PERAN[k] || k).join(', ')), o.catatan && h('small', null, 'Catatan: ' + o.catatan)),
       h('div.baris', null, h('button.tbl.kecil', { onclick: () => formSetuju(o) }, 'Periksa dan setujui'), h('a.tbl.polos.kecil', { href: 'https://wa.me/' + o.no_wa, target: '_blank', rel: 'noopener noreferrer' }, 'Chat WA'), h('button.tbl.polos.kecil', { onclick: () => tolakDaf(o) }, 'Tolak')))))].filter(Boolean);
