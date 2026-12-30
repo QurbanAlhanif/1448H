@@ -209,3 +209,7 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .tautan{background:none;border:0;padding:0;color:var(--aksen);font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline}.batang{height:6px;border-radius:3px;background:var(--aksen);margin-top:5px;min-width:6px}.tbl[aria-pressed=true]{background:var(--aksen);color:#fff}
 @media(max-width:560px){.poin1{grid-template-columns:minmax(0,1fr)}.poin1>.baris{grid-column:1}}#cetak .cetakNotulen h3{break-after:avoid;margin:3mm 0 1mm}#cetak .cetakNotulen td:first-child{white-space:normal}
 .rekap .tautan{display:block;width:100%;text-align:left;justify-content:flex-start}
+/* Pusat informasi dan pilihan tim koordinator */
+.statusInf{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:6px 14px;margin:0}.statusInf dt{color:var(--redup)}.statusInf dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pilihTim:not([hidden]){display:grid;gap:8px;margin-left:28px;padding-left:12px;border-left:2px solid var(--garis)}
+.pn .cek input[type=checkbox]{flex:none}

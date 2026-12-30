@@ -13,7 +13,17 @@ function tabRelawan() {
 }
 const waRel = o => { const t = timRel(o.id_tim); return 'https://wa.me/' + o.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + o.nama + ',\n\nAlhamdulillah, Anda diterima sebagai ' + o.jenis + ' qurban Al-Hanif ' + saya.tahun + (t ? ' di tim *' + t.nama + '*' : '') + '.' + (t && t.koordinator ? '\nKoordinator: ' + t.koordinator + (t.no_wa ? ', wa.me/' + t.no_wa : '') : '') + '\n\nStatus dan QR untuk absen:\n' + alamatWeb + 'relawan.html?t=' + o.kode + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif'); };
 const teksTim = t => { const l = isiRel.orang.filter(o => o.status === 'diterima' && o.id_tim === t.id_tim); return '*Tim ' + t.nama + ', qurban ' + saya.tahun + '*\nKoordinator: ' + (t.koordinator || '-') + (t.wakil ? '\nWakil: ' + t.wakil : '') + '\nAnggota: ' + l.length + ' orang\n\n' + l.map((o, i) => (i + 1) + '. ' + o.nama + (o.no_wa ? ', wa.me/' + o.no_wa : '')).join('\n'); };
+// Koordinator tim: hanya anggota timnya, absen, dan daftar untuk grupnya. Server juga hanya mengirim data timnya.
+const hanyaKoor = () => punya('koordinator') && !punya('admin', 'panitia');
+function badanKoor() {
+  const d = isiRel; if (!d.tim.length) return [h('div.kartu.kosong', null, 'Akun Anda belum dihubungkan ke tim. Hubungi Admin.')];
+  return [h('div.baris', null, h('button.tbl', { onclick: pindaiAbsen }, '📷 Scan absen')), ...d.tim.map(t => { const l = d.orang.filter(o => o.id_tim === t.id_tim).sort((a, b) => !!hadirKini(a) - !!hadirKini(b) || a.nama.localeCompare(b.nama));
+    return h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('h2', null, titik(t.id_tim), t.nama), h('small', null, l.length + (t.butuh ? ' dari ' + t.butuh : '') + ' orang · ' + l.filter(hadirKini).length + ' hadir hari ini')), l.length > 0 && h('button.tbl.polos.kecil', { onclick: () => salin(teksTim(t), 'Daftar tim disalin') }, 'Salin daftar')),
+      l.length ? h('ul.anggota', null, l.map(o => { const kini = hadirKini(o); return h('li.baris', { style: 'justify-content:space-between' }, h('span', null, h('b', null, o.nama), h('small', null, [o.id, o.jenis === 'panitia' ? 'Panitia' : 'Relawan', o.asal, kini && 'hadir ' + tgl(kini.waktu, 1).slice(-5)].filter(Boolean).join(' · '))),
+        h('div.baris', null, h('button.tbl.kecil' + (kini ? '.polos' : ''), { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', async () => { await panggil('absenRelawan', { id: o.id, hadir: !kini }); await kirimRel('dataRelawan'); }) }, kini ? 'Batalkan hadir' : 'Hadir'), o.no_wa && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + o.no_wa, target: '_blank', rel: 'noopener' }, 'Chat WA'))); })) : h('p', null, 'Belum ada anggota. Anggota ditambahkan oleh Admin atau Panitia.')); })];
+}
 function badanRel() {
+  if (hanyaKoor()) return badanKoor();
   const d = isiRel, s = saringRel, ada = d.orang.filter(o => o.status === 'diterima'), jml = f => d.orang.filter(f).length, relawan = jml(o => o.jenis === 'relawan' && o.status !== 'ditolak'), wadah = h('div', { style: 'display:grid;gap:12px' }), aktif = d.tim.filter(t => t.aktif);
   [...pilihRel].forEach(id => d.orang.some(o => o.id === id) || pilihRel.delete(id));
   const kartu = o => { const t = timRel(o.id_tim), kini = hadirKini(o), minat = timRel(o.minat);
@@ -84,14 +94,14 @@ function pindaiAbsen() {
     jalan = false; if (!dlg.open) segar();
   }
   const segar = () => { if (berubah && !jalan) { berubah = false; kirimRel('dataRelawan').catch(() => {}); } };
-  dialog('Scan absen relawan', h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); ketik.value = ''; if (Number(v)) terima(v); } }, ketik, h('button.tbl.polos', null, 'Hadir')), h('button.tbl.polos', { type: 'button', onclick: () => formOrang(null, true) }, 'Datang tanpa mendaftar'), hasil);
+  dialog('Scan absen relawan', h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); ketik.value = ''; if (Number(v)) terima(v); } }, ketik, h('button.tbl.polos', null, 'Hadir')), hanyaKoor() ? h('small', null, 'Yang datang tanpa mendaftar dicatat oleh Admin atau Panitia.') : h('button.tbl.polos', { type: 'button', onclick: () => formOrang(null, true) }, 'Datang tanpa mendaftar'), hasil);
   dlg.addEventListener('close', segar, { once: true }); kamera();
 }
 // Nametag yang discan dengan kamera HP biasa membuka panel.html#r=12.
 async function bukaRelawan() {
   const m = /^#r=(\d{1,5})$/.exec(location.hash); if (!m || !saya || !waktuMuat) return; history.replaceState(null, '', location.pathname);
-  if (!punya('admin', 'panitia')) return dialog('Nametag relawan', h('p', null, 'Absen dilakukan oleh Admin atau Panitia.'));
-  tab = 'relawan'; try { isiRel = await panggil('dataRelawan'); } catch (e) { return pesan(e.message, 'salah'); } siapaRel = saya.username; gambar(); const o = isiRel.orang.find(x => Number(x.id.slice(1)) === Number(m[1])); if (!o) return dialog('Nametag relawan', h('div.info.salah', null, 'Nomor ini tidak ada di daftar.'));
+  if (!punya('admin', 'panitia', 'koordinator')) return dialog('Nametag relawan', h('p', null, 'Absen dilakukan oleh Admin, Panitia, atau koordinator timnya.'));
+  tab = 'relawan'; try { isiRel = await panggil('dataRelawan'); } catch (e) { return pesan(e.message, 'salah'); } siapaRel = saya.username; gambar(); const o = isiRel.orang.find(x => Number(x.id.slice(1)) === Number(m[1])); if (!o) return dialog('Nametag relawan', h('div.info.salah', null, hanyaKoor() ? 'Orang ini bukan anggota tim Anda.' : 'Nomor ini tidak ada di daftar.'));
   const t = timRel(o.id_tim), kini = hadirKini(o), b = h('button.tbl', { onclick: () => sibuk(b, 'Menyimpan…', async () => { await panggil('absenRelawan', { id: o.id, hadir: true }); await kirimRel('dataRelawan'); dlg.close(); pesan(o.nama + ' hadir'); }) }, 'Hadir hari ini');
   dialog(o.id, h('div.besar', null, o.nama), h('div', null, (o.jenis === 'panitia' ? 'Panitia' : 'Relawan') + (t ? ', tim ' + t.nama : ', belum punya tim')), o.status !== 'diterima' ? h('div.info.salah', null, 'Belum diterima sebagai relawan.') : kini ? h('div.info', null, 'Sudah absen ' + tgl(kini.waktu, 1)) : b);
 }
