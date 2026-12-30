@@ -31,6 +31,8 @@ function perhatianKendali(d, a) {
   if (a.lewat.length) ke(a.lewat.length + ' acara lewat jamnya dan belum ditandai selesai', 'rundown', 'Rundown');
   d.unit.filter(u => u.minta && menitLalu(u.minta) >= LAMA_HEWAN).forEach(u => ke('Hewan ' + (u.patungan ? 'sapi ' + u.kunci : 'ID#' + u.kunci) + (u.area ? ' di area ' + u.area : '') + ' dipanggil ' + menitLalu(u.minta) + ' menit lalu dan belum dibawa', 'kandang', 'Area kandang'));
   d.masalah.forEach(m => ke(m.kelas + (m.id_pesanan ? ' ID#' + m.id_pesanan : ', ' + m.ekor + ' ekor') + ': ' + KONDISI_HEWAN[m.kondisi].toLowerCase() + (m.pengganti === 'perlu' ? ', pengganti belum ada' : ''), 'hewan', 'Data hewan'));
+  if (d.cek_kandang) ke('Kandang belum dicek hari ini', 'hewan', 'Data hewan');
+  if (d.gagal.length) ke('Gagal diantar dan perlu diantar ulang: ' + id(d.gagal), 'kirim', 'Pengiriman');
   if (d.kurang.length) ke('Hewan di kandang kurang dari pesanan: ' + d.kurang.map(k => k.kelas + ' ' + k.ekor + ' ekor').join(', '), 'hewan', 'Data hewan');
   if (d.lepas) ke(d.lepas + ' bagian sapi patungan belum dibagi ke sapinya, jadi belum masuk daftar sembelih', 'sapi', 'Sapi patungan');
   ['D', 'S'].forEach(j => { d.antre[j].panggil.filter(n => menitLalu(n.waktu) >= LAMA_PANGGIL).forEach(n => ke('Nomor ' + n.label + ' dipanggil ' + menitLalu(n.waktu) + ' menit lalu dan belum selesai', 'antre', 'Antrian')); if (d.antre[j].lewat.length) ke('Tidak hadir saat dipanggil: ' + d.antre[j].lewat.join(', '), 'antre', 'Antrian'); });

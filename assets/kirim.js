@@ -16,20 +16,15 @@ function waKirim(p) {
 async function tandaiKirim(p, ke, isi) {
   try { await panggil('tandaiKirim', Object.assign({ id: p.id, ke, dari: p.kirim.status }, isi)); }
   catch (e) { if (e.kode === 'SUDAH') { if (dlg.open) dlg.close(); await muat().catch(() => {}); } throw e; }
-  await selesai('ID#' + p.id + ({ dimuat: ' ditandai sudah dimuat', terkirim: ' ditandai terkirim' }[ke] || ' dikembalikan ke status sebelumnya'));
+  await selesai('ID#' + p.id + ({ dimuat: ' ditandai sudah dimuat', terkirim: ' ditandai terkirim', gagal: ' dicatat gagal diantar dan kembali ke daftar belum dimuat', hapusGagal: ': catatan gagal kirimnya dihapus' }[ke] || ' dikembalikan ke status sebelumnya'));
   const q = ke === 'terkirim' && data.pesanan.find(x => x.id === p.id); if (q && !q.foto.kirim && bolehFoto(q, 'kirim')) formFoto(q, 'kirim'); // langsung difoto selagi di lokasi
 }
 const daftarLain = l => h('ul.anggota', null, l.map(q => h('li', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', null, q.kelas + ' · ' + STATUS_KIRIM[statusKirim(q)] + (q.kirim.nama_mobil ? ' · ' + q.kirim.nama_mobil : '')))));
-function muatHewan(p, btn) {
-  const lain = sekeluarga(p).filter(q => !q.kirim.status); if (!lain.length) return sibuk(btn, 'Menyimpan…', () => tandaiKirim(p, 'dimuat'));
-  const b = h('button.tbl', { onclick: () => sibuk(b, 'Menyimpan…', () => tandaiKirim(p, 'dimuat')) }, 'ID#' + p.id + ' sudah dimuat');
-  dialog('Ada hewan lain untuk pekurban ini', h('p', null, 'Nomor WhatsApp-nya sama dan hewannya belum dimuat. Pastikan tidak tertinggal di kandang.'), daftarLain(lain), b);
-}
 function formTerkirim(p) {
   const lain = sekeluarga(p).filter(q => q.kirim.status !== 'terkirim');
   formulir('Terkirim ID#' + p.id, 'Simpan', d => tandaiKirim(p, 'terkirim', d), h('p', null, p.kelas + ' untuk ' + p.sebutan + ' ' + p.nama_pequrban),
     lain.length > 0 && h('div.info', null, h('b', null, 'Pekurban ini masih punya hewan yang belum terkirim'), daftarLain(lain)),
-    bidang('Nama penerima', h('input', { name: 'penerima', required: true, maxlength: 80 }), 'Orang yang menerima hewannya di lokasi. Namanya tampil di halaman pekurban.'), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 200 }), 'Boleh dikosongkan.'));
+    bidang('Nama penerima', h('input', { name: 'penerima', required: true, maxlength: 80, value: (p.kirim.tujuan && p.kirim.tujuan.nama) || '' }), 'Orang yang menerima hewannya di lokasi. Namanya tampil di halaman pekurban.'), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 200 }), 'Boleh dikosongkan.'));
 }
 function batalKirim(p) {
   const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menyimpan…', () => tandaiKirim(p, 'batal')) }, 'Ya, batalkan');
@@ -53,13 +48,14 @@ function tabKirim() {
     const k = p.kirim, t = statusKirim(p), peta = urlAman(p.link_maps), lain = sekeluarga(p).filter(q => q.kirim.status !== 'terkirim' || k.status !== 'terkirim');
     const judul = [h('span.idp', null, p.id), h('span.tanda.st-' + t, null, STATUS_KIRIM[t])];
     return h('div.kartu', null, atur && t !== 'terkirim' ? h('div.baris', { style: 'justify-content:space-between' }, h('label.cek', null, h('input', { type: 'checkbox', 'aria-label': 'Pilih ID#' + p.id, checked: pilihKirim.has(p.id), onchange: ev => { ev.target.checked ? pilihKirim.add(p.id) : pilihKirim.delete(p.id); isiDaftar(); } }), judul[0]), judul[1]) : h('div.baris', { style: 'justify-content:space-between' }, judul),
-      h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + (p.area && !p.kirim.status ? ' · area ' + p.area : '') + (p.tgl_kirim ? ' · kirim ' + p.tgl_kirim : '') + (p.waktu_label ? '' : ' · belum dikalungi')), h('div.alamatKirim', null, p.alamat_kirim || '-'), p.catatan && h('small', { style: 'display:block' }, 'Catatan: ' + p.catatan)),
+      h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + (p.area && !p.kirim.status ? ' · area ' + p.area : '') + (p.tgl_kirim ? ' · kirim ' + p.tgl_kirim : '') + (p.waktu_label ? '' : ' · belum dikalungi')), p.kirim.tujuan && h('small', { style: 'display:block' }, 'Penerima: ' + [p.kirim.tujuan.nama, p.kirim.tujuan.no_hp && hpLokal(p.kirim.tujuan.no_hp)].filter(Boolean).join(', ')), h('div.alamatKirim', null, p.alamat_kirim || '-'), p.catatan && h('small', { style: 'display:block' }, 'Catatan: ' + p.catatan)),
       (k.mobil || k.status) && h('small', null, teksKirim(k) + (k.keterangan ? '. ' + k.keterangan : '')),
+      k.status !== 'terkirim' && infoGagal(p, atur),
       lain.length > 0 && k.status !== 'terkirim' && h('div.info', null, h('b', null, 'Nomor WA yang sama punya ' + lain.length + ' hewan lain'), daftarLain(lain.slice(0, 5))),
       !k.status && p.foto.kirim && h('div.info', null, 'Foto pengiriman sudah ada, tetapi belum ditandai terkirim.'),
-      h('div.baris', null, atur && t === 'siap' && h('button.tbl.kecil', { onclick: ev => muatHewan(p, ev.currentTarget) }, 'Sudah dimuat'), atur && t === 'dimuat' && h('button.tbl.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'),
+      h('div.baris', null, atur && t === 'siap' && h('button.tbl.kecil', { onclick: () => formMuat(p) }, 'Sudah dimuat'), atur && t === 'dimuat' && h('button.tbl.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'), atur && t === 'dimuat' && h('button.tbl.polos.kecil', { onclick: () => formGagal(p) }, 'Gagal diantar'),
         atur && k.status && !p.foto.kirim && h('button.tbl.kecil', { onclick: () => formFoto(p, 'kirim') }, 'Ambil foto'), k.status && h('a.tbl.polos.kecil', { href: waKirim(p), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
-        peta && t !== 'terkirim' && h('a.tbl.polos.kecil', { href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Peta'), !k.status && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'),
+        peta && t !== 'terkirim' && h('a.tbl.polos.kecil', { href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Peta'), !k.status && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'), t !== 'terkirim' && k.tujuan && k.tujuan.no_hp && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + k.tujuan.no_hp, target: '_blank', rel: 'noopener' }, 'Chat penerima'),
         atur && t === 'siap' && p.foto.kirim && h('button.tbl.polos.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'), atur && k.status && h('button.tbl.polos.kecil', { onclick: () => batalKirim(p) }, 'Batalkan')));
   };
   function isiDaftar() {
@@ -76,7 +72,7 @@ function tabKirim() {
   const ubah = k => ev => { s[k] = ev.target.value; s.batas = 40; if (k === 'mobil' && sopirSaja()) try { localStorage.setItem(KUNCI_MOBIL, s.mobil); } catch (e) {} isiDaftar(); };
   const per = data.mobil.map(m => [m, semua.filter(p => p.kirim.mobil === m.id_mobil)]).filter(([, l]) => l.length);
   return [h('div.angkaKecil', null, URUT_KIRIM.map(t => h('div.kartu', null, h('small', null, STATUS_KIRIM[t]), h('b', null, jml(semua, t))))),
-    (atur || per.length > 0) && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Per mobil'), atur && h('button.tbl.polos.kecil', { onclick: daftarMobil }, 'Atur mobil')),
+    (atur || per.length > 0) && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Per mobil'), h('div.baris', null, atur && per.length > 0 && h('button.tbl.polos.kecil', { onclick: formSurat }, 'Surat jalan'), atur && h('button.tbl.polos.kecil', { onclick: daftarMobil }, 'Atur mobil'))),
       per.length ? h('ul.anggota', null, per.map(([m, l]) => h('li', null, h('b', null, m.nama + (m.sopir ? ' (' + m.sopir + ')' : '')), h('small', null, jml(l, 'siap') + ' belum dimuat · ' + jml(l, 'dimuat') + ' di jalan · ' + jml(l, 'terkirim') + ' terkirim')))) : h('p', null, data.mobil.length ? 'Centang hewan di bawah, lalu pilih mobilnya.' : 'Tambahkan mobil dulu, lalu centang hewan di bawah dan pilih mobilnya.')),
     h('div.kartu.saringKalung', null, bidang('Cari', h('input', { type: 'search', placeholder: 'ID, nama, atau alamat', value: s.cari, oninput: ubah('cari') })),
       bidang('Mobil', pilihan('', [['', 'Semua mobil'], ['-', 'Belum ada mobil'], ...data.mobil.map(m => [m.id_mobil, m.nama])], s.mobil, { onchange: ubah('mobil') })),

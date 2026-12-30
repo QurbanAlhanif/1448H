@@ -62,7 +62,8 @@ function bukaContoh(k) {
     const lain = daging.querySelector('[name=daging_lain]'); if (lain) { lain.hidden = lain.disabled = form.elements.request_daging.value !== 'lain'; lain.required = !lain.disabled; }
   };
   alamat.append(h('h2', null, 'Pengiriman'), bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400, required: true })),
-    bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'));
+    bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'),
+    bidang('Penerima di lokasi', h('input', { name: 'tujuan_nama', maxlength: 80 }), 'Isi bila yang menerima hewannya bukan pekurban sendiri.'), bidang('Nomor HP penerima', h('input', { name: 'tujuan_hp', type: 'tel', placeholder: '081234567890' }), 'Boleh dikosongkan.'));
   const tombol = h('button.tbl', null, 'Kirim pesanan');
   const form = h('form', { onchange: atur, onsubmit: ev => {
     ev.preventDefault();

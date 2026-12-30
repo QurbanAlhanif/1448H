@@ -2,9 +2,9 @@
 // Bila hak suatu peran di server berubah, sesuaikan juga tulisannya di sini.
 const INFO_PERAN = {
   sales: { nama: 'Sales', ringkas: 'Mencatat pesanan dan melayani pekurbannya sendiri',
-    bisa: ['Menambah dan mengubah pesanan miliknya, termasuk dengan tempel teks dari WhatsApp', 'Mengunggah bukti transfer dan melihat status pembayaran', 'Melihat sapi patungan, mengabari daging siap, dan mengunggah foto hewan pekurbannya', 'Mencatat hewan yang diambil sendiri di kandang'], tidak: 'Mengubah pesanan milik sales lain dan mengesahkan pembayaran' },
+    bisa: ['Menambah dan mengubah pesanan miliknya, termasuk dengan tempel teks dari WhatsApp', 'Mengunggah bukti transfer, melihat status pembayaran, dan mengingatkan pekurban yang belum lunas', 'Melihat sapi patungan, mengabari daging siap, dan mengunggah foto hewan pekurbannya', 'Mencatat hewan yang diambil sendiri di kandang'], tidak: 'Mengubah pesanan milik sales lain dan mengesahkan pembayaran' },
   pengiriman: { nama: 'Pengiriman', ringkas: 'Mengantar hewan qurban hidup sebelum hari H',
-    bisa: ['Melihat alamat, peta, dan nomor HP tujuan', 'Mengatur mobil, sopir, dan urutan antar', 'Menandai hewan sudah dimuat dan sudah sampai', 'Mengunggah foto pengiriman'], tidak: 'Mengubah pesanan dan melihat rincian transfer' },
+    bisa: ['Melihat alamat, peta, dan nomor HP tujuan', 'Mengatur mobil, sopir, dan urutan antar', 'Mencetak surat jalan dan tanda terima', 'Mencocokkan hewan sebelum dimuat, lalu menandai sudah sampai atau gagal diantar', 'Mengunggah foto pengiriman'], tidak: 'Mengubah pesanan dan melihat rincian transfer' },
   jurkam: { nama: 'JurKam', ringkas: 'Juru kamera: memotret hewan pekurban',
     bisa: ['Mengunggah foto di kandang (beserta nomor areanya), hari H, dan saat sembelih', 'Melihat hewan mana yang belum difoto'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
   daging: { nama: 'Pembagian daging', ringkas: 'Menyiapkan dan menyerahkan daging',
@@ -12,7 +12,7 @@ const INFO_PERAN = {
   pengadaan: { nama: 'Pengadaan hewan', ringkas: 'Memilih dan memeriksa hewan di tempat vendor',
     bisa: ['Melihat jumlah hewan yang masih diperlukan per jenis', 'Mencatat hasil QC di vendor: diperiksa, lolos, dan ditolak beserta alasannya', 'Mencatat hewan yang diberangkatkan ke Al-Hanif dan memantau sampai tiba', 'Mengunggah foto hewan dan muatan'], tidak: 'Melihat data pekurban, harga, dan pembayaran' },
   kandang: { nama: 'Petugas kandang', ringkas: 'Mengurus hewan di kandang',
-    bisa: ['Mencatat hewan yang datang dan mencocokkannya dengan catatan berangkat dari vendor', 'Mencatat hewan sakit, mati, atau diganti', 'Mencatat area setiap hewan dan mencarinya dari nomor ID', 'Membawa hewan yang dipanggil ke penyembelihan, lewat daftar dan speaker kandang', 'Menandai hewan yang diambil pekurban di kandang'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
+    bisa: ['Mencatat hewan yang datang dan mencocokkannya dengan catatan berangkat dari vendor', 'Mengisi cek kandang harian: jumlah, kesehatan, kalung, dan pakan', 'Mencatat hewan sakit, mati, atau diganti, beserta berita acaranya', 'Mencatat area setiap hewan dan mencarinya dari nomor ID', 'Membawa hewan yang dipanggil ke penyembelihan, lewat daftar dan speaker kandang', 'Menandai hewan yang diambil pekurban di kandang'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
   antrean: { nama: 'Petugas antrian', ringkas: 'Mengatur antrian sembelih pada hari H',
     bisa: ['Membuka antrian dan menambah nomor', 'Memanggil nomor dengan suara', 'Meminta hewannya dibawa lewat speaker kandang', 'Menandai nomor yang sudah selesai, sekaligus hewannya sudah disembelih'], tidak: 'Mengubah pesanan dan melihat pembayaran' },
   koordinator: { nama: 'Koordinator tim', ringkas: 'Memimpin satu tim atau lebih',
@@ -26,9 +26,9 @@ const INFO_PERAN = {
   panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
     bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur area kandang, sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
-    bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
+    bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Melihat pesanan yang belum lunas per sales dan mengingatkannya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
   admin: { nama: 'Admin', ringkas: 'Mengurus kegiatan harian aplikasi',
-    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, serta harga dan stok', 'Melihat semua pesanan dan bukti transfernya'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
+    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, harga dan stok, serta batas waktu bayar', 'Melihat semua pesanan dan bukti transfernya'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
   superadmin: { nama: 'Super Admin', ringkas: 'Memegang kendali penuh atas aplikasi',
     bisa: ['Semua yang bisa dilakukan peran lain', 'Mengatur akun Admin dan Keuangan', 'Mengesahkan pembayaran dan memeriksanya ulang', 'Mengubah rekening pembayaran, menerbitkan sertifikat, dan membuat cadangan data', 'Mengaktifkan mode ujicoba dan menghapus datanya'], tidak: '' }
 };

@@ -3,6 +3,7 @@
 const LABEL_TEMPEL = [
   ['lewat', /^(nomor id|no\.? ?id|id|id pesanan|tgl\.? pesan(an)?|tanggal( pesan(an)?)?|tgl|harga|total|bayar|pembayaran|bukti( transfer| pesan.*)?|cek online|radius|link|kode pesan|waktu)$/],
   ['no_hp_notifikasi', /^(no\.?|nomor)? ?(hp|wa|whatsapp)? ?(notif|notifikasi|kabar)( wa| whatsapp)?$/],
+  ['tujuan_hp', /^((no\.?|nomor) ?)?(hp|wa|whatsapp|telp\.?|telepon|kontak)( ?\/ ?(hp|wa))? (si )?penerima$/], ['tujuan_nama', /^(nama )?(si )?penerima( di lokasi| hewan)?$/],
   ['no_hp', /^((no\.?|nomor) ?)?(hp|h\.p|wa|w\.a|whatsapp|telp\.?|tlp\.?|telepon|telpon|handphone|kontak|hp ?\/ ?wa|wa ?\/ ?hp|(hp|wa|telepon) (aktif|pe[kq]ur?ban|pemesan))$/],
   ['nama_pendek', /^(nama )?(panggilan|pendek|sapaan)$/], ['sebutan', /^sebutan$/],
   ['nama_pequrban', /^(nama( lengkap)?( (pe[kq]ur?ban|pemesan|(shohibul|sohibul|shahibul) [qk]urban|peserta))?|pe[kq]ur?ban|pemesan|atas nama|a\.?\/?n\.?|(shohibul|sohibul|shahibul) [qk]urban)$/],
@@ -15,8 +16,8 @@ const LABEL_TEMPEL = [
   ['request_daging', /^((request|req\.?|permintaan|minta|bagian|jatah)( bagian)? daging|request|req|daging)$/],
   ['ongkir', /^(ongkir|ongkos( kirim)?|biaya kirim)$/], ['grup', /^((di)?gabung( dengan)?|grup|kelompok)$/], ['catatan', /^(catatan|keterangan( lain)?|ket\.?|note|nb)$/], ['sales', /^sales$/]];
 const NAMA_ISIAN = { sebutan: 'Sebutan', nama_pequrban: 'Nama lengkap', nama_pendek: 'Nama panggilan', no_hp: 'WhatsApp', no_hp_notifikasi: 'WhatsApp notifikasi', alamat_singkat: 'Alamat singkat', kelas: 'Jenis hewan', jumlah: 'Jumlah', pengelolaan: 'Pengelolaan',
-  alamat_kirim: 'Alamat kirim', link_maps: 'Link Google Maps', tgl_kirim: 'Waktu kirim', request_daging: 'Permintaan daging', ongkir: 'Ongkir', grup: 'Digabung dengan', catatan: 'Keterangan lain', sales: 'Atas nama sales' };
-const PANJANG_ISIAN = { nama_pequrban: 120, nama_pendek: 40, alamat_singkat: 120, alamat_kirim: 400, request_daging: 200, grup: 80, catatan: 500, link_maps: 500 };
+  alamat_kirim: 'Alamat kirim', tujuan_nama: 'Penerima di lokasi', tujuan_hp: 'HP penerima', link_maps: 'Link Google Maps', tgl_kirim: 'Waktu kirim', request_daging: 'Permintaan daging', ongkir: 'Ongkir', grup: 'Digabung dengan', catatan: 'Keterangan lain', sales: 'Atas nama sales' };
+const PANJANG_ISIAN = { nama_pequrban: 120, nama_pendek: 40, tujuan_nama: 80, alamat_singkat: 120, alamat_kirim: 400, request_daging: 200, grup: 80, catatan: 500, link_maps: 500 };
 const LINK_FORM = /\(?https?:\/\/docs\.google\.com\/forms\/\S*/g; // Google Form tahun lalu sudah tidak dipakai, linknya dilewati
 const kenaliLabel = s => (LABEL_TEMPEL.find(([, r]) => r.test(s.toLowerCase().replace(/\s+/g, ' ').trim())) || [])[0];
 function cariNomor(s) {
@@ -97,7 +98,7 @@ function uraiTempel(teks, info) {
   }
   if (isi.nama_pequrban) { const m = /^(bapak|bpk|bp|pak|ibu|bu|sdri|saudari|sdr|saudara)(?!\s*\/)[.\s]+(.+)$/i.exec(isi.nama_pequrban); if (m) { isi.nama_pequrban = m[2].trim(); isi.sebutan = isi.sebutan || m[1]; } }
   if (isi.sebutan) { const s = isi.sebutan.toLowerCase().replace(/\W/g, ''), n = { bapak: 'Bpk', bpk: 'Bpk', bp: 'Bpk', pak: 'Bpk', ibu: 'Ibu', bu: 'Ibu', sdr: 'Sdr', saudara: 'Sdr', sdri: 'Sdri', saudari: 'Sdri' }[s]; if (n) isi.sebutan = n; else delete isi.sebutan; }
-  ['no_hp', 'no_hp_notifikasi'].forEach(k => { if (!isi[k]) return; const n = cariNomor(isi[k]); if (n.length > 1) catatan.push(NAMA_ISIAN[k] + ' berisi dua nomor. Yang dipakai ' + n[0] + ', yang lain ' + n.slice(1).join(', ') + '.'); if (n[0]) isi[k] = n[0]; else { catatan.push(NAMA_ISIAN[k] + ' "' + isi[k] + '" tidak terbaca sebagai nomor HP.'); delete isi[k]; } });
+  ['no_hp', 'no_hp_notifikasi', 'tujuan_hp'].forEach(k => { if (!isi[k]) return; const n = cariNomor(isi[k]); if (n.length > 1) catatan.push(NAMA_ISIAN[k] + ' berisi dua nomor. Yang dipakai ' + n[0] + ', yang lain ' + n.slice(1).join(', ') + '.'); if (n[0]) isi[k] = n[0]; else { catatan.push(NAMA_ISIAN[k] + ' "' + isi[k] + '" tidak terbaca sebagai nomor HP.'); delete isi[k]; } });
   if (!isi.no_hp) { const n = [...new Set(pengirim.flatMap(cariNomor))].filter(x => !info.nomorSales.includes(x)); if (n.length === 1) { isi.no_hp = n[0]; catatan.push('WhatsApp diambil dari nomor pengirim pesan. Periksa lagi.'); } }
   const teksJenis = isi.kelas || ''; delete isi.kelas;
   if (jenis.length === 1) {

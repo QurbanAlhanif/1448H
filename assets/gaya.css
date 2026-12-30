@@ -246,3 +246,13 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 @media print{.uji #cetak::before{content:"UJICOBA";position:fixed;inset:0;display:grid;place-items:center;font:800 90pt sans-serif;color:#c0392b40;transform:rotate(-30deg);z-index:9;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 .bantuMasuk{text-align:center;display:grid;gap:2px}.bantuMasuk p{margin:0}.bantuMasuk a{color:var(--aksen);font-weight:700;display:inline-block;padding:9px 4px}.bantuMasuk .tautan{display:inline-block;padding:9px 4px;text-align:center;text-decoration:underline;justify-self:center}
+
+/* Surat jalan, tanda terima, dan cek kandang harian */
+.tanyaCek{border:1px solid var(--garis);border-radius:10px;margin:0;padding:8px 12px 12px;display:grid;gap:8px}.tanyaCek legend{font-weight:700;padding:0 4px}.tanyaCek .baris{gap:20px}
+#cetak .cetakSurat{font-size:9.5pt}#cetak .cetakSurat th{text-align:left;white-space:normal}#cetak .cetakSurat td{vertical-align:top;white-space:normal}#cetak .cetakSurat td small{display:block}#cetak .cetakSurat tr{break-inside:avoid}#cetak .cetakSurat td:last-child{min-width:34mm}#cetak .cetakSurat td:nth-last-child(2){min-width:14mm}
+#cetak .kotakCek::before{content:"";display:inline-block;width:3.2mm;height:3.2mm;border:.3mm solid #000;margin-right:1.5mm;vertical-align:-.5mm}
+#cetak .tandaTangan{break-inside:avoid}#cetak .lembarTerima{break-before:page;display:grid;gap:8mm}#cetak .tandaTerima{display:grid;gap:3mm;border:.3mm solid #777;border-radius:2mm;padding:5mm;break-inside:avoid}#cetak .tandaTerima .tandaTangan{margin-top:2mm}#cetak .tandaTerima .tandaTangan div{gap:16mm}
+.barisTagih{display:grid;gap:10px}.barisTagih small,.barisTagih span{display:block}
+#cetak :is(.cetakSurat,.tandaTerima) .rinci{grid-template-columns:32mm minmax(0,1fr);gap:1mm 3mm}#cetak :is(.cetakSurat,.tandaTerima) .rinci dd{text-align:left}
+#cetak .cetakSurat :is(th,td){padding:1.6mm 1.4mm}#cetak .cetakSurat table{width:100%}#cetak .cetakSurat :is(th,td):nth-child(4){width:40%}#cetak .cetakSurat td .kotakCek{white-space:nowrap;margin-bottom:1mm}
+#cetak .cetakTerima{font-size:9.5pt}#cetak .lembarTerima{gap:5mm}#cetak .tandaTerima{gap:2mm;padding:4mm}#cetak .tandaTerima .tandaTangan div{gap:14mm}
