@@ -34,7 +34,7 @@ function ceklis(o) {
   const kartu = p => h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, p[k] ? 'Diambil ' + tgl(p[k].waktu, 1) : p.jatah === 'sedekah' ? 'Tidak diambil' : 'Belum diambil')),
     h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), k === 'diambil' && h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''))),
     h('div', { style: 'font-weight:700;overflow-wrap:anywhere' }, o.ikon + ' ' + o.isi(p)),
-    k === 'hewan_diambil' && !p[k] && h('small', null, teksArea(p.area)),
+    k === 'hewan_diambil' && !p[k] && h('small', null, teksArea(p)),
     k === 'diambil' && !p[k] && p.siap && h('small', null, 'Siap di ' + p.siap.lokasi),
     p[k] ? h('div.baris', { style: 'justify-content:space-between' }, h('small', null, 'Diserahkan ' + p[k].oleh), o.batal(p) && h('button.tbl.polos.kecil', { onclick: () => batal(p) }, 'Batalkan'))
       : o.centang(p) ? h('button.tbl', { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', () => tandai(p, true)) }, '✓ Sudah Diambil') : null);

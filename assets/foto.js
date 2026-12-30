@@ -31,9 +31,9 @@ async function kirimAntrean(paksa) {
       if (!!x.uji !== !!modeUji) { if (x.uji) await Antrean.hapus(x.ref); continue; } // sisa foto ujicoba dibuang; foto asli menunggu ujicoba selesai
       if (x.galat && !paksa) continue;
       try {
-        await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, area: x.area || 0, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
+        await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, area: x.area || 0, petak: x.petak, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
         await Antrean.hapus(x.ref); berhasil++;
-        x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; if (p && x.area) p.area = x.area; });
+        x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; if (p && x.area) { p.area = x.area; p.petak = x.petak || 0; } });
       } catch (e) {
         if (e.kode === 'SESI') { keluar(); pesan('Sesi berakhir. Masuk lagi, foto yang belum terkirim masih tersimpan.', 'salah'); break; }
         if (['JARINGAN', 'SIBUK', 'MODE'].includes(e.kode)) break; // dicoba lagi sendiri
@@ -77,7 +77,7 @@ function tabFoto() {
 function kartuFoto(p, t) {
   const f = p.foto[t], a = dalamAntrean(p.id, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
   return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : 'Belum difoto')),
-    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : '') + (p.area && !p.foto.sembelih ? ' · area ' + p.area : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
+    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : '') + (p.area && !p.foto.sembelih ? ' · ' + teksArea(p).toLowerCase() : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
     h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
       f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
       f && p.link && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
@@ -102,6 +102,8 @@ function bidangFoto(label, bantuan, saatPilih, bukti) { // bukti bayar: biasanya
   const buka = kamera => () => { if (kamera) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.accept = bukti && !kamera ? 'image/*,application/pdf' : 'image/*'; i.click(); }, tombol = (teks, kamera, utama) => h('button.tbl' + (utama ? '' : '.polos'), { type: 'button', onclick: buka(kamera) }, teks);
   return h('div.bidang', { role: 'group', 'aria-label': label }, h('span', null, label), h('div.baris', null, bukti ? [tombol('Pilih gambar atau PDF', false, true), tombol('📷 Foto kuitansi', true)] : [tombol('📷 Buka kamera', true, true), tombol('Pilih dari galeri', false)]), i, nama, lihat, bantuan && h('small', null, bantuan));
 }
+// Nomor kandang boleh dikosongkan bila areanya hanya punya satu kandang.
+const letakFoto = (d, p) => Number(d.petak) || (Number(d.area) && data.peta && !/^sapi/i.test(p.kelas) && jmlPetak(data.peta, Number(d.area)) === 1 ? 1 : 0);
 function formFoto(p, t) {
   const patungan = !p.utuh, lain = patungan ? data.pesanan.filter(q => q.id !== p.id && !q.utuh && q.kelas === p.kelas && bolehFoto(q, t)) : [];
   const bobot = q => (p.grup && q.grup === p.grup ? 0 : 2) + (q.foto[t] || dalamAntrean(q.id, t) ? 1 : 0); lain.sort((a, b) => bobot(a) - bobot(b));
@@ -110,7 +112,7 @@ function formFoto(p, t) {
     const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
     if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pequrban.');
     const b = await siap; if (!b) throw new Error('Pilih fotonya dulu.');
-    const aman = await Antrean.simpan({ ref: acak(), uji: !!modeUji, username: saya.username, ids, tahap: t, area: Number(d.area) || 0, waktu, base64: b.base64 }); ingatArea(Number(d.area));
+    const aman = await Antrean.simpan({ ref: acak(), uji: !!modeUji, username: saya.username, ids, tahap: t, area: Number(d.area) || 0, petak: t === 'kandang' ? letakFoto(d, p) : 0, waktu, base64: b.base64 }); if (t === 'kandang') ingatArea(Number(d.area), letakFoto(d, p));
     await segarkanAntrean(); dlg.close(); const w = $('#daftarFoto'); if (w) w.isi();
     kirimAntrean().then(() => { if (!antreFoto.some(x => x.ids.includes(p.id) && x.tahap === t)) return; // sudah terkirim
       pesan(aman ? 'Foto belum terkirim, tetapi sudah tersimpan di HP ini' : 'Foto belum terkirim. Jangan tutup halaman ini.', aman ? '' : 'salah'); });

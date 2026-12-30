@@ -18,7 +18,7 @@ function statusInf(p) {
   if (p.status === 'batal') return [['Pesanan', 'Dibatalkan']];
   const l = [], w = x => tgl(x, 1) + ' WIB';
   if (p.pengelolaan === 'kirim') { const s = statusKirim(p); l.push(['Pengiriman', p.foto.kirim || s === 'terkirim' ? 'Sudah terkirim ' + w(p.kirim.waktu_kirim || p.foto.kirim.waktu) + (p.kirim.penerima ? ', diterima ' + p.kirim.penerima : '') : s === 'dimuat' ? 'Dalam perjalanan' + (p.kirim.nama_mobil ? ' dengan ' + p.kirim.nama_mobil : '') : 'Belum berangkat' + (p.tgl_kirim ? ', jadwal ' + p.tgl_kirim : '')]); }
-  else if (p.pengelolaan === 'ambil') l.push(['Hewan', p.hewan_diambil ? 'Sudah diambil di kandang ' + w(p.hewan_diambil) : 'Belum diambil di kandang' + (p.area ? ', ada di area ' + p.area : '')]);
+  else if (p.pengelolaan === 'ambil') l.push(['Hewan', p.hewan_diambil ? 'Sudah diambil di kandang ' + w(p.hewan_diambil) : 'Belum diambil di kandang' + (p.area ? ', ada di ' + teksArea(p).toLowerCase() : '')]);
   else {
     const a = p.antre; if (a) l.push(['Antrian', a.nomor + ', ' + (a.status === 'menunggu' ? (a.depan > 0 ? a.depan + ' antrian lagi' : 'berikutnya') : a.status === 'dipanggil' ? 'sedang dipanggil' : a.status === 'selesai' ? 'sudah selesai' : a.status)]);
     l.push(['Penyembelihan', p.foto.sembelih ? 'Sudah disembelih, foto masuk ' + w(p.foto.sembelih.waktu) : p.disembelih ? 'Sudah disembelih ' + w(p.disembelih) : 'Belum disembelih']);

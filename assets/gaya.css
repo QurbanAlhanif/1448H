@@ -256,3 +256,7 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 #cetak :is(.cetakSurat,.tandaTerima) .rinci{grid-template-columns:32mm minmax(0,1fr);gap:1mm 3mm}#cetak :is(.cetakSurat,.tandaTerima) .rinci dd{text-align:left}
 #cetak .cetakSurat :is(th,td){padding:1.6mm 1.4mm}#cetak .cetakSurat table{width:100%}#cetak .cetakSurat :is(th,td):nth-child(4){width:40%}#cetak .cetakSurat td .kotakCek{white-space:nowrap;margin-bottom:1mm}
 #cetak .cetakTerima{font-size:9.5pt}#cetak .lembarTerima{gap:5mm}#cetak .tandaTerima{gap:2mm;padding:4mm}#cetak .tandaTerima .tandaTangan div{gap:14mm}
+
+/* Kandang di dalam area */
+.letakDua{grid-template-columns:1fr 1fr}.isiPetak{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+#cetak .halNomor.empat{grid-template-columns:1fr 1fr}#cetak .halNomor.empat .nomorArea:nth-child(odd){border-right:1px dashed #999}#cetak .halNomor.empat .nomorArea span{font-size:20pt;letter-spacing:2mm}#cetak .halNomor.empat .nomorArea small{font-size:14pt;margin-top:4mm}
