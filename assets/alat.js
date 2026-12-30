@@ -17,7 +17,7 @@ async function panggil(aksi, data) {
 let modeUji = null, gantiMode = false; const TANDA_UJI = '*[UJICOBA]* Pesan ini hanya percobaan, bukan transaksi sungguhan.\n\n';
 function tampilUji() {
   document.body.classList.toggle('uji', !!modeUji); const ada = document.querySelector('.kop .lencanaUji'); if (!modeUji) { if (ada) ada.remove(); return document.querySelector('.pitaUji')?.remove(); } if (ada) return;
-  document.querySelector('.kop .menu').before(h('span.lencanaUji', { title: 'Mode ujicoba sedang aktif' }, 'Ujicoba'));
+  const lencana = h('span.lencanaUji', { title: 'Mode ujicoba sedang aktif' }, 'Ujicoba'), nama = $('#aplikasi'); if (nama) nama.after(lencana); else document.querySelector('.kop .menu').before(lencana);
   document.querySelector('.kop').after(h('div.pitaUji', { role: 'status' }, document.body.classList.contains('pn') ? 'Mode ujicoba. Semua transaksi di sini hanya percobaan dan terpisah dari data asli.' : 'Halaman ini sedang diuji coba. Data yang tampil atau dikirim di sini bukan transaksi sungguhan.'));
 }
 function aturModeUji(uji, aksi) {
@@ -133,13 +133,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 /* ===== Menu di kepala halaman, dengan submenu tema ===== */
 (() => {
-  const panel = !!$('#siapa'), butir = (teks, atr, ...isi) => h('button.butir', Object.assign({ type: 'button' }, atr), h('span', null, teks), ...isi);
+  const panel = document.body.classList.contains('pn'), butir = (teks, atr, ...isi) => h('button.butir', Object.assign({ type: 'button' }, atr), h('span', null, teks), ...isi);
   const sub = h('div.sub', { role: 'radiogroup', 'aria-label': 'Tema', hidden: true }), nama = h('small');
   const gambar = () => { const kini = document.documentElement.dataset.tema; nama.textContent = TEMA[kini][0];
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.t === kini))); };
   Object.entries(TEMA).forEach(([k, [n, w]]) => { const b = h('button.butir', { type: 'button', role: 'radio', 'data-t': k, onclick: () => { try { localStorage.setItem('qurban-tema', pasangTema(k)); } catch (e) { pasangTema(k); } gambar(); } }, h('i.contoh', { style: 'background:' + w }), h('span', null, n)); sub.append(b); });
   const tTema = butir('Tema', { 'aria-expanded': 'false', onclick: () => { sub.hidden = !sub.hidden; tTema.setAttribute('aria-expanded', String(!sub.hidden)); } }, nama);
-  const kotak = h('div.kotak', { hidden: true }, tTema, sub);
+  const kotak = h('div.kotak', { hidden: true }, panel && h('div', { id: 'profil', hidden: true }, h('strong', { id: 'siapa' }), h('small', { id: 'peran' })), tTema, sub);
   if (document.querySelector('link[rel=manifest]')) { const p = butir('Pasang aplikasi', { hidden: true }); tombolPasang.push(p); kotak.append(p); }
   if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
   const buka = h('button.tbl.kecil', { type: 'button', 'aria-expanded': 'false', onclick: () => atur(kotak.hidden) }, 'Menu');

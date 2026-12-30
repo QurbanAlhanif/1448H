@@ -4,7 +4,7 @@ const alamatWeb = new URL('./', location.href).href; // folder tempat panel ini 
 const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
 const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
 const punya = (...r) => saya.peran.some(x => r.includes(x) || (x === 'superadmin' && r.includes('admin'))); // Super Admin bisa semua yang bisa dilakukan Admin
-window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = true; $('#siapa').textContent = 'Qurban Al-Hanif'; $('#peran').textContent = 'Panel panitia dan sales'; layarMasuk(); };
+window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); };
 const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
 $('#btnKeluar').onclick = () => { jejak('keluar'); keluar(); }; $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran);
 
@@ -29,7 +29,7 @@ function layarMasuk() {
 const tabTersimpan = () => { try { return JSON.parse(sessionStorage.getItem('qurban-tab')); } catch (e) { return null; } };
 const simpanTab = x => { try { sessionStorage.setItem('qurban-tab', JSON.stringify(x)); } catch (e) {} };
 async function mulai() {
-  $('#akun').hidden = false; $('#siapa').textContent = saya.nama; $('#peran').textContent = saya.peran.map(r => NAMA_PERAN[r] || r).join(' · ');
+  $('#akun').hidden = $('#profil').hidden = false; $('#siapa').textContent = saya.nama; $('#peran').textContent = saya.peran.map(r => NAMA_PERAN[r] || r).join(' · ');
   // Saringan dan daftar pengguna milik akun sebelumnya tidak dibawa. Sales langsung melihat pesanannya sendiri.
   Object.keys(saring).forEach(k => { saring[k] = ''; }); orang = []; halaman = 0; naik = false; pilihSapi.clear(); bersihkanKirim(); bersihkanSiap(); bersihkanRelawan(); Object.assign(saringSapi, { kelas: '', isi: '' });
   if (punya('sales') && !punya('admin', 'panitia', 'keuangan', 'pengiriman')) saring.sales = saya.username;
