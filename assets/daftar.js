@@ -1,7 +1,7 @@
 // Form pendaftaran petugas panel dan halaman statusnya. PIN dibuat sendiri oleh pendaftar. Kode pendaftaran diingat di HP ini.
 (async () => {
   const isi = $('#isi'), KUNCI = 'qurban-petugas-' + CFG.TAHUN, cari = new URLSearchParams(location.search), link = cari.get('k') || ''; let kode = cari.get('t') || '';
-  const PILIHAN = Object.keys(INFO_PERAN).filter(k => k !== 'admin' && k !== 'keuangan'), simpan = v => { try { v ? localStorage.setItem(KUNCI, v) : localStorage.removeItem(KUNCI); } catch (e) {} };
+  const PILIHAN = Object.keys(INFO_PERAN).filter(k => !PERAN_KHUSUS.includes(k)), simpan = v => { try { v ? localStorage.setItem(KUNCI, v) : localStorage.removeItem(KUNCI); } catch (e) {} };
   if (!kode) try { kode = localStorage.getItem(KUNCI) || ''; } catch (e) {}
   const tombolInfo = teks => h('button.tbl.polos', { type: 'button', onclick: () => bukaInfoPeran([], PILIHAN) }, teks);
   async function status() {

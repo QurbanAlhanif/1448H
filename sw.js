@@ -1,23 +1,23 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '39', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '40', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "8914ec833d7db3c8",
- "panel.html": "04b846084539da3b",
- "pesanan.html": "bf8927f33314844e",
- "antrean.html": "1f26ac7494b3627f",
- "relawan.html": "4a7b491689a1f9a7",
- "daftar.html": "7493ee7322ad8916",
+ "index.html": "97dcd0a8c461eb8f",
+ "panel.html": "f86a19f9d3bb2160",
+ "pesanan.html": "e0b7315a4bbc62d4",
+ "antrean.html": "7b9304ce8679854b",
+ "relawan.html": "c3a0ce34c105d9f0",
+ "daftar.html": "5bb265fc8c547525",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
- "assets/gaya.css": "1a211c6fed1ced85",
- "assets/alat.js": "03df48ab2f9578e9",
+ "assets/gaya.css": "fab9b0714fe9b120",
+ "assets/alat.js": "0d1ca8c38a5d673a",
  "assets/tema.js": "5124d345378946b3",
  "assets/form.js": "343556073dda6cbb",
- "assets/foto.js": "8b40889c38f295ec",
- "assets/panel.js": "6222d7e053947978",
- "assets/sertifikat.js": "6051d3782eb48765",
+ "assets/foto.js": "28cdeaffe63757d6",
+ "assets/panel.js": "32a8eefe62c7fcd4",
+ "assets/sertifikat.js": "6177dc82193ac6b9",
  "assets/cetak.js": "535afa49587fb368",
  "assets/kalung.js": "aea2ed886e6886d5",
  "assets/ceklis.js": "7dc1cf1ea34971dd",
@@ -29,6 +29,7 @@ const SIDIK = {
  "assets/qr.js": "547ecdf1697a8cdf",
  "assets/antre.js": "202632f41b2eddaf",
  "assets/suara.js": "14f6b5d5040fc752",
+ "assets/ujicoba.js": "2b170cac820ac4ac",
  "assets/kandang.js": "769e2f27d1a24630",
  "assets/daging.js": "291942a742a5d27f",
  "assets/pindai.js": "936fd9b017f9302e",
@@ -44,9 +45,9 @@ const SIDIK = {
  "assets/anggaran.js": "373f5da01aaff461",
  "assets/tempel.js": "0dfbb3b01deb9429",
  "assets/relawan.js": "1845b9e7ccbbb2c2",
- "assets/peran.js": "ea6daeb16a276b3e",
+ "assets/peran.js": "9d4a86a769d33265",
  "assets/pendaftar.js": "4360e04ae5e66211",
- "assets/daftar.js": "2f830ff468ab534d",
+ "assets/daftar.js": "62519eac546ac35c",
  "assets/antrean.js": "dae9f404e6f06c5d",
  "assets/pesanan.js": "ca25a40926c47487"
 };

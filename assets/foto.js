@@ -28,6 +28,7 @@ async function kirimAntrean(paksa) {
   try {
     await segarkanAntrean();
     for (const x of antreFoto.slice()) {
+      if (!!x.uji !== !!modeUji) { if (x.uji) await Antrean.hapus(x.ref); continue; } // sisa foto ujicoba dibuang; foto asli menunggu ujicoba selesai
       if (x.galat && !paksa) continue;
       try {
         await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, area: x.area || 0, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
@@ -35,7 +36,7 @@ async function kirimAntrean(paksa) {
         x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; if (p && x.area) p.area = x.area; });
       } catch (e) {
         if (e.kode === 'SESI') { keluar(); pesan('Sesi berakhir. Masuk lagi, foto yang belum terkirim masih tersimpan.', 'salah'); break; }
-        if (e.kode === 'JARINGAN' || e.kode === 'SIBUK') break; // dicoba lagi sendiri
+        if (['JARINGAN', 'SIBUK', 'MODE'].includes(e.kode)) break; // dicoba lagi sendiri
         await Antrean.simpan(Object.assign(x, { galat: e.message }));
       }
       if (!saya || saya.username !== siapa || !Sesi.ambil()) break;
@@ -109,7 +110,7 @@ function formFoto(p, t) {
     const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
     if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pekurban.');
     const b = await siap; if (!b) throw new Error('Pilih fotonya dulu.');
-    const aman = await Antrean.simpan({ ref: acak(), username: saya.username, ids, tahap: t, area: Number(d.area) || 0, waktu, base64: b.base64 }); ingatArea(Number(d.area));
+    const aman = await Antrean.simpan({ ref: acak(), uji: !!modeUji, username: saya.username, ids, tahap: t, area: Number(d.area) || 0, waktu, base64: b.base64 }); ingatArea(Number(d.area));
     await segarkanAntrean(); dlg.close(); const w = $('#daftarFoto'); if (w) w.isi();
     kirimAntrean().then(() => { if (!antreFoto.some(x => x.ids.includes(p.id) && x.tahap === t)) return; // sudah terkirim
       pesan(aman ? 'Foto belum terkirim, tetapi sudah tersimpan di HP ini' : 'Foto belum terkirim. Jangan tutup halaman ini.', aman ? '' : 'salah'); });

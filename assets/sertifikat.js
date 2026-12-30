@@ -25,9 +25,10 @@ async function gambarSertifikat(d) {
     x.globalCompositeOperation = 'multiply'; x.drawImage(ttd, 985 - w / 2, 1180 - t / 2, w, t); x.globalCompositeOperation = 'source-over'; } // latar putih gambar tidak ikut menutupi
   if (!ttd && d.contoh) { x.save(); x.strokeStyle = kosong; x.lineWidth = 3; x.setLineDash([14, 10]); x.strokeRect(790, 1084, 420, 170); x.restore(); tulis('Tanda tangan dan stempel', 1179, 28, 400, biasa, kosong); }
   if (ketua) tulis(ketua, 1300, 35, 640, tebal, d.ketua ? '#000' : kosong);
+  if (modeUji && !d.contoh) { x.save(); x.translate(c.width / 2, c.height / 2); x.rotate(-.4); x.font = '700 260px "Open Sans", sans-serif'; x.fillStyle = '#c0392b55'; x.fillText('UJICOBA', 0, 90); x.restore(); }
   return c;
 }
-const namaSertifikat = d => 'ID ' + d.id + ' ' + d.nama.replace(/[\\/:*?"<>|]+/g, '').trim() + ' - Qurban Bersama Alhanif ' + d.tahun;
+const namaSertifikat = d => (modeUji ? 'UJICOBA ' : '') + 'ID ' + d.id + ' ' + d.nama.replace(/[\\/:*?"<>|]+/g, '').trim() + ' - Qurban Bersama Alhanif ' + d.tahun;
 // PDF satu halaman A4 mendatar yang berisi gambar sertifikat.
 async function pdfDariJpg(jpg, w, t) {
   const b = new Uint8Array(await jpg.arrayBuffer()), e = new TextEncoder(), bagian = [], letak = []; let n = 0;

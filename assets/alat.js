@@ -13,15 +13,35 @@ async function panggil(aksi, data) {
     await new Promise(r => setTimeout(r, 800 * (i + 1) + Math.random() * 1500)); // acak, supaya banyak HP tidak mengulang bersamaan
   }
 }
+// Mode ujicoba: server menyebutkan modenya di setiap jawaban. Panel dimuat ulang bila modenya berganti di tengah pemakaian.
+let modeUji = null, gantiMode = false; const TANDA_UJI = '*[UJICOBA]* Pesan ini hanya percobaan, bukan transaksi sungguhan.\n\n';
+function tampilUji() {
+  document.body.classList.toggle('uji', !!modeUji); const ada = document.querySelector('.kop .lencanaUji'); if (!modeUji) { if (ada) ada.remove(); return document.querySelector('.pitaUji')?.remove(); } if (ada) return;
+  document.querySelector('.kop .menu').before(h('span.lencanaUji', { title: 'Mode ujicoba sedang aktif' }, 'Ujicoba'));
+  document.querySelector('.kop').after(h('div.pitaUji', { role: 'status' }, document.body.classList.contains('pn') ? 'Mode ujicoba. Semua transaksi di sini hanya percobaan dan terpisah dari data asli.' : 'Halaman ini sedang diuji coba. Data yang tampil atau dikirim di sini bukan transaksi sungguhan.'));
+}
+function aturModeUji(uji, aksi) {
+  if (typeof uji !== 'boolean' || uji === modeUji || gantiMode) return; const panel = document.body.classList.contains('pn');
+  if (!panel) { if (uji || modeUji === null) { modeUji = uji; tampilUji(); } return; }
+  if (modeUji === null || aksi === 'masuk') { modeUji = uji; return tampilUji(); }
+  gantiMode = true; const d = document.querySelector('dialog[open]'); if (!d) return location.reload();
+  d.addEventListener('close', () => location.reload()); setTimeout(() => pesan('Mode ujicoba baru saja ' + (uji ? 'diaktifkan' : 'berakhir') + '. Tutup jendela ini untuk memuat ulang.', 'salah'), 50);
+}
+// Pesan WhatsApp tentang transaksi ujicoba diberi tanda. Pesan akun petugas tidak, karena akunnya sungguhan.
+const tandaiUji = t => modeUji && t && !t.startsWith('*[UJICOBA]*') && !t.includes('panel.html') ? TANDA_UJI + t : t;
+['click', 'auxclick'].forEach(j => document.addEventListener(j, e => {
+  const a = modeUji && e.target.closest && e.target.closest('a[href^="https://wa.me/"]'); if (!a) return; const u = new URL(a.href), t = u.searchParams.get('text'); if (t && tandaiUji(t) !== t) a.href = u.origin + u.pathname + '?text=' + encodeURIComponent(tandaiUji(t));
+}, true));
 async function panggilSekali(aksi, data) {
   if (!/^(https:\/\/|\/)/.test(CFG.API_URL)) throw new Error('config.js belum diisi alamat Web App.');
   // Sinyal buruk bisa membuat permintaan menggantung; setelah batas ini tombolnya kembali bisa ditekan.
   let r, habis = false; const henti = new AbortController(), batas = setTimeout(() => { habis = true; henti.abort(); }, data && data.berkas ? 150e3 : 75e3);
   try {
-    const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil() }), signal: henti.signal });
+    const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil(), uji: modeUji === null ? undefined : modeUji }), signal: henti.signal });
     r = await res.json();
   } catch (x) { const e = new Error(habis ? 'Server belum menjawab. Periksa sinyal dan lihat dulu apakah datanya sudah masuk, lalu coba lagi.' : 'Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; e.habis = habis; throw e; }
   finally { clearTimeout(batas); }
+  aturModeUji(r.uji, aksi);
   if (!r.ok) { const e = new Error(r.pesan); e.kode = r.kode; throw e; }
   return r.data;
 }

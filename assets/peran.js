@@ -27,9 +27,12 @@ const INFO_PERAN = {
     bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur area kandang, sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
     bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
-  admin: { nama: 'Admin', ringkas: 'Mengatur seluruh aplikasi',
-    bisa: ['Semua yang bisa dilakukan peran lain', 'Menyetujui petugas, membuat akun, dan menetapkan peran', 'Mengatur informasi, sertifikat, rundown, dan foto contoh hewan'], tidak: '' }
+  admin: { nama: 'Admin', ringkas: 'Mengurus kegiatan harian aplikasi',
+    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, serta harga dan stok', 'Melihat semua pesanan dan bukti transfernya'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
+  superadmin: { nama: 'Super Admin', ringkas: 'Memegang kendali penuh atas aplikasi',
+    bisa: ['Semua yang bisa dilakukan peran lain', 'Mengatur akun Admin dan Keuangan', 'Mengesahkan pembayaran dan memeriksanya ulang', 'Mengubah rekening pembayaran, menerbitkan sertifikat, dan membuat cadangan data', 'Mengaktifkan mode ujicoba dan menghapus datanya'], tidak: '' }
 };
+const PERAN_KHUSUS = ['superadmin', 'admin', 'keuangan']; // akunnya hanya bisa diatur Super Admin
 const NAMA_PERAN = Object.fromEntries(Object.entries(INFO_PERAN).map(([k, v]) => [k, v.nama]));
 // Jendela sendiri, supaya isian di form yang sedang terbuka di belakangnya tidak hilang.
 function bukaInfoPeran(milik = [], daftar = Object.keys(INFO_PERAN)) {

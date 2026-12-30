@@ -239,3 +239,9 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .kotakSpeaker{display:grid;gap:8px}.duaAksi{justify-content:flex-end}@media(max-width:560px){.unitSembelih:has(.duaAksi){display:grid}.duaAksi{justify-content:flex-start}}
 .aturKandang{grid-template-columns:1fr 1fr}.aturKandang .bidang:first-of-type{grid-column:1/-1}
 #cetak .halNomor{height:296.8mm;display:grid;grid-template-rows:1fr 1fr;break-after:page;break-inside:avoid;background:#fff;color:#000}#cetak .halNomor:last-child{break-after:auto}#cetak .nomorArea{display:grid;align-content:center;justify-items:center;line-height:1;border-bottom:1px dashed #999;font-family:"Plus Jakarta Sans",Arial,sans-serif}#cetak .nomorArea span{font-size:30pt;font-weight:700;letter-spacing:4mm}#cetak .nomorArea b{font-size:250pt}#cetak .nomorArea small{font-size:20pt}
+/* Mode ujicoba */
+@keyframes kedipUji{0%,100%{opacity:1}50%{opacity:.25}}
+.lencanaUji{display:inline-block;flex:none;background:#f59e0b;color:#231500;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:4px 11px;border-radius:99px;white-space:nowrap;animation:kedipUji 2.6s ease-in-out infinite}
+.pitaUji{background:#fef3c7;color:#5b3a00;text-align:center;font-size:.86rem;font-weight:600;padding:8px 16px}.pq .pitaUji{max-width:560px;margin:auto}
+.uji .daftar .idp::after,.uji dialog .judul h2::after{content:"Ujicoba";background:#f59e0b;color:#231500;font-weight:800;text-transform:uppercase;border-radius:5px}.uji .daftar .idp::after{display:block;font-size:.56rem;padding:1px 4px;margin-top:3px}.uji dialog .judul h2::after{display:inline-block;font-size:.62rem;padding:3px 7px;margin-left:8px;vertical-align:middle}
+@media print{.uji #cetak::before{content:"UJICOBA";position:fixed;inset:0;display:grid;place-items:center;font:800 90pt sans-serif;color:#c0392b40;transform:rotate(-30deg);z-index:9;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
