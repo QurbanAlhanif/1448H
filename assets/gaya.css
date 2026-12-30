@@ -213,3 +213,7 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .statusInf{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:6px 14px;margin:0}.statusInf dt{color:var(--redup)}.statusInf dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .pilihTim:not([hidden]){display:grid;gap:8px;margin-left:28px;padding-left:12px;border-left:2px solid var(--garis)}
 .pn .cek input[type=checkbox]{flex:none}
+/* Anggaran */
+.rekap tr.tebal td{font-weight:800}.palang{height:8px;border-radius:4px;background:var(--garis);overflow:hidden;margin:6px 0 4px}.palang i{display:block;height:100%;background:var(--aksen)}.palang.lebih i{background:var(--merah)}
+.targetKelas{border:1px solid var(--garis);border-radius:10px;margin:0;padding:8px 12px 12px;display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0}.targetKelas legend{font-weight:700;padding:0 6px}
+.duaAng small{white-space:nowrap}@media(max-width:520px){.duaAng .rekap th,.duaAng .rekap td{padding:9px 4px;font-size:.84rem}.targetKelas{grid-template-columns:1fr 1fr}.targetKelas .bidang:first-of-type{grid-column:1/-1}}
