@@ -156,7 +156,7 @@ function tabPesanan() {
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
-      punya('admin', 'panitia', 'sales') && h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru')), wadah].filter(Boolean);
+      punya('admin', 'panitia', 'sales') && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'))), wadah].filter(Boolean);
 }
 async function salin(t, teks) { try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
@@ -212,8 +212,8 @@ function pilihHewan(kelas, jumlah, sendiri) {
   const atur = () => { const k = data.kelas.find(x => x.kelas === sel.value); jml.replaceChildren(k && k.slot_per_ekor > 1 ? bidang('Jumlah', pilihan('jumlah', [['slot', 'Patungan 1/7 - ' + rp(k.harga_per_slot)], ['utuh', '1 ekor utuh - ' + rp(k.harga_utuh), !k.sisa_ekor && !(sendiri && k.kelas === kelas)]], jumlah || 'slot')) : k ? bidang('Harga', h('input', { value: rp(k.harga_utuh), disabled: true })) : ''); };
   sel.onchange = atur; atur(); return h('div.dua', null, bidang('Jenis hewan', sel), jml);
 }
-function formPesanan(p) {
-  const kunci = !!p && !!(p.id_hewan || p.waktu_label) && !punya('admin', 'panitia'), v = p || {}, ref = acak();
+function formPesanan(p, tempel) {
+  const kunci = !!p && !!(p.id_hewan || p.waktu_label) && !punya('admin', 'panitia'), v = p || (tempel ? tempel.isi : {}), ref = acak();
   const alamat = h('div', { style: 'display:grid;gap:14px' }, bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400 }, v.alamat_kirim)), h('div.dua', null, bidang('Link Google Maps', h('input', { name: 'link_maps', value: v.link_maps || '' })), bidang('Waktu kirim', pilihan('tgl_kirim', ['H-1', 'H-2'], v.tgl_kirim || 'H-1', { disabled: kunci }))));
   const kelola = pilihan('pengelolaan', [['', 'Pilih'], ...Object.entries(KELOLA)], v.pengelolaan, { required: true, disabled: kunci });
   const saran = h('datalist', { id: 'saranDaging' });
@@ -225,7 +225,7 @@ function formPesanan(p) {
     daging.hidden = !dikelola(kelola.value); gabung.hidden = daging.hidden || !sapi; notif.style.gridColumn = gabung.hidden ? '1 / -1' : '';
     alamat.hidden = kelola.value !== 'kirim'; alamat.querySelector('textarea').required = !alamat.hidden;
     ongkir.hidden = alamat.hidden; f.ongkir.disabled = kunci || ongkir.hidden; kotakKelola.style.gridColumn = ongkir.hidden ? '1 / -1' : '';
-    hapusOngkir.hidden = kunci || !v.ongkir || !kelola.value || !ongkir.hidden;
+    hapusOngkir.hidden = !p || kunci || !v.ongkir || !kelola.value || !ongkir.hidden;
   };
   const inp = (n, atr) => h('input', Object.assign({ name: n, value: v[n] || '', disabled: kunci }, atr));
   // Hanya berlaku bila hewan disembelih di Al-Hanif; server mengosongkannya untuk hewan yang dikirim hidup atau diambil sendiri.
@@ -235,16 +235,17 @@ function formPesanan(p) {
   const kotakKelola = bidang('Pengelolaan', kelola), ongkir = bidang('Ongkir', inp('ongkir', { type: 'number', min: 0, value: v.ongkir || 0 }));
   const hapusOngkir = h('div.info', { role: 'status', hidden: true }, 'Ongkir ' + rp(v.ongkir) + ' akan dihapus dari tagihan saat disimpan, karena hewan tidak dikirim.');
   const notif = bidang('WhatsApp notifikasi', inp('no_hp_notifikasi', { type: 'tel', disabled: false }), 'Isi bila kabar dikirim ke nomor lain.');
-  const milik = !p && punya('admin', 'panitia') && data.sales ? bidang('Atas nama sales', pilihan('sales', [...(punya('sales') ? [] : [['', 'Pilih']]), ...data.sales, ...(punya('sales') ? [] : [[saya.username, 'Tanpa sales (' + saya.nama + ')']])], punya('sales') ? saya.username : '', { required: true })) : null;
+  const milik = !p && punya('admin', 'panitia') && data.sales ? bidang('Atas nama sales', pilihan('sales', [...(punya('sales') ? [] : [['', 'Pilih']]), ...data.sales, ...(punya('sales') ? [] : [[saya.username, 'Tanpa sales (' + saya.nama + ')']])], v.sales || (punya('sales') ? saya.username : ''), { required: true })) : null;
   formulir(p ? 'Ubah pesanan ID#' + p.id : 'Pesanan baru', 'Simpan', async d => {
     if (d.pengelolaan && d.pengelolaan !== 'kirim') delete d.tgl_kirim;
     const r = p ? await panggil('ubahPesanan', Object.assign(d, { id: p.id })) : await panggil('tambahPesanan', Object.assign(d, { ref_klien: ref }));
+    if (tempel && tempel.beres) tempel.beres();
     await selesai(p ? 'Perubahan tersimpan' : 'Pesanan tersimpan. Kirim bukti pesannya ke pekurban.');
     const baru = !p && data.pesanan.find(x => x.id === r.id); if (baru) detail(baru); // supaya bukti pesan bisa langsung dikirim
-  }, ...[kunci && h('div.info', null, 'Hewan sudah dipasangkan. Yang bisa diubah: alamat, catatan daging, dan nomor HP.'), milik,
+  }, ...[tempel && ringkasTempel(tempel), kunci && h('div.info', null, 'Hewan sudah dipasangkan. Yang bisa diubah: alamat, catatan daging, dan nomor HP.'), milik,
     h('div.dua', null, bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], v.sebutan, { required: true, disabled: kunci })), bidang('Nama lengkap', inp('nama_pequrban', { required: true, maxlength: 120 }))),
     h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }))),
-    bidang('Alamat singkat', inp('alamat_singkat', { maxlength: 120, disabled: false })), !p && pilihHewan(), h('div.dua', null, kotakKelola, ongkir), hapusOngkir, alamat,
+    bidang('Alamat singkat', inp('alamat_singkat', { maxlength: 120, disabled: false })), !p && pilihHewan(v.kelas, v.jumlah), h('div.dua', null, kotakKelola, ongkir), hapusOngkir, alamat,
     saran, daging, h('div.dua', null, gabung, notif),
     bidang('Keterangan lain', h('textarea', { name: 'catatan', maxlength: 500, disabled: kunci }, v.catatan), 'Tampil juga di bukti pesanan pekurban.')].filter(Boolean)); dlg.querySelector('form').addEventListener('change', atur); atur();
 }
