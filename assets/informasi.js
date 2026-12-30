@@ -1,4 +1,4 @@
-// Tab Pusat informasi: mencari pekurban lalu menjawab status hewan, antrian, dan dagingnya. Hanya melihat, tanpa pembayaran dan nomor HP lengkap.
+// Tab Pusat informasi: mencari pequrban lalu menjawab status hewan, antrian, dan dagingnya. Hanya melihat, tanpa pembayaran dan nomor HP lengkap.
 let isiInf = null, siapaInf = ''; const saringInf = { cari: '' };
 const susunInf = d => { isiInf = d; $('#hasilInf')?.replaceChildren(...badanInf()); };
 function tabInformasi() {
@@ -6,7 +6,7 @@ function tabInformasi() {
   const hasil = h('div', { id: 'hasilInf', 'aria-live': 'polite', style: 'display:grid;gap:12px' }, isiInf ? badanInf() : h('p.kosong', null, 'Memuat…'));
   const cari = h('input', { type: 'search', placeholder: 'Contoh: 12, Ahmad, atau SI2', value: saringInf.cari, oninput: ev => { saringInf.cari = ev.target.value; if (isiInf) hasil.replaceChildren(...badanInf()); } });
   panggil('dataInformasi').then(susunInf).catch(e => { if (e.kode === 'SESI') return keluar(); if (!isiInf) hasil.replaceChildren(h('div.info.salah', null, e.message)); });
-  return [h('div.kartu', null, bidang('Cari pekurban', cari, 'Nomor ID, nama, kode sapi, atau 4 angka terakhir WhatsApp.'), h('small', null, 'Cocokkan nama dan 4 angka terakhir WhatsApp sebelum menjawab. Tekan Perbarui untuk mengambil data terbaru.')), hasil];
+  return [h('div.kartu', null, bidang('Cari pequrban', cari, 'Nomor ID, nama, kode sapi, atau 4 angka terakhir WhatsApp.'), h('small', null, 'Cocokkan nama dan 4 angka terakhir WhatsApp sebelum menjawab. Tekan Perbarui untuk mengambil data terbaru.')), hasil];
 }
 function cariInf(t) {
   const c = t.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''); if (!c) return [];
@@ -28,7 +28,7 @@ function statusInf(p) {
 }
 const jawabInf = p => ['*ID#' + p.id + ' ' + p.sebutan + ' ' + p.nama_pequrban + '*', p.kelas + ' (' + p.jumlah + ')', '', ...statusInf(p).map(([a, b]) => a + ': ' + b), '', 'Panitia Qurban Yayasan Al-Hanif'].join('\n');
 function badanInf() {
-  const l = cariInf(saringInf.cari); if (!saringInf.cari.trim()) return [h('div.kartu.kosong', null, 'Ketik nomor ID atau nama pekurban.')];
+  const l = cariInf(saringInf.cari); if (!saringInf.cari.trim()) return [h('div.kartu.kosong', null, 'Ketik nomor ID atau nama pequrban.')];
   if (!l.length) return [h('div.kartu.kosong', null, 'Tidak ditemukan. Coba nomor ID atau sebagian namanya.')];
   return [...l.slice(0, 20).map(p => h('section.kartu', null, h('div', null, h('span.idp', null, p.id), ' ', h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, [p.kelas, p.jumlah, kodeSapi(p.grup) && 'sapi ' + p.grup, 'WA akhir ' + p.hp4.join(' / ')].filter(Boolean).join(' · ')), h('small', { style: 'display:block' }, KELOLA[p.pengelolaan] + ' · Sales ' + p.sales)),
     h('dl.statusInf', null, [...statusInf(p), p.request_daging && p.status !== 'batal' && ['Permintaan daging', p.request_daging]].filter(Boolean).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),

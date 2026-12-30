@@ -54,7 +54,7 @@ dialog{border:0;background:var(--kartu);border-radius:14px;padding:0;width:min(6
 .menu .butir>span{flex:1}.menu small{color:var(--redup)}.menu .sub{padding:0 0 4px 10px}.menu .sub [aria-checked=true]{font-weight:700;background:var(--muda)}
 .contoh{width:20px;height:20px;border-radius:50%;border:2px solid var(--batas);flex:none}.menu hr{border:0;border-top:1px solid var(--garis);margin:6px 0}
 
-/* ===== Halaman pekurban (pesanan.html), mengikuti desain 1447H ===== */
+/* ===== Halaman pequrban (pesanan.html), mengikuti desain 1447H ===== */
 .pq{--garisH:#a7e3c9;--hijau1:#f0fdf6;--hijauT:#04553b;--abu:#f7f9fb;padding:0 0 32px}
 [data-tema=hijau] .pq{--tinta:#1e293b;--redup:#5b6779;--garis:#e5eaf0;--dasar:#f1f5f9;--utama:#04855b;--kop:#04855b;--kopredup:#e3f7ee;--aksen:#047a53;--muda:#e6f7ef}
 [data-tema=gelap] .pq{--garisH:#2c6b50;--hijau1:#152c2c;--hijauT:#a5e8c8;--abu:#232842}

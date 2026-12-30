@@ -1,4 +1,4 @@
-// Tab Kertas nama: satu lembar A4 mendatar untuk tiap pekurban, dipegang saat hewannya difoto waktu penyembelihan.
+// Tab Kertas nama: satu lembar A4 mendatar untuk tiap pequrban, dipegang saat hewannya difoto waktu penyembelihan.
 // Tata letak mengikuti generator 1447H. Ukuran memakai cqw (persen lebar lembar), jadi contoh di layar sama dengan hasil cetak.
 const INISIAL = { 'Domba B': 'DB', 'Domba A': 'DA', 'Domba Super': 'DS', 'Domba Jumbo': 'DJ', 'Kambing A': 'KA', 'Kambing Super': 'KS', 'Kambing Jumbo': 'KJ',
   'Sapi Ekonomis': 'SE', 'Sapi Super': 'SS', 'Sapi Istimewa': 'SI', 'Sapi Jumbo': 'SJ', 'Sapi Premium C': 'SPC', 'Sapi Premium B': 'SPB', 'Sapi Premium A': 'SPA' }; // sama dengan KODE_TIPE di server
@@ -49,8 +49,8 @@ function tabKertas() {
   pesananSaja.append(bidang('Penyembelihan', pilihan('', [['', 'Semua yang disembelih di Al-Hanif'], ['panitia', 'Disembelih panitia'], ['sendiri', 'Disembelih sendiri']], s.kelola, { onchange: ubah('kelola') })),
     bidang('Jenis hewan', pilihan('', [['', 'Semua hewan'], ['kecil', 'Domba dan kambing'], ['sapi', 'Sapi']], s.hewan, { onchange: ubah('hewan') })),
     bidang('Nomor ID', h('input', { value: s.id, placeholder: 'Semua. Contoh: 1-50, 63', oninput: ubah('id') })));
-  tempel.append(bidang('Data dari Excel', h('textarea', { rows: 6, value: s.teks, style: 'white-space:pre;overflow-x:auto', placeholder: '143\tDS\tSembelih sendiri\tNama pekurban', oninput: ubah('teks') }), 'Salin 4 kolom berurutan dari Excel: ID, inisial hewan, pengelolaan, nama.'));
+  tempel.append(bidang('Data dari Excel', h('textarea', { rows: 6, value: s.teks, style: 'white-space:pre;overflow-x:auto', placeholder: '143\tDS\tSembelih sendiri\tNama pequrban', oninput: ubah('teks') }), 'Salin 4 kolom berurutan dari Excel: ID, inisial hewan, pengelolaan, nama.'));
   isiDaftar();
-  return [h('div.kartu', null, h('h2', null, 'Kertas nama untuk foto penyembelihan'), h('p', null, 'Satu lembar A4 mendatar untuk tiap pekurban. Pada jendela cetak, pilih kertas A4 dan skala 100%.'),
+  return [h('div.kartu', null, h('h2', null, 'Kertas nama untuk foto penyembelihan'), h('p', null, 'Satu lembar A4 mendatar untuk tiap pequrban. Pada jendela cetak, pilih kertas A4 dan skala 100%.'),
     h('div.baris', { style: 'align-items:end;justify-content:space-between' }, bidang('Sumber data', pilihan('', [['pesanan', 'Data pesanan'], ['tempel', 'Tempel dari Excel']], s.sumber, { onchange: ubah('sumber') })), cetak)), pesananSaja, tempel, wadah];
 }

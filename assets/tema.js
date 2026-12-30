@@ -1,7 +1,7 @@
 // Dimuat paling awal supaya warna langsung benar tanpa berkedip. Pilihan tersimpan di HP masing-masing.
 const TEMA = { biru: ['Biru Al-Hanif', '#1b2282'], hijau: ['Hijau', '#0e4030'], marun: ['Marun', '#651729'], cokelat: ['Cokelat', '#553517'], gelap: ['Gelap', '#161a38'] };
 function pasangTema(t) {
-  if (!Object.prototype.hasOwnProperty.call(TEMA, t)) t = document.documentElement.dataset.bawaan || 'biru'; // halaman pekurban memakai bawaan hijau
+  if (!Object.prototype.hasOwnProperty.call(TEMA, t)) t = document.documentElement.dataset.bawaan || 'biru'; // halaman pequrban memakai bawaan hijau
   document.documentElement.dataset.tema = t;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = document.documentElement.dataset.kop && t === (document.documentElement.dataset.bawaan || 'biru') ? document.documentElement.dataset.kop : TEMA[t][1];
   return t;

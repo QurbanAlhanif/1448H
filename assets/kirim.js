@@ -5,7 +5,7 @@ const statusKirim = p => p.kirim.status || (p.kirim.mobil ? 'siap' : 'atur');
 const aturKirim = () => punya('admin', 'panitia', 'pengiriman'), sopirSaja = () => punya('pengiriman') && !punya('admin', 'panitia');
 const teksKirim = k => k.status === 'terkirim' ? 'Diterima ' + k.penerima + ', ' + tgl(k.waktu_kirim, 1) + (k.nama_mobil ? ' (' + k.nama_mobil + ')' : '') : k.status === 'dimuat' ? 'Di jalan sejak ' + tgl(k.waktu_muat, 1) + ', ' + k.nama_mobil : k.nama_mobil ? k.nama_mobil + ', belum dimuat' : '';
 function bersihkanKirim() { pilihKirim.clear(); let m = ''; try { if (sopirSaja()) m = localStorage.getItem(KUNCI_MOBIL) || ''; } catch (e) {} Object.assign(saringKirim, { cari: '', mobil: m, waktu: '', isi: 'belum', batas: 40 }); }
-// Pesanan kirim lain dengan nomor WhatsApp yang sama: biasanya satu pekurban yang memesan lebih dari satu.
+// Pesanan kirim lain dengan nomor WhatsApp yang sama: biasanya satu pequrban yang memesan lebih dari satu.
 const sekeluarga = p => { const no = q => [q.no_hp, q.no_hp_notifikasi].filter(Boolean); return data.pesanan.filter(q => q.id !== p.id && q.kirim && q.status !== 'batal' && no(q).some(n => no(p).includes(n))); };
 function waKirim(p) {
   const k = p.kirim, m = data.mobil.find(x => x.id_mobil === k.mobil) || {};
@@ -23,8 +23,8 @@ const daftarLain = l => h('ul.anggota', null, l.map(q => h('li', null, 'ID#' + q
 function formTerkirim(p) {
   const lain = sekeluarga(p).filter(q => q.kirim.status !== 'terkirim');
   formulir('Terkirim ID#' + p.id, 'Simpan', d => tandaiKirim(p, 'terkirim', d), h('p', null, p.kelas + ' untuk ' + p.sebutan + ' ' + p.nama_pequrban),
-    lain.length > 0 && h('div.info', null, h('b', null, 'Pekurban ini masih punya hewan yang belum terkirim'), daftarLain(lain)),
-    bidang('Nama penerima', h('input', { name: 'penerima', required: true, maxlength: 80, value: (p.kirim.tujuan && p.kirim.tujuan.nama) || '' }), 'Orang yang menerima hewannya di lokasi. Namanya tampil di halaman pekurban.'), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 200 }), 'Boleh dikosongkan.'));
+    lain.length > 0 && h('div.info', null, h('b', null, 'Pequrban ini masih punya hewan yang belum terkirim'), daftarLain(lain)),
+    bidang('Nama penerima', h('input', { name: 'penerima', required: true, maxlength: 80, value: (p.kirim.tujuan && p.kirim.tujuan.nama) || '' }), 'Orang yang menerima hewannya di lokasi. Namanya tampil di halaman pequrban.'), bidang('Keterangan', h('input', { name: 'keterangan', maxlength: 200 }), 'Boleh dikosongkan.'));
 }
 function batalKirim(p) {
   const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menyimpan…', () => tandaiKirim(p, 'batal')) }, 'Ya, batalkan');

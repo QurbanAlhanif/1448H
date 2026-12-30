@@ -1,7 +1,7 @@
 // Persiapan hari H: papan sapi patungan (siapa berbagi sapi yang mana) dan rekap jumlah hewan serta bungkusan daging.
 const saringSapi = { kelas: '', isi: '' }, pilihSapi = new Set();
 const bagianSapi = p => p.utuh ? 7 : 1;
-// Satu jenis sapi: kelompok menurut kodenya (SI2), dan pekurban yang belum punya kelompok.
+// Satu jenis sapi: kelompok menurut kodenya (SI2), dan pequrban yang belum punya kelompok.
 function susunSapi(kelas) {
   const ini = INISIAL[kelas], peta = new Map(), lepas = [];
   data.pesanan.filter(p => p.status !== 'batal' && p.kelas === kelas).sort((a, b) => a.id - b.id).forEach(p => {
@@ -31,8 +31,8 @@ function tabSapi() {
     const grup = x.grup.filter(g => s.isi !== 'kurang' || g.isi !== 7), kurang = x.grup.reduce((t, g) => t + Math.max(0, 7 - g.isi), 0);
     if (s.isi === 'kurang' && !grup.length && !x.lepas.length) return null;
     const ke = pilihan('ke', [['', 'Pilih tujuan'], ...x.grup.map(g => [g.kode, g.kode + ' (' + g.isi + ' dari 7)', !muat(g) || terpilih.every(p => g.anggota.includes(p))]), ['baru', 'Sapi baru', n > 7], ...(terpilih.some(p => !x.lepas.includes(p)) ? [['lepas', 'Keluarkan dari sapi']] : [])], '', { 'aria-label': 'Pindahkan ke' });
-    const b = h('button.tbl', { onclick: () => ke.value ? sibuk(b, 'Menyimpan…', async () => { const r = await panggil('aturSapi', { ids: terpilih.map(p => p.id), ke: ke.value }); terpilih.forEach(p => pilihSapi.delete(p.id)); await selesai(r.kode ? n + ' pekurban masuk ke ' + r.kode : n + ' pekurban dikeluarkan dari sapinya'); }) : pesan('Pilih dulu sapi tujuannya', 'salah') }, 'Pindahkan ' + n);
-    return h('section.kartu', null, h('div', null, h('h2', null, x.kelas), h('small', null, [x.bagian + ' pekurban patungan', x.grup.length + ' sapi', kurang && 'kurang ' + kurang + ' orang', x.lepas.length && x.lepas.length + ' belum dibagi'].filter(Boolean).join(' · '))),
+    const b = h('button.tbl', { onclick: () => ke.value ? sibuk(b, 'Menyimpan…', async () => { const r = await panggil('aturSapi', { ids: terpilih.map(p => p.id), ke: ke.value }); terpilih.forEach(p => pilihSapi.delete(p.id)); await selesai(r.kode ? n + ' pequrban masuk ke ' + r.kode : n + ' pequrban dikeluarkan dari sapinya'); }) : pesan('Pilih dulu sapi tujuannya', 'salah') }, 'Pindahkan ' + n);
+    return h('section.kartu', null, h('div', null, h('h2', null, x.kelas), h('small', null, [x.bagian + ' pequrban patungan', x.grup.length + ' sapi', kurang && 'kurang ' + kurang + ' orang', x.lepas.length && x.lepas.length + ' belum dibagi'].filter(Boolean).join(' · '))),
       x.lepas.length > 0 && h('div.info', null, h('b', null, 'Belum dibagi ke sapi'), h('ul.anggota', null, x.lepas.map(p => { const li = orangSapi(p), minta = [p.grup && 'Digabung dengan: ' + p.grup, p.catatan && 'Catatan: ' + p.catatan].filter(Boolean).join(' · '); if (minta) li.querySelector('small').after(h('small', null, minta)); return li; }))),
       grup.length > 0 && h('div.petakSapi', null, grup.map(petakSapi)),
       n > 0 && h('div.aksiSapi', null, h('b', null, n + ' dipilih'), ke, b, h('button.tbl.polos', { onclick: () => { terpilih.forEach(p => pilihSapi.delete(p.id)); isiDaftar(); } }, 'Batal')));
@@ -45,13 +45,13 @@ function tabSapi() {
   const ubah = k => ev => { s[k] = ev.target.value; isiDaftar(); };
   return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Pembagian sapi patungan'), h('button.tbl.kecil', { onclick: dialogKelompok }, 'Lembar kelompok'),
       h('button.tbl.polos.kecil', { onclick: async () => { const t = teksKurang(); if (!t) return pesan('Tidak ada sapi yang kurang peserta'); try { await navigator.clipboard.writeText(t); pesan('Daftar kekurangan disalin, siap ditempel di WhatsApp'); } catch (e) { prompt('Salin teks ini:', t); } } }, 'Salin daftar kekurangan')),
-    h('p', null, atur ? 'Centang pekurban, lalu pilih sapinya. Kode sapi juga tampil di halaman pekurban dan label kalung.' : 'Sapi yang masih kurang peserta bisa Anda tawarkan. Pembagiannya diatur panitia.')),
+    h('p', null, atur ? 'Centang pequrban, lalu pilih sapinya. Kode sapi juga tampil di halaman pequrban dan label kalung.' : 'Sapi yang masih kurang peserta bisa Anda tawarkan. Pembagiannya diatur panitia.')),
     h('div.kartu.saringKalung', null, bidang('Jenis sapi', pilihan('', [['', 'Semua'], ...data.kelas.filter(k => k.slot_per_ekor > 1).map(k => k.kelas)], s.kelas, { onchange: ubah('kelas') })),
       bidang('Tampilkan', pilihan('', [['', 'Semua sapi'], ['kurang', 'Belum penuh saja']], s.isi, { onchange: ubah('isi') }))), wadah];
 }
 
 /* ===== Rekap persiapan ===== */
-// "3kg Daging + 5 bungkus kupon" menjadi { paha, kg, bungkus }. null bila ada tulisan yang tidak dikenali, supaya dihitung petugas dan tidak hilang diam-diam.
+// "3kg Daging + 5 bungkus" menjadi { paha, kg, bungkus }. null bila ada tulisan yang tidak dikenali, supaya dihitung petugas dan tidak hilang diam-diam.
 function uraiDaging(t) {
   const o = { paha: 0, kg: 0, bungkus: 0 };
   for (const b of t.trim().split(/\s*(?:&|\+|,(?!\d)|\bdan\b)\s*/i)) {
@@ -84,11 +84,11 @@ function isiRekap() {
   const pat = r.hewan.filter(x => x.bagian);
   return [h('section.kartu', null, h('h2', null, 'Jumlah hewan (ekor)'), tbl(['Jenis', ...r.cara.map(c => judulCara[c]), 'Jumlah'], r.hewan.map(x => [x.kelas, ...r.cara.map(c => x.per[c]), x.jumlah]), ['Jumlah', ...r.cara.map(c => jml(r.hewan, x => x.per[c])), jml(r.hewan, x => x.jumlah)]),
       pat.length > 0 && h('small', null, 'Termasuk sapi patungan: ' + pat.map(x => x.kelas + ' ' + x.bagian + ' orang untuk ' + x.patungan + ' ekor' + (x.patungan * 7 - x.bagian ? ' (kurang ' + (x.patungan * 7 - x.bagian) + ')' : '')).join(', ') + '.')),
-    h('section.kartu', null, h('h2', null, 'Bungkusan daging untuk pekurban'), tbl(['Hewan', 'Pekurban', 'Paha belakang', 'Daging (kg)', 'Bungkus kupon', 'Disedekahkan'], r.daging.map(d => [d.nama, d.orang, d.paha, d.kg, d.bungkus, d.sedekah]), ['Jumlah', ...['orang', 'paha', 'kg', 'bungkus', 'sedekah'].map(k => jml(r.daging, d => d[k]))]),
+    h('section.kartu', null, h('h2', null, 'Bungkusan daging untuk pequrban'), tbl(['Hewan', 'Pequrban', 'Paha belakang', 'Daging (kg)', 'Bungkus', 'Disedekahkan'], r.daging.map(d => [d.nama, d.orang, d.paha, d.kg, d.bungkus, d.sedekah]), ['Jumlah', ...['orang', 'paha', 'kg', 'bungkus', 'sedekah'].map(k => jml(r.daging, d => d[k]))]),
       h('small', null, 'Hanya hewan yang dikelola Al-Hanif. Daging untuk warga, tamu, dan panitia belum termasuk.'),
       r.manual.length > 0 && h('div.info', null, h('b', null, r.manual.length + ' permintaan perlu dihitung sendiri'), h('small', { style: 'display:block' }, 'Tulisannya bebas, jadi belum masuk jumlah di atas.'), orang(r.manual)),
-      r.kosong.length > 0 && h('div.info', null, h('b', null, r.kosong.length + ' pekurban belum mengisi permintaan daging'), orang(r.kosong))),
-    r.pilih.length > 0 && h('section.kartu', null, h('h2', null, 'Rincian isi bungkusan'), tbl(['Permintaan', 'Pekurban'], r.pilih.map(([n, t, j]) => [h('span', null, t, h('small', null, n)), j])))].filter(Boolean);
+      r.kosong.length > 0 && h('div.info', null, h('b', null, r.kosong.length + ' pequrban belum mengisi permintaan daging'), orang(r.kosong))),
+    r.pilih.length > 0 && h('section.kartu', null, h('h2', null, 'Rincian isi bungkusan'), tbl(['Permintaan', 'Pequrban'], r.pilih.map(([n, t, j]) => [h('span', null, t, h('small', null, n)), j])))].filter(Boolean);
 }
 function siapkanRekap() {
   if (!saya || tab !== 'rekap') return; $('#cetak')?.remove();
@@ -100,14 +100,14 @@ function tabRekap() {
   return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Rekap persiapan hari H'), h('button.tbl', { onclick: () => { siapkanRekap(); print(); } }, 'Cetak')), h('p', null, 'Dihitung dari semua pesanan yang tidak dibatalkan, termasuk yang belum lunas.')), ...isiRekap()];
 }
 
-/* ===== Waktu tutup form pekurban, di tab Harga dan stok ===== */
+/* ===== Waktu tutup form pequrban, di tab Harga dan stok ===== */
 function kartuForm() {
   const f = data.form; if (!f) return null;
   const lewat = f.dibuka && f.tutup && !f.terbuka;
-  return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Form pekurban ' + (f.terbuka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, !f.dibuka ? 'Ditutup oleh Admin.' : f.tutup ? (lewat ? 'Tertutup sendiri sejak ' : 'Tertutup sendiri pada ') + tgl(f.tutup, 1) + ' WIB.' : 'Belum ada waktu tutup.')),
+  return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Form pequrban ' + (f.terbuka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, !f.dibuka ? 'Ditutup oleh Admin.' : f.tutup ? (lewat ? 'Tertutup sendiri sejak ' : 'Tertutup sendiri pada ') + tgl(f.tutup, 1) + ' WIB.' : 'Belum ada waktu tutup.')),
     punya('admin') && h('button.tbl.polos.kecil', { onclick: () => {
       const w = h('input', { name: 'tutup', type: 'datetime-local', value: f.tutup ? new Date(+new Date(f.tutup) + 7 * 36e5).toISOString().slice(0, 16) : '' });
-      const x = formulir('Form pekurban', 'Simpan', async d => { await panggil('aturForm', { dibuka: x.elements.dibuka.checked, tutup: d.tutup }); await selesai('Pengaturan form tersimpan'); },
+      const x = formulir('Form pequrban', 'Simpan', async d => { await panggil('aturForm', { dibuka: x.elements.dibuka.checked, tutup: d.tutup }); await selesai('Pengaturan form tersimpan'); },
         h('label.cek', null, h('input', { type: 'checkbox', name: 'dibuka', checked: f.dibuka }), 'Form menerima pesanan'), bidang('Tutup sendiri pada (WIB)', w, 'Kosongkan bila belum ditentukan. Waktunya tampil di form.'),
         h('p', null, 'Setelah ditutup, sales dan panitia tetap bisa menambah pesanan lewat panel.'));
     } }, 'Atur')));

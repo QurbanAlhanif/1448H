@@ -29,7 +29,7 @@ function formContoh(k) {
     pesan(gagal || 'Foto tersimpan dan tampil di form', gagal ? 'salah' : '');
   }
   const ambil = async () => { try { susun(await panggil('daftarContoh', { kelas: k.kelas })); } catch (e) { if (e.kode === 'SESI') { dlg.close(); return keluar(); } petak.replaceChildren(h('div.info.salah', null, e.message)); } };
-  dialog('Foto contoh ' + k.kelas, h('p', null, 'Pekurban melihat foto sampul di form, lalu semua foto saat sampulnya diklik. Foto hanya gambaran ukuran dan bentuk, tidak memengaruhi pesanan.'), petak,
+  dialog('Foto contoh ' + k.kelas, h('p', null, 'Pequrban melihat foto sampul di form, lalu semua foto saat sampulnya diklik. Foto hanya gambaran ukuran dan bentuk, tidak memengaruhi pesanan.'), petak,
     bidang('Tambah foto', berkas, 'Bisa memilih beberapa foto sekaligus. Foto pertama menjadi sampul.'), ket);
   ambil();
 }

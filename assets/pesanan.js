@@ -43,7 +43,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
   const kaya = t => t.split(/(\*[^*]+\*|https:\/\/[^\s<>"]+)/).filter(Boolean).map(x => /^\*[^*]+\*$/.test(x) ? h('b', null, x.slice(1, -1)) : /^https:/.test(x) ? h('a', { href: x, target: '_blank', rel: 'noopener noreferrer' }, x.replace('https://', '')) : x);
   const info = p.info_penting || [], grup = /^https:\/\/chat\.whatsapp\.com\//.test(p.link_grup || '') && p.link_grup;
 
-  // Tampilan mengikuti halaman pekurban 1447H.
+  // Tampilan mengikuti halaman pequrban 1447H.
   const label = (nama, ...nilai) => h('div', null, h('div.lbl', null, nama), ...nilai);
   const status = p.batal ? 'BATAL' : p.status_bayar, hewan = /^sapi/i.test(p.kelas) ? '🐄' : /^kambing/i.test(p.kelas) ? '🐐' : '🐑';
   isi.replaceChildren(...[

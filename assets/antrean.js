@@ -1,4 +1,4 @@
-// Halaman antrian sembelih untuk pekurban, dibuka dari QR di lokasi. Tiketnya diingat di HP ini dan diperbarui tiap 30 detik.
+// Halaman antrian sembelih untuk pequrban, dibuka dari QR di lokasi. Tiketnya diingat di HP ini dan diperbarui tiap 30 detik.
 (async () => {
   const isi = $('#isi'), cari = new URLSearchParams(location.search), KUNCI = 'qurban-antrean-' + CFG.TAHUN, q = cari.get('q') || '';
   let tiket = []; const data = {}, semula = {};
@@ -22,7 +22,7 @@
     if (!q) return wadahForm.replaceChildren(tiket.length ? '' : h('div.kartu', null, h('h1', null, 'Antrian sembelih'), h('p', null, 'Untuk mendaftar, scan kode QR yang dipasang di lokasi penyembelihan, atau hubungi petugas antrian.')));
     const b = h('button.tbl', null, 'Ambil nomor antrian'), lain = h('div', { hidden: true }, bidang('Nomor WhatsApp untuk pengingat', h('input', { name: 'no_wa', type: 'tel', placeholder: '081234567890', disabled: true }))), pilih = (v, t) => h('label.opsi', null, h('input', { type: 'radio', name: 'keperluan', value: v, required: true }), h('span', null, t));
     const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Mendaftarkan…', async () => { const d = isian(f); const a = await panggil('daftarAntre', { q, id: d.id, hp4: d.hp4, keperluan: d.keperluan, no_wa: d.no_wa }); tambah(a.tiket); data[a.tiket] = a; semula[a.tiket] = a.status; gambar(); formulirAntre(); scrollTo(0, 0); }); } },
-      tiket.length ? h('h2', null, 'Daftarkan ID lain') : h('h1', null, 'Antrian sembelih'), tiket.length ? '' : h('p', null, 'Untuk pekurban yang ingin menyembelih sendiri atau melihat penyembelihan.'),
+      tiket.length ? h('h2', null, 'Daftarkan ID lain') : h('h1', null, 'Antrian sembelih'), tiket.length ? '' : h('p', null, 'Untuk pequrban yang ingin menyembelih sendiri atau melihat penyembelihan.'),
       bidang('Nomor ID qurban', h('input', { name: 'id', required: true, inputmode: 'numeric', maxlength: 8, autocomplete: 'off', placeholder: 'Contoh: 12' }), 'Ada di bukti pesanan Anda.'), bidang('4 angka terakhir nomor WhatsApp', h('input', { name: 'hp4', required: true, inputmode: 'numeric', pattern: '[0-9]{4}', maxlength: 4, autocomplete: 'off', title: '4 angka' }), 'Nomor yang dipakai saat memesan.'),
       h('div.hewan', { role: 'radiogroup', 'aria-label': 'Keperluan' }, h('b', null, 'Keperluan'), pilih('sembelih', 'Menyembelih sendiri'), pilih('lihat', 'Melihat penyembelihan')),
       h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => { lain.hidden = !ev.target.checked; const i = lain.querySelector('input'); i.disabled = lain.hidden; i.required = !lain.hidden; } }), 'Kirim pengingat ke nomor WhatsApp lain'), lain, b);

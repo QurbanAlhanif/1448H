@@ -5,7 +5,7 @@ const waktuUji = nilai => h('input', { type: 'datetime-local', name: 'sampai', v
 async function ubahUji(ke, sampai) { await panggil('aturUji', { ke, sampai }); try { sessionStorage.removeItem('uji-nanti'); } catch (e) {} location.reload(); } // mode berganti: semua data dimuat dari awal
 function mulaiUji(sampai) {
   const b = h('button.tbl', { onclick: () => sibuk(b, 'Menyiapkan…', () => ubahUji('mulai', sampai)) }, 'Ya, aktifkan');
-  dialog('Aktifkan mode ujicoba?', h('p', null, 'Berlaku untuk semua petugas dan form pesanan pekurban. Daftar pesanan akan tampil kosong, dan data asli kembali tampil setelah ujicoba berakhir.'),
+  dialog('Aktifkan mode ujicoba?', h('p', null, 'Berlaku untuk semua petugas dan form pesanan pequrban. Daftar pesanan akan tampil kosong, dan data asli kembali tampil setelah ujicoba berakhir.'),
     h('div.info.salah', null, 'Jangan mencatat pesanan sungguhan selama ujicoba. Pesan WhatsApp otomatis tetap terkirim ke nomor yang diisi, dengan tanda [UJICOBA].'), b);
 }
 function akhiriUji(u) {

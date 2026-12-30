@@ -1,6 +1,6 @@
 // Tab Label kalung. Tata letak mengikuti label 1447H. Kertasnya berbeda, jadi domba/kambing dan sapi dicetak terpisah.
 // Domba dan kambing: label 100 x 78 mm, delapan per lembar F4 tegak (215 x 330 mm, 2 kolom x 4 baris).
-// Sapi: satu lembar A4 mendatar per ekor. Pekurban patungan dikumpulkan dari kode di kolom "Digabung dengan" (contoh SI2).
+// Sapi: satu lembar A4 mendatar per ekor. Pequrban patungan dikumpulkan dari kode di kolom "Digabung dengan" (contoh SI2).
 const CARA_KALUNG = { panitia: 'Dikelola (SP)', sendiri: 'Dikelola (SS)', kirim: 'Dikirim', ambil: 'Diambil sendiri' }; // SP = sembelih panitia, SS = sembelih sendiri
 const saringKalung = { hewan: 'kecil', kelola: '', label: 'belum', id: '' };
 const perLembar = () => saringKalung.hewan === 'sapi' ? 1 : 8;

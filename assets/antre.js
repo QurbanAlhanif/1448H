@@ -25,7 +25,7 @@ function badanAntre() {
   const baris = (g, ...tombol) => h('div.antre1' + (g.status === 'dipanggil' ? '.panggil' : '.garis'), null, h('div.nomorKecil', null, g.label), orang(g), tombol.length > 0 && h('div.baris', null, tombol));
   // Hewannya dipanggil lewat speaker kandang. Satu sapi patungan cukup satu tombol.
   const hewan = g => [...new Map(g.orang.filter(a => a.hewan && !a.batal).map(a => [a.hewan, a])).values()].map(a => tombolHewan(a.hewan, !!a.minta, () => muatAntre()));
-  const lepas = g => h('button.tbl.polos.kecil', { onclick: () => dialog('Batalkan antrian ' + g.label, h('p', null, 'Pilih pekurban yang keluar dari antrian.'), g.orang.map(a => tbl(a.sebutan + ' ' + a.nama + ' (ID#' + a.id + ')', async () => { await kirimAntre('tandaiAntre', { id_antrean: a.id_antrean, dari: g.status, ke: 'batal' }); dlg.close(); }, '.bahaya')).flat()) }, 'Batalkan');
+  const lepas = g => h('button.tbl.polos.kecil', { onclick: () => dialog('Batalkan antrian ' + g.label, h('p', null, 'Pilih pequrban yang keluar dari antrian.'), g.orang.map(a => tbl(a.sebutan + ' ' + a.nama + ' (ID#' + a.id + ')', async () => { await kirimAntre('tandaiAntre', { id_antrean: a.id_antrean, dari: g.status, ke: 'batal' }); dlg.close(); }, '.bahaya')).flat()) }, 'Batalkan');
   const kolom = j => {
     const l = kelompokAntre(d.daftar.filter(a => a.jalur === j)), s = x => l.filter(g => g.status === x), tunggu = s('menunggu'), panggil = s('dipanggil'), lewat = s('lewat'), selesai = s('selesai');
     return h('section.kartu', null, h('div', null, h('h2', null, JALUR[j]), h('small', null, tunggu.length + ' menunggu · ' + selesai.length + ' selesai')),
@@ -35,8 +35,8 @@ function badanAntre() {
       lewat.length > 0 && h('details', { open: true }, h('summary', null, lewat.length + ' tidak hadir saat dipanggil'), lewat.map(g => baris(g, tbl('Panggil lagi', () => tandaiAntre(g, 'dipanggil')), tbl('Antre lagi di belakang', () => tandaiAntre(g, 'menunggu')), lepas(g)))),
       selesai.length > 0 && h('details', null, h('summary', null, selesai.length + ' selesai'), selesai.map(g => baris(g, tbl('Kembalikan', () => tandaiAntre(g, 'dipanggil'))))));
   };
-  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran lewat QR ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Pekurban bisa mendaftar dengan scan QR di lokasi.' : 'Petugas tetap bisa menambahkan pekurban dan memanggil.')),
-      h('div.baris', null, d.kode && h('button.tbl.polos.kecil', { onclick: dialogQr }, 'Lihat dan cetak QR'), tbl(d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran', () => kirimAntre('aturAntre', { buka: !d.buka }), d.buka ? '.polos' : ''), h('button.tbl.polos.kecil', { onclick: tambahAntre }, 'Tambah pekurban'), h('button.tbl.polos.kecil', { onclick: () => dialogSuara() }, 'Atur suara'))),
+  return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran lewat QR ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, d.buka ? 'Pequrban bisa mendaftar dengan scan QR di lokasi.' : 'Petugas tetap bisa menambahkan pequrban dan memanggil.')),
+      h('div.baris', null, d.kode && h('button.tbl.polos.kecil', { onclick: dialogQr }, 'Lihat dan cetak QR'), tbl(d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran', () => kirimAntre('aturAntre', { buka: !d.buka }), d.buka ? '.polos' : ''), h('button.tbl.polos.kecil', { onclick: tambahAntre }, 'Tambah pequrban'), h('button.tbl.polos.kecil', { onclick: () => dialogSuara() }, 'Atur suara'))),
       h('div', null, h('b', null, 'Speaker kandang ' + (d.speaker || speakerHidup ? 'menyala' : 'belum menyala')), h('small', { style: 'display:block' }, d.speaker || speakerHidup ? 'Tombol "Panggil hewan" terdengar di kandang.' : 'Nyalakan dulu di perangkat yang tersambung ke speaker kandang, dari tab ini atau tab Area kandang.')), kotakSpeaker(),
       !d.wa && h('div.info', null, 'Pengiriman WhatsApp otomatis belum aktif, jadi pengingat dan panggilan tidak terkirim.')),
     h('div.jalurAntre', null, kolom('D'), kolom('S')),
@@ -44,7 +44,7 @@ function badanAntre() {
 }
 function tambahAntre() {
   const siapa = h('small', { role: 'status' }), cari = ev => { const n = Number(ev.target.value.replace(/\D/g, '')), p = n && data.pesanan.find(x => Number(x.id) === n); siapa.textContent = p ? p.sebutan + ' ' + p.nama_pequrban + ', ' + p.kelas + (dikelola(p.pengelolaan) ? '' : ' (tidak disembelih di Al-Hanif)') : n ? 'ID tidak ditemukan' : ''; };
-  formulir('Tambah ke antrian', 'Tambahkan', async d => { await kirimAntre('tambahAntre', d); dlg.close(); pesan('Pekurban masuk antrian'); }, bidang('Nomor ID qurban', h('input', { name: 'id', required: true, inputmode: 'numeric', oninput: cari })), siapa,
+  formulir('Tambah ke antrian', 'Tambahkan', async d => { await kirimAntre('tambahAntre', d); dlg.close(); pesan('Pequrban masuk antrian'); }, bidang('Nomor ID qurban', h('input', { name: 'id', required: true, inputmode: 'numeric', oninput: cari })), siapa,
     bidang('Keperluan', pilihan('keperluan', [['sembelih', 'Menyembelih sendiri'], ['lihat', 'Melihat penyembelihan']], 'sembelih')), h('small', null, 'Pengingat dan panggilan dikirim ke nomor WhatsApp di pesanannya.'));
 }
 function dialogQr() {

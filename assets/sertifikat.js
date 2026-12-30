@@ -17,7 +17,7 @@ async function gambarSertifikat(d) {
   const biasa = '# "Open Sans", sans-serif', tebal = '700 ' + biasa, tinta = '#1f1503';
   tulis(nama, 604, 81, 1180, '# "Berkshire Swash", Georgia, serif', '#4a4a4a');
   tulis('Tebar Qurban Bersama Al Hanif Al Atsariyah ' + d.tahun, 790, 33, 1100, tebal, tinta);
-  // Penanda abu-abu hanya muncul di contoh pada panel, tidak pernah di sertifikat pekurban.
+  // Penanda abu-abu hanya muncul di contoh pada panel, tidak pernah di sertifikat pequrban.
   const kosong = '#8a8a8a', tanggal = d.tanggal || (d.contoh && '(Tanggal belum diisi)'), ketua = d.ketua || (d.contoh && '(Nama ketua belum diisi)');
   if (tanggal) tulis(tanggal, 1021, 31, 1000, biasa, d.tanggal ? tinta : kosong);
   tulis('Ketua Panitia', 1064, 31, 600, tebal, tinta);

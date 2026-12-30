@@ -55,7 +55,7 @@ function bukaContoh(k) {
     if (daging.dataset.o !== kunci) {
       daging.dataset.o = kunci;
       const lain = h('input', { name: 'daging_lain', maxlength: 200, 'aria-label': 'Permintaan lain', placeholder: 'Tulis permintaan', disabled: true });
-      daging.replaceChildren(...(jatah ? [h('h2', null, 'Bagian daging untuk pekurban'), h('p', null, 'Boleh diambil, boleh juga disedekahkan semua. ' + jatah.info), h('small', null, '1 bungkus kupon berisi 1/2 kg daging campur (daging, jeroan, tetelan).'),
+      daging.replaceChildren(...(jatah ? [h('h2', null, 'Bagian daging untuk pequrban'), h('p', null, 'Boleh diambil, boleh juga disedekahkan semua. ' + jatah.info), h('small', null, '1 bungkus berisi 1/2 kg daging campur (daging, jeroan, tetelan).'),
         h('div.hewan', { role: 'radiogroup', 'aria-label': 'Bagian daging' }, [...jatah.pilihan.map(x => [x, x]), ...(jatah.lain ? [['lain', 'Yang lain']] : [])].map(([v, t]) => h('label.opsi', null, h('input', { type: 'radio', name: 'request_daging', value: v, required: true }), h('span', null, t)))), jatah.lain && lain].filter(Boolean) : []));
     }
     daging.hidden = !jatah;
@@ -63,7 +63,7 @@ function bukaContoh(k) {
   };
   alamat.append(h('h2', null, 'Pengiriman'), bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400, required: true })),
     bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'),
-    bidang('Penerima di lokasi', h('input', { name: 'tujuan_nama', maxlength: 80 }), 'Isi bila yang menerima hewannya bukan pekurban sendiri.'), bidang('Nomor HP penerima', h('input', { name: 'tujuan_hp', type: 'tel', placeholder: '081234567890' }), 'Boleh dikosongkan.'));
+    bidang('Penerima di lokasi', h('input', { name: 'tujuan_nama', maxlength: 80 }), 'Isi bila yang menerima hewannya bukan pequrban sendiri.'), bidang('Nomor HP penerima', h('input', { name: 'tujuan_hp', type: 'tel', placeholder: '081234567890' }), 'Boleh dikosongkan.'));
   const tombol = h('button.tbl', null, 'Kirim pesanan');
   const form = h('form', { onchange: atur, onsubmit: ev => {
     ev.preventDefault();
@@ -77,13 +77,13 @@ function bukaContoh(k) {
       scrollTo(0, 0);
     });
   } }, h('div.sempit', { style: 'padding:0' },
-    h('div.kartu', null, h('h2', null, 'Data pekurban'),
+    h('div.kartu', null, h('h2', null, 'Data pequrban'),
       bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], '', { required: true })),
       bidang('Nama lengkap', h('input', { name: 'nama_pequrban', required: true, maxlength: 120, autocomplete: 'name' }), 'Boleh menyertakan bin/binti.'),
       bidang('Nama panggilan', h('input', { name: 'nama_pendek', required: true, maxlength: 40 })),
       bidang('Nomor WhatsApp', h('input', { name: 'no_hp', type: 'tel', required: true, placeholder: '081234567890', autocomplete: 'tel' }), 'Kabar pesanan dikirim ke nomor ini.'),
       bidang('Alamat singkat', h('input', { name: 'alamat_singkat', required: true, maxlength: 120 }))),
-    h('div.kartu', null, h('h2', null, 'Hewan qurban'), hewan, jumlah),
+    h('div.kartu', null, h('h2', null, 'Hewan qurban (HQ)'), hewan, jumlah),
     h('div.kartu', null, h('h2', null, 'Pengelolaan'), bidang('Hewan akan', pilihan('pengelolaan', [['', 'Pilih']], '', { required: true })), ketKelola),
     daging, alamat,
     h('div.kartu', null, bidang('Catatan', h('textarea', { name: 'catatan', maxlength: 500 }), 'Boleh dikosongkan.')),

@@ -18,8 +18,8 @@ function ceklis(o) {
     const cari = p => !c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c);
     const ambil = semua.filter(o.perlu), info = o.info(semua);
     const l = semua.filter(p => cari(p) && (c || cocokIsi[s.isi](p))); // saat mencari, semua status tampil supaya petugas langsung tahu keadaannya
-    wadah.replaceChildren(h('small', { role: 'status' }, ambil.filter(p => p[k]).length + ' dari ' + ambil.length + ' pekurban sudah mengambil ' + o.nama), info ? h('div.info', null, info) : '',
-      l.length ? h('div.petakFoto', null, l.slice(0, s.batas).map(kartu)) : h('div.kartu.kosong', null, c ? 'Tidak ada pekurban yang cocok.' : s.isi === 'belum' && ambil.length ? 'Semua ' + o.nama + ' sudah diambil.' : 'Belum ada data.'),
+    wadah.replaceChildren(h('small', { role: 'status' }, ambil.filter(p => p[k]).length + ' dari ' + ambil.length + ' pequrban sudah mengambil ' + o.nama), info ? h('div.info', null, info) : '',
+      l.length ? h('div.petakFoto', null, l.slice(0, s.batas).map(kartu)) : h('div.kartu.kosong', null, c ? 'Tidak ada pequrban yang cocok.' : s.isi === 'belum' && ambil.length ? 'Semua ' + o.nama + ' sudah diambil.' : 'Belum ada data.'),
       l.length > s.batas ? h('button.tbl.polos', { onclick: () => { s.batas += 30; isiDaftar(); } }, 'Tampilkan lebih banyak') : '');
   }
   async function tandai(p, ya) {

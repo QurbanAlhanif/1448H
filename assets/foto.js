@@ -1,5 +1,5 @@
 // Tab Foto di panel. Setiap foto masuk ke antrean di HP dulu, lalu dikirim; bila sinyal putus, foto menunggu dan dikirim lagi sendiri.
-// Antrean hanya berisi nomor pesanan dan fotonya, tanpa nama atau nomor HP pekurban.
+// Antrean hanya berisi nomor pesanan dan fotonya, tanpa nama atau nomor HP pequrban.
 const Antrean = (() => {
   let janji = null; const cadangan = new Map(); // dipakai bila penyimpanan HP tidak tersedia (mode samaran)
   const buka = () => janji = janji || new Promise((ok, gagal) => {
@@ -90,7 +90,7 @@ async function gambarFoto(aksi, isi, nama) {
 }
 async function bukaFoto(p, t) { const g = await gambarFoto('lihatFoto', { id: p.id, tahap: t }, TAHAP[t] + ' ID#' + p.id); dialog(TAHAP[t] + ' ID#' + p.id, h('small', null, 'Diambil ' + tgl(p.foto[t].waktu, 1) + ' oleh ' + p.foto[t].oleh), g); }
 function hapusFoto(p, t) {
-  const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menghapus…', async () => { await panggil('hapusFoto', { id: p.id, tahap: t }); delete p.foto[t]; dlg.close(); pesan('Foto dihapus dari halaman pekurban'); const w = $('#daftarFoto'); if (w) w.isi(); }) }, 'Hapus foto');
+  const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menghapus…', async () => { await panggil('hapusFoto', { id: p.id, tahap: t }); delete p.foto[t]; dlg.close(); pesan('Foto dihapus dari halaman pequrban'); const w = $('#daftarFoto'); if (w) w.isi(); }) }, 'Hapus foto');
   dialog('Hapus foto ID#' + p.id, h('p', null, TAHAP[t] + ' milik ' + p.sebutan + ' ' + p.nama_pequrban + ' tidak akan tampil lagi di halamannya. Berkasnya tetap ada di folder Drive.'), b);
 }
 /** Masukan foto dengan dua tombol: kamera belakang HP, atau galeri. Di komputer keduanya membuka pilihan berkas. */
@@ -108,7 +108,7 @@ function formFoto(p, t) {
   let siap = null, waktu = 0;
   const f = formulir(TAHAP[t] + ' ID#' + p.id, 'Simpan foto', async d => {
     const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
-    if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pekurban.');
+    if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pequrban.');
     const b = await siap; if (!b) throw new Error('Pilih fotonya dulu.');
     const aman = await Antrean.simpan({ ref: acak(), uji: !!modeUji, username: saya.username, ids, tahap: t, area: Number(d.area) || 0, waktu, base64: b.base64 }); ingatArea(Number(d.area));
     await segarkanAntrean(); dlg.close(); const w = $('#daftarFoto'); if (w) w.isi();
@@ -120,6 +120,6 @@ function formFoto(p, t) {
       const kini = Date.now(); waktu = file.lastModified > kini - 6 * 864e5 && file.lastModified <= kini ? file.lastModified : kini; // jam foto diambil
       siap = siapkanBerkas(file, true); siap.catch(e => pesan(e.message, 'salah'));
     }), t === 'kandang' && bidangArea(p),
-    lain.length > 0 && h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Foto ini juga untuk'), h('small', null, 'Centang pekurban yang berbagi sapi yang sama, paling banyak 6 orang lagi.'),
+    lain.length > 0 && h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Foto ini juga untuk'), h('small', null, 'Centang pequrban yang berbagi sapi yang sama, paling banyak 6 orang lagi.'),
       h('div.pilihLain', null, lain.map(q => h('label.cek', null, h('input', { type: 'checkbox', name: 'lain', value: q.id }), h('span', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', { style: 'display:block' }, [q.grup, q.foto[t] ? 'sudah ada foto' : ''].filter(Boolean).join(' · '))))))));
 }

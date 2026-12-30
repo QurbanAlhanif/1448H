@@ -39,7 +39,7 @@ function tabLabelDaging() {
       n ? h('small', null, 'Contoh lembar pertama.') : h('div.kartu.kosong', null, 'Tidak ada label yang cocok dengan pilihan ini.'), h('div.contohF4', null, lembarDaging(l.slice(0, Math.ceil(ISI_LEMBAR / Number(s.jumlah)))).slice(0, 1)));
   };
   const ubah = k => ev => { s[k] = ev.target.value; isiDaftar(); }; isiDaftar();
-  return [h('div.kartu', null, h('div.baris', { style: 'align-items:center;justify-content:space-between' }, h('h2', null, 'Label bungkus daging'), cetak), h('p', null, 'Untuk plastik daging tiap pekurban yang minta bagian. Ukuran label 10 × 7 cm, 8 per lembar. Pada jendela cetak, pilih kertas A4, margin "Tidak ada", dan skala 100%.')),
+  return [h('div.kartu', null, h('div.baris', { style: 'align-items:center;justify-content:space-between' }, h('h2', null, 'Label bungkus daging'), cetak), h('p', null, 'Untuk plastik daging tiap pequrban yang minta bagian. Ukuran label 10 × 7 cm, 8 per lembar. Pada jendela cetak, pilih kertas A4, margin "Tidak ada", dan skala 100%.')),
     h('div.kartu.saringKalung', null, bidang('Label tiap pesanan', pilihan('', [['1', '1 label'], ['2', '2 label'], ['3', '3 label'], ['4', '4 label']], s.jumlah, { onchange: ubah('jumlah') })),
       bidang('Hewan', pilihan('', [['', 'Semua'], ['kecil', 'Domba dan kambing'], ['sapi', 'Sapi']], s.hewan, { onchange: ubah('hewan') })), bidang('Tampilkan', pilihan('', [['belum', 'Belum diambil'], ['semua', 'Semua']], s.isi, { onchange: ubah('isi') })), bidang('Nomor ID', h('input', { value: s.id, placeholder: 'Semua. Contoh: 1-50, 63', oninput: ubah('id') }))), wadah];
 }
@@ -85,7 +85,7 @@ async function segarkanDiam(jeda) {
 }
 setInterval(() => { if (dlg.open && dlg.querySelector('.layarScan') && !document.hidden) segarkanDiam(120e3); }, 30e3);
 let kabariScan = false;
-/** cara: 'ambil' = serahkan ke pekurban (dipastikan satu per satu), 'siap' = tandai siap diambil (berurutan tanpa menekan apa pun). */
+/** cara: 'ambil' = serahkan ke pequrban (dipastikan satu per satu), 'siap' = tandai siap diambil (berurutan tanpa menekan apa pun). */
 function pindai(cara) {
   bip(true); // sekaligus membuka izin suara, karena berasal dari ketukan
   const video = h('video', { playsinline: true, muted: true, autoplay: true }), ket = h('small', { role: 'status' }, 'Menyalakan kamera…'), hasil = h('ul.anggota'), antre = [], sudah = new Set(); let jalan = false, berubah = false; video.muted = true;
@@ -110,7 +110,7 @@ function pindai(cara) {
     jalan = false; if (berubah && !dlg.open) { berubah = false; gambar(); }
   }
   const ketik = h('input', { name: 'id', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Contoh: 12', 'aria-label': 'Nomor ID' });
-  dialog(cara === 'siap' ? 'Scan daging siap diambil' : 'Scan pengambilan daging', cara === 'siap' && bidang('Tempat pengambilan', lokasi), cara === 'siap' && data.wa_aktif && h('label.cek', null, h('input', { type: 'checkbox', checked: kabariScan, onchange: ev => { kabariScan = ev.target.checked; } }), 'Kirim WA otomatis ke pekurban'),
+  dialog(cara === 'siap' ? 'Scan daging siap diambil' : 'Scan pengambilan daging', cara === 'siap' && bidang('Tempat pengambilan', lokasi), cara === 'siap' && data.wa_aktif && h('label.cek', null, h('input', { type: 'checkbox', checked: kabariScan, onchange: ev => { kabariScan = ev.target.checked; } }), 'Kirim WA otomatis ke pequrban'),
     h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); if (!v) return ketik.focus(); ketik.value = ''; terima(v); } }, ketik, h('button.tbl.polos', null, cara === 'siap' ? 'Tandai' : 'Cari')), cara === 'siap' && hasil);
   dlg.addEventListener('close', () => { if (berubah) { berubah = false; gambar(); } }, { once: true }); mulaiKamera();
 }
