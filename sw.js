@@ -1,14 +1,14 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '49', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '50', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "1292a354d18c30b2",
- "panel.html": "1ef6a0a34e02e972",
- "pesanan.html": "8e6905efe02cff6e",
- "antrean.html": "6f5e9fffa3d9580a",
- "relawan.html": "7d2f103aed1bf45f",
- "daftar.html": "864aedce45f388d3",
+ "index.html": "c83f4397a12df1b3",
+ "panel.html": "4402c48e7af39c2c",
+ "pesanan.html": "83bb938054126a63",
+ "antrean.html": "ca29246d58852047",
+ "relawan.html": "cbbf677fdf3edfb6",
+ "daftar.html": "1bd1239075f12c02",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
  "assets/gaya.css": "b50a85c0b7d64c8f",
