@@ -5,7 +5,8 @@ const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
 const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
 const punya = (...r) => saya.peran.some(x => r.includes(x));
 window.keluar = () => { urutMuat++; waktuMuat = 0; Sesi.simpan(''); if (dlg.open) dlg.close(); $('#akun').hidden = true; $('#siapa').textContent = 'Qurban Al-Hanif'; $('#peran').textContent = 'Panel panitia dan sales'; layarMasuk(); };
-$('#btnKeluar').onclick = () => keluar(); $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran);
+const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
+$('#btnKeluar').onclick = () => { jejak('keluar'); keluar(); }; $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran);
 
 function dialog(judul, ...badan) {
   dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, judul), h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), ...badan.filter(Boolean)));
@@ -19,7 +20,7 @@ async function selesai(teks) { if (dlg.open) dlg.close(); pesan(teks); await mua
 
 function layarMasuk() {
   isi.className = 'sempit'; const b = h('button.tbl', null, 'Masuk');
-  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const d = isian(f); const r = await panggil('masuk', { username: d.username.trim(), pin: d.pin.trim() }); Sesi.simpan(r.token); saya = r.profil; await mulai(); }); } },
+  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Memeriksa…', async () => { const d = isian(f); const r = await panggil('masuk', { username: d.username.trim(), pin: d.pin.trim(), alat: alatIni }); Sesi.simpan(r.token); saya = r.profil; await mulai(); }); } },
     h('h1', null, 'Masuk'), bidang('Username', h('input', { name: 'username', required: true, autocomplete: 'username', autocapitalize: 'none' })),
     bidang('PIN', h('input', { name: 'pin', type: 'password', required: true, autocomplete: 'current-password', autocapitalize: 'none' })),
     h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => { f.elements.pin.type = ev.target.checked ? 'text' : 'password'; } }), 'Tampilkan PIN'), b);
@@ -392,6 +393,6 @@ function dialogPin() { formulir('Ganti PIN', 'Simpan PIN', async d => { ['lama',
 (async () => {
   if (!Sesi.ambil()) return layarMasuk();
   isi.replaceChildren(h('p.kosong', null, 'Memuat data…'));
-  try { saya = await panggil('saya'); await mulai(); } catch (e) { if (e.kode === 'SESI') return keluar(); isi.replaceChildren(h('div.info.salah', null, e.message), h('button.tbl.polos', { onclick: () => location.reload() }, 'Coba lagi')); }
+  try { saya = await panggil('saya'); jejak('buka'); await mulai(); } catch (e) { if (e.kode === 'SESI') return keluar(); isi.replaceChildren(h('div.info.salah', null, e.message), h('button.tbl.polos', { onclick: () => location.reload() }, 'Coba lagi')); }
 })();
 siapkanPasang();
