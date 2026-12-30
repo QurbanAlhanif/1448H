@@ -35,7 +35,7 @@ async function kirimAntrean(paksa) {
         x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; if (p && x.area) p.area = x.area; });
       } catch (e) {
         if (e.kode === 'SESI') { keluar(); pesan('Sesi berakhir. Masuk lagi, foto yang belum terkirim masih tersimpan.', 'salah'); break; }
-        if (e.kode === 'JARINGAN') break;
+        if (e.kode === 'JARINGAN' || e.kode === 'SIBUK') break; // dicoba lagi sendiri
         await Antrean.simpan(Object.assign(x, { galat: e.message }));
       }
       if (!saya || saya.username !== siapa || !Sesi.ambil()) break;

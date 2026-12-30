@@ -4,14 +4,23 @@ const Sesi = {
   ambil() { try { return localStorage.getItem(KUNCI_SESI) || ''; } catch (e) { return Sesi.t || ''; } },
   simpan(t) { Sesi.t = t; try { t ? localStorage.setItem(KUNCI_SESI, t) : localStorage.removeItem(KUNCI_SESI); } catch (e) {} }
 };
+// Yang hanya membaca boleh diulang kapan saja. Yang menyimpan hanya diulang bila server menolak karena sibuk, sebab saat itu belum ada yang dikerjakan.
+const HANYA_BACA = /^(data|info|status|lihat)[A-Z]|^(daftar|daftarPengguna|daftarContoh|saya|buktiPesanan|buktiBayarPublik|fotoPublik|fotoContoh|sampulContoh|sertifikatPublik|bacaRapat|fotoDatang|fotoPengadaan)$/;
 async function panggil(aksi, data) {
+  for (let i = 0; ; i++) {
+    try { return await panggilSekali(aksi, data); }
+    catch (e) { if (i >= 2 || !(e.kode === 'SIBUK' || (e.kode === 'JARINGAN' && !e.habis && navigator.onLine && HANYA_BACA.test(aksi)))) throw e; }
+    await new Promise(r => setTimeout(r, 800 * (i + 1) + Math.random() * 1500)); // acak, supaya banyak HP tidak mengulang bersamaan
+  }
+}
+async function panggilSekali(aksi, data) {
   if (!/^(https:\/\/|\/)/.test(CFG.API_URL)) throw new Error('config.js belum diisi alamat Web App.');
   // Sinyal buruk bisa membuat permintaan menggantung; setelah batas ini tombolnya kembali bisa ditekan.
   let r, habis = false; const henti = new AbortController(), batas = setTimeout(() => { habis = true; henti.abort(); }, data && data.berkas ? 150e3 : 75e3);
   try {
     const res = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify({ aksi, data, token: Sesi.ambil() }), signal: henti.signal });
     r = await res.json();
-  } catch (x) { const e = new Error(habis ? 'Server belum menjawab. Periksa sinyal dan lihat dulu apakah datanya sudah masuk, lalu coba lagi.' : 'Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; throw e; }
+  } catch (x) { const e = new Error(habis ? 'Server belum menjawab. Periksa sinyal dan lihat dulu apakah datanya sudah masuk, lalu coba lagi.' : 'Tidak tersambung ke server. Periksa internet, lalu coba lagi.'); e.kode = 'JARINGAN'; e.habis = habis; throw e; }
   finally { clearTimeout(batas); }
   if (!r.ok) { const e = new Error(r.pesan); e.kode = r.kode; throw e; }
   return r.data;
