@@ -92,10 +92,19 @@ function hapusFoto(p, t) {
   const b = h('button.tbl.bahaya', { onclick: () => sibuk(b, 'Menghapus…', async () => { await panggil('hapusFoto', { id: p.id, tahap: t }); delete p.foto[t]; dlg.close(); pesan('Foto dihapus dari halaman pekurban'); const w = $('#daftarFoto'); if (w) w.isi(); }) }, 'Hapus foto');
   dialog('Hapus foto ID#' + p.id, h('p', null, TAHAP[t] + ' milik ' + p.sebutan + ' ' + p.nama_pequrban + ' tidak akan tampil lagi di halamannya. Berkasnya tetap ada di folder Drive.'), b);
 }
+/** Masukan foto dengan dua tombol: kamera belakang HP, atau galeri. Di komputer keduanya membuka pilihan berkas. */
+function bidangFoto(label, bantuan, saatPilih) {
+  let url = ''; const nama = h('small', { role: 'status' }, 'Belum ada foto'), lihat = h('img.bukti', { hidden: true, alt: 'Pratinjau foto' });
+  const i = h('input', { name: 'foto', type: 'file', accept: 'image/*', hidden: true, onchange: () => {
+    const f = i.files[0]; if (url) URL.revokeObjectURL(url); url = f ? URL.createObjectURL(f) : ''; lihat.hidden = !f; if (f) lihat.src = url; nama.textContent = f ? 'Foto sudah dipilih' : 'Belum ada foto'; if (saatPilih) saatPilih(f);
+  } });
+  const buka = kamera => () => { if (kamera) i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click(); };
+  return h('div.bidang', { role: 'group', 'aria-label': label }, h('span', null, label), h('div.baris', null, h('button.tbl', { type: 'button', onclick: buka(true) }, '📷 Buka kamera'), h('button.tbl.polos', { type: 'button', onclick: buka(false) }, 'Pilih dari galeri')), i, nama, lihat, bantuan && h('small', null, bantuan));
+}
 function formFoto(p, t) {
   const patungan = !p.utuh, lain = patungan ? data.pesanan.filter(q => q.id !== p.id && !q.utuh && q.kelas === p.kelas && bolehFoto(q, t)) : [];
   const bobot = q => (p.grup && q.grup === p.grup ? 0 : 2) + (q.foto[t] || dalamAntrean(q.id, t) ? 1 : 0); lain.sort((a, b) => bobot(a) - bobot(b));
-  const lihat = h('img.bukti', { hidden: true, alt: 'Pratinjau foto' }); let siap = null, waktu = 0, url = '';
+  let siap = null, waktu = 0;
   const f = formulir(TAHAP[t] + ' ID#' + p.id, 'Simpan foto', async () => {
     const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
     if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pekurban.');
@@ -105,11 +114,11 @@ function formFoto(p, t) {
     kirimAntrean().then(() => { if (!antreFoto.some(x => x.ids.includes(p.id) && x.tahap === t)) return; // sudah terkirim
       pesan(aman ? 'Foto belum terkirim, tetapi sudah tersimpan di HP ini' : 'Foto belum terkirim. Jangan tutup halaman ini.', aman ? '' : 'salah'); });
   }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ' · ' + p.kelas + ', ' + p.jumlah), p.foto[t] && h('div.info', null, 'Foto baru akan menggantikan foto yang sekarang tampil.'),
-    bidang('Foto', h('input', { name: 'foto', type: 'file', accept: 'image/*', required: true, onchange: ev => {
-      const file = ev.target.files[0]; if (url) URL.revokeObjectURL(url); lihat.hidden = !file; siap = null; if (!file) return;
+    bidangFoto('Foto', '', file => {
+      siap = null; if (!file) return;
       const kini = Date.now(); waktu = file.lastModified > kini - 6 * 864e5 && file.lastModified <= kini ? file.lastModified : kini; // jam foto diambil
-      url = lihat.src = URL.createObjectURL(file); siap = siapkanBerkas(file, true); siap.catch(e => pesan(e.message, 'salah'));
-    } }), 'Bisa langsung dari kamera atau dari galeri.'), lihat,
+      siap = siapkanBerkas(file, true); siap.catch(e => pesan(e.message, 'salah'));
+    }),
     lain.length > 0 && h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Foto ini juga untuk'), h('small', null, 'Centang pekurban yang berbagi sapi yang sama, paling banyak 6 orang lagi.'),
       h('div.pilihLain', null, lain.map(q => h('label.cek', null, h('input', { type: 'checkbox', name: 'lain', value: q.id }), h('span', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', { style: 'display:block' }, [q.grup, q.foto[t] ? 'sudah ada foto' : ''].filter(Boolean).join(' · '))))))));
 }

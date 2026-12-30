@@ -40,7 +40,7 @@ const isianEkor = (n, label) => h('input', { type: 'number', min: 0, max: 1000, 
 function bidangVendor(d) {
   return [bidang('Vendor', h('input', { name: 'vendor', required: true, maxlength: 80, list: 'daftarVendorQc', autocomplete: 'off' })), h('datalist', { id: 'daftarVendorQc' }, [...new Set([...d.cek, ...d.berangkat].map(x => x.vendor))].map(v => h('option', { value: v })))];
 }
-const akhirPengadaan = ket => [bidang('Foto', h('input', { name: 'foto', type: 'file', accept: 'image/*' }), ket), bidang('Keterangan', h('textarea', { name: 'keterangan', maxlength: 300 }), 'Boleh dikosongkan.')];
+const akhirPengadaan = ket => [bidangFoto('Foto', ket), bidang('Keterangan', h('textarea', { name: 'keterangan', maxlength: 300 }), 'Boleh dikosongkan.')];
 const kirimPengadaan = async (aksi, f, i, baris, ref) => { const file = f.elements.foto.files[0]; return panggil(aksi, { waktu: i.waktu, vendor: i.vendor, petugas: i.petugas, kendaraan: i.kendaraan, keterangan: i.keterangan, baris, berkas: file ? await siapkanBerkas(file, true) : null, ref_klien: ref }); };
 function formCek(d, susun) {
   const ref = acak(), baris = d.hewan.map(x => {
