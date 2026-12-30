@@ -30,17 +30,17 @@ function layarMasuk() {
 // Lupa PIN: minta kode ke WhatsApp yang tercatat di akun, lalu buat PIN baru.
 function layarLupa(awal = '') {
   const b = h('button.tbl', null, 'Kirim kode'), kembali = () => h('p.bantuMasuk', null, h('button.tautan', { type: 'button', onclick: layarMasuk }, 'Kembali ke halaman masuk'));
-  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Mengirim…', async () => { const d = isian(f), username = d.username.trim().toLowerCase(); await panggil('mintaKodePin', { username, no_wa: d.no_wa }); layarKode(username); }); } },
+  const f = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(b, 'Mengirim…', async () => { const d = isian(f), username = d.username.trim().toLowerCase(); await panggil('mintaKodePin', { username, no_wa: d.no_wa }); layarKode(username, d.no_wa.trim()); }); } },
     h('h1', null, 'Lupa PIN'), h('p', null, 'Kode dikirim ke nomor WhatsApp yang tercatat di akun Anda.'), bidang('Username', h('input', { name: 'username', required: true, maxlength: 20, value: awal, autocomplete: 'username', autocapitalize: 'none' })),
     bidang('Nomor WhatsApp', h('input', { name: 'no_wa', type: 'tel', required: true, placeholder: '081234567890', autocomplete: 'tel' })), b, kembali());
-  function layarKode(username) {
+  function layarKode(username, no) {
     const s = h('button.tbl', null, 'Simpan PIN baru'), pin = name => h('input', { name, type: 'password', required: true, minlength: 6, maxlength: 40, autocomplete: 'new-password', autocapitalize: 'none' });
     const g = h('form.kartu', { onsubmit: ev => { ev.preventDefault(); sibuk(s, 'Menyimpan…', async () => { const d = isian(g); if (d.pin.trim() !== d.ulang.trim()) throw new Error('PIN dan pengulangannya tidak sama.');
       await panggil('pakaiKodePin', { username, kode: d.kode, baru: d.pin.trim() }); layarMasuk(); isi.querySelector('[name=username]').value = username; pesan('PIN baru tersimpan. Silakan masuk.'); }); } },
-      h('h1', null, 'Buat PIN baru'), h('div.info', { role: 'status' }, 'Bila username dan nomornya cocok, kode 6 angka sudah dikirim ke WhatsApp Anda. Kode berlaku 10 menit.'),
+      h('h1', null, 'Buat PIN baru'), h('div.info', { role: 'status' }, 'Kode 6 angka dikirim ke ', h('b', null, no), ' hanya bila nomor itu tercatat di akun ', h('b', null, username), '. Kode berlaku 10 menit.'),
       bidang('Kode dari WhatsApp', h('input', { name: 'kode', required: true, inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 9 })), bidang('PIN baru', pin('pin'), 'Minimal 6 karakter, boleh huruf dan angka. Jangan memakai PIN bank atau ATM.'), bidang('Ulangi PIN baru', pin('ulang')),
       h('label.cek', null, h('input', { type: 'checkbox', onchange: ev => ['pin', 'ulang'].forEach(k => { g.elements[k].type = ev.target.checked ? 'text' : 'password'; }) }), 'Tampilkan PIN'), s,
-      h('p', null, h('small', null, 'Kode tidak datang dalam 2 menit? Nomornya mungkin belum tercatat di akun Anda. Hubungi Admin.')), h('p.bantuMasuk', null, h('button.tautan', { type: 'button', onclick: () => layarLupa(username) }, 'Minta kode lagi')), kembali());
+      h('p', null, h('small', null, 'Kode tidak datang dalam 2 menit? Periksa username dan nomor di atas, atau hubungi Admin untuk memastikan nomor yang tercatat.')), h('p.bantuMasuk', null, h('button.tautan', { type: 'button', onclick: () => layarLupa(username) }, 'Minta kode lagi')), kembali());
     isi.replaceChildren(g); g.elements.kode.focus();
   }
   isi.replaceChildren(f);
