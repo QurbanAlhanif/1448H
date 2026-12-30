@@ -1,6 +1,6 @@
 // Tab Kendali hari H: satu layar untuk operator (Admin dan Panitia). Memperbarui diri tiap 30 detik.
 let isiKendali = null, siapaKendali = '', waktuKendali = 0, gagalKendali = false, urutKendali = 0, layarNyala = null, batasSembelih = 6;
-const menitLalu = w => Math.floor((Date.now() - new Date(w)) / 6e4), LAMA_PANGGIL = 15; // menit sebelum nomor yang dipanggil ditandai
+const menitLalu = w => Math.floor((Date.now() - new Date(w)) / 6e4), LAMA_PANGGIL = 15, LAMA_HEWAN = 10; // menit sebelum nomor atau hewan yang dipanggil ditandai
 function tabKendali() {
   if (siapaKendali !== saya.username) { isiKendali = null; siapaKendali = saya.username; }
   const w = h('div', { id: 'wadahKendali', style: 'display:grid;gap:14px' }, h('p.kosong', null, 'Memuat…')); if (isiKendali) w.replaceChildren(...badanKendali());
@@ -17,7 +17,7 @@ const lihatKendali = () => saya && tab === 'kendali' && !!$('#wadahKendali') && 
 setInterval(() => { if (lihatKendali() && !dlg.open) muatKendali(); jagaLayar(); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (lihatKendali()) muatKendali(); jagaLayar(); });
 // Layar tidak padam di tab ini, di tab Antrian sembelih, dan selama memindai QR (bila browsernya mendukung).
-const perluNyala = () => lihatKendali() || (saya && !document.hidden && ((tab === 'antre' && !!$('#wadahAntre')) || (dlg.open && !!dlg.querySelector('.layarScan'))));
+const perluNyala = () => lihatKendali() || (saya && !document.hidden && (speakerHidup || (tab === 'antre' && !!$('#wadahAntre')) || (dlg.open && !!dlg.querySelector('.layarScan'))));
 async function jagaLayar() {
   try { if (perluNyala()) { if (!layarNyala && navigator.wakeLock) { layarNyala = await navigator.wakeLock.request('screen'); layarNyala.addEventListener('release', () => { layarNyala = null; }); } } else if (layarNyala) await layarNyala.release(); } catch (e) { layarNyala = null; }
 }
@@ -29,6 +29,7 @@ function bagiAcara(l, [hari, jam] = kiniRun()) {
 function perhatianKendali(d, a) {
   const id = l => l.slice(0, 8).map(x => 'ID#' + x).join(', ') + (l.length > 8 ? ', dan ' + (l.length - 8) + ' lagi' : ''), x = [], ke = (teks, t, nama) => x.push([teks, t, nama]);
   if (a.lewat.length) ke(a.lewat.length + ' acara lewat jamnya dan belum ditandai selesai', 'rundown', 'Rundown');
+  d.unit.filter(u => u.minta && menitLalu(u.minta) >= LAMA_HEWAN).forEach(u => ke('Hewan ' + (u.patungan ? 'sapi ' + u.kunci : 'ID#' + u.kunci) + (u.area ? ' di area ' + u.area : '') + ' dipanggil ' + menitLalu(u.minta) + ' menit lalu dan belum dibawa', 'kandang', 'Area kandang'));
   d.masalah.forEach(m => ke(m.kelas + (m.id_pesanan ? ' ID#' + m.id_pesanan : ', ' + m.ekor + ' ekor') + ': ' + KONDISI_HEWAN[m.kondisi].toLowerCase() + (m.pengganti === 'perlu' ? ', pengganti belum ada' : ''), 'hewan', 'Data hewan'));
   if (d.kurang.length) ke('Hewan di kandang kurang dari pesanan: ' + d.kurang.map(k => k.kelas + ' ' + k.ekor + ' ekor').join(', '), 'hewan', 'Data hewan');
   if (d.lepas) ke(d.lepas + ' bagian sapi patungan belum dibagi ke sapinya, jadi belum masuk daftar sembelih', 'sapi', 'Sapi patungan');
@@ -46,8 +47,8 @@ function badanKendali() {
     status && h('div.baris', null, h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', async () => { const r = await panggil('tandaiAcara', { id_acara: x.id_acara, selesai: true }); susunKendali(Object.assign({}, isiKendali, { rundown: r })); }) }, 'Tandai selesai')));
   const sudah = d.unit.filter(x => x.selesai), belum = d.unit.filter(x => !x.selesai), jenis = s => [d.unit.filter(x => x.sapi === s && x.selesai).length, d.unit.filter(x => x.sapi === s).length];
   const tandai = (x, ke, teks) => h('button.tbl.kecil' + (ke ? '' : '.polos'), { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', async () => susunKendali(await panggil('tandaiSembelih', { kunci: x.kunci, sudah: ke }))) }, teks);
-  const unit = x => h('div.garis.unitSembelih', null, h('div', null, h('b', null, x.patungan ? 'Sapi ' + x.kunci : 'ID#' + x.kunci + ' ' + x.orang[0]), h('small', null, x.kelas + (x.jam ? ' · perkiraan ' + x.jam.replace(':', '.') : '') + (x.sendiri ? ' · menyembelih sendiri' : '')), x.patungan && h('small', null, x.orang.length + ' pekurban: ' + x.orang.join(', ')), x.selesai && h('small', null, 'Selesai ' + tgl(x.selesai.waktu, 1).slice(-5) + ', ' + x.selesai.oleh)),
-    x.selesai ? !x.selesai.otomatis && tandai(x, false, 'Batalkan') : tandai(x, true, 'Sudah disembelih'));
+  const unit = x => h('div.garis.unitSembelih', null, h('div', null, h('b', null, x.patungan ? 'Sapi ' + x.kunci : 'ID#' + x.kunci + ' ' + x.orang[0]), h('small', null, x.kelas + (x.jam ? ' · perkiraan ' + x.jam.replace(':', '.') : '') + (x.sendiri ? ' · menyembelih sendiri' : '')), !x.selesai && h('small', null, teksArea(x.area) + (x.minta ? ' · hewan dipanggil ' + tgl(x.minta, 1).slice(-5) : '')), x.patungan && h('small', null, x.orang.length + ' pekurban: ' + x.orang.join(', ')), x.selesai && h('small', null, 'Selesai ' + tgl(x.selesai.waktu, 1).slice(-5) + ', ' + x.selesai.oleh)),
+    x.selesai ? !x.selesai.otomatis && tandai(x, false, 'Batalkan') : h('div.baris.duaAksi', null, tandai(x, true, 'Sudah disembelih'), tombolHewan(x.kunci, !!x.minta, () => muatKendali())));
   const antre = j => { const q = d.antre[j]; return h('div.garis.unitSembelih', null, h('div', null, h('small', null, JALUR[j]), h('b.nomorKini', null, q.panggil.length ? q.panggil.map(n => n.label).join(', ') : '–'), h('small', null, q.panggil.length ? 'sedang dipanggil' : 'belum ada yang dipanggil')), h('div', { style: 'text-align:right' }, h('small', null, q.tunggu.length + ' menunggu'), q.tunggu.length > 0 && h('small', null, 'Berikutnya ' + q.tunggu.slice(0, 3).join(', ')), h('small', null, q.selesai + ' selesai'))); };
   return [h('div.baris', { style: 'justify-content:space-between' }, h('small', { role: 'status', class: gagalKendali ? 'minus' : '' }, gagalKendali ? 'Tidak tersambung. Angka di bawah adalah data pukul ' + tgl(waktuKendali, 1).slice(-5) + '.' : 'Data pukul ' + tgl(waktuKendali, 1).slice(-5) + ', diperbarui sendiri tiap 30 detik.'), h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.currentTarget, 'Memuat…', () => muatKendali()) }, 'Perbarui sekarang')),
     h('section.kartu.awasKendali' + (awas.length ? '.ada' : ''), null, h('h2', null, awas.length ? awas.length + ' perlu perhatian' : 'Semua terkendali'), awas.length ? awas.map(([teks, t, nama]) => h('div.unitSembelih', null, h('span', null, teks), h('button.tbl.polos.kecil', { onclick: buka(t) }, nama))) : h('p', null, 'Tidak ada yang perlu ditangani saat ini.')),

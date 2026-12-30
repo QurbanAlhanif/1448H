@@ -50,11 +50,13 @@ function bunyiBel(s) {
     return nada[nada.length - 1][1] * 1000 + 1900; // ucapan mulai setelah nada terakhir mereda
   } catch (e) { return 0; }
 }
-function bunyikan(g, paksa) {
+/** usai(berhasil) dipanggil setelah ucapan terakhir selesai atau terputus. g.teks(suara) = isi ucapan sendiri, tanpa nomor antrian. */
+let suaraSampai = 0; const suaraDipakai = () => Date.now() < suaraSampai;
+function bunyikan(g, paksa, usai = () => {}) {
   if (!window.speechSynthesis) return pesan('Perangkat ini tidak bisa membunyikan suara', 'salah');
-  const s = bacaSuara(), ada = suaraIndonesia(), v = ada.find(x => x.name === s.nama) || ada[0]; if (!v && daftarSuara().length && !paksa) return dialogSuara(g);
-  const no = ++noSuara; speechSynthesis.cancel(); const diam = new SpeechSynthesisUtterance(' '); diam.volume = 0; speechSynthesis.speak(diam); // membuka izin suara di iPhone selagi masih dalam ketukan
-  setTimeout(() => { if (no !== noSuara) return; ucapanJalan = teksPanggil(g, v).map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ u.onerror = e => { if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan.forEach(u => speechSynthesis.speak(u)); }, s.bel === false ? 80 : bunyiBel(s));
+  const s = bacaSuara(), ada = suaraIndonesia(), v = ada.find(x => x.name === s.nama) || ada[0]; if (!v && daftarSuara().length && !paksa) { dialogSuara(g); return usai(false); }
+  const no = ++noSuara; suaraSampai = Date.now() + 60e3; speechSynthesis.cancel(); const diam = new SpeechSynthesisUtterance(' '); diam.volume = 0; speechSynthesis.speak(diam); // membuka izin suara di iPhone selagi masih dalam ketukan
+  setTimeout(() => { if (no !== noSuara) return usai(false); ucapanJalan = (g.teks ? g.teks(v) : teksPanggil(g, v)).map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ u.onerror = e => { if (no === noSuara) suaraSampai = 0; usai(false); if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan[ucapanJalan.length - 1].onend = () => { if (no === noSuara) suaraSampai = 0; usai(true); }; ucapanJalan.forEach(u => speechSynthesis.speak(u)); }, s.bel === false ? 80 : bunyiBel(s));
 }
 function dialogSuara(g) {
   const s = bacaSuara(), l = suaraIndonesia(), alami = l.some(v => suaraPria(v) && /natural|neural/i.test(v.name)), contoh = g && g.orang ? g : { jalur: 'D', nomor: 5, orang: [{ id: 27, sebutan: 'Bpk', nama: 'Ahmad Fulan bin Abdullah' }] }, simpan = () => { try { localStorage.setItem(KUNCI_SUARA, JSON.stringify(s)); } catch (e) {} };

@@ -30,9 +30,9 @@ async function kirimAntrean(paksa) {
     for (const x of antreFoto.slice()) {
       if (x.galat && !paksa) continue;
       try {
-        await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
+        await panggil('unggahFoto', { ids: x.ids, tahap: x.tahap, area: x.area || 0, waktu: x.waktu, ref_klien: x.ref, berkas: { base64: x.base64 } });
         await Antrean.hapus(x.ref); berhasil++;
-        x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; });
+        x.ids.forEach(id => { const p = data.pesanan.find(q => q.id === id), f = p && p.foto[x.tahap]; if (p && !(f && new Date(f.waktu) > x.waktu)) p.foto[x.tahap] = { waktu: new Date(x.waktu).toISOString(), oleh: saya.nama, username: siapa }; if (p && x.area) p.area = x.area; });
       } catch (e) {
         if (e.kode === 'SESI') { keluar(); pesan('Sesi berakhir. Masuk lagi, foto yang belum terkirim masih tersimpan.', 'salah'); break; }
         if (e.kode === 'JARINGAN') break;
@@ -76,7 +76,7 @@ function tabFoto() {
 function kartuFoto(p, t) {
   const f = p.foto[t], a = dalamAntrean(p.id, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
   return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : 'Belum difoto')),
-    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
+    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : '') + (p.area && !p.foto.sembelih ? ' · area ' + p.area : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
     h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
       f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
       f && p.link && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
@@ -105,11 +105,11 @@ function formFoto(p, t) {
   const patungan = !p.utuh, lain = patungan ? data.pesanan.filter(q => q.id !== p.id && !q.utuh && q.kelas === p.kelas && bolehFoto(q, t)) : [];
   const bobot = q => (p.grup && q.grup === p.grup ? 0 : 2) + (q.foto[t] || dalamAntrean(q.id, t) ? 1 : 0); lain.sort((a, b) => bobot(a) - bobot(b));
   let siap = null, waktu = 0;
-  const f = formulir(TAHAP[t] + ' ID#' + p.id, 'Simpan foto', async () => {
+  const f = formulir(TAHAP[t] + ' ID#' + p.id, 'Simpan foto', async d => {
     const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)];
     if (ids.length > 7) throw new Error('Satu sapi paling banyak untuk 7 pekurban.');
     const b = await siap; if (!b) throw new Error('Pilih fotonya dulu.');
-    const aman = await Antrean.simpan({ ref: acak(), username: saya.username, ids, tahap: t, waktu, base64: b.base64 });
+    const aman = await Antrean.simpan({ ref: acak(), username: saya.username, ids, tahap: t, area: Number(d.area) || 0, waktu, base64: b.base64 }); ingatArea(Number(d.area));
     await segarkanAntrean(); dlg.close(); const w = $('#daftarFoto'); if (w) w.isi();
     kirimAntrean().then(() => { if (!antreFoto.some(x => x.ids.includes(p.id) && x.tahap === t)) return; // sudah terkirim
       pesan(aman ? 'Foto belum terkirim, tetapi sudah tersimpan di HP ini' : 'Foto belum terkirim. Jangan tutup halaman ini.', aman ? '' : 'salah'); });
@@ -118,7 +118,7 @@ function formFoto(p, t) {
       siap = null; if (!file) return;
       const kini = Date.now(); waktu = file.lastModified > kini - 6 * 864e5 && file.lastModified <= kini ? file.lastModified : kini; // jam foto diambil
       siap = siapkanBerkas(file, true); siap.catch(e => pesan(e.message, 'salah'));
-    }),
+    }), t === 'kandang' && bidangArea(p),
     lain.length > 0 && h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Foto ini juga untuk'), h('small', null, 'Centang pekurban yang berbagi sapi yang sama, paling banyak 6 orang lagi.'),
       h('div.pilihLain', null, lain.map(q => h('label.cek', null, h('input', { type: 'checkbox', name: 'lain', value: q.id }), h('span', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', { style: 'display:block' }, [q.grup, q.foto[t] ? 'sudah ada foto' : ''].filter(Boolean).join(' · '))))))));
 }
