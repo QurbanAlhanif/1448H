@@ -106,7 +106,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   const tTema = butir('Tema', { 'aria-expanded': 'false', onclick: () => { sub.hidden = !sub.hidden; tTema.setAttribute('aria-expanded', String(!sub.hidden)); } }, nama);
   const kotak = h('div.kotak', { hidden: true }, tTema, sub);
   if (document.querySelector('link[rel=manifest]')) { const p = butir('Pasang aplikasi', { hidden: true }); tombolPasang.push(p); kotak.append(p); }
-  if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
+  if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
   const buka = h('button.tbl.kecil', { type: 'button', 'aria-expanded': 'false', onclick: () => atur(kotak.hidden) }, 'Menu');
   const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
   const menu = h('div.menu', null, buka, kotak); document.querySelector('.kop>div').append(menu);

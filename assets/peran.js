@@ -1,0 +1,43 @@
+// Penjelasan setiap peran. Dipakai di panel (Menu dan tab Pengguna) dan di form pendaftaran petugas.
+// Bila hak suatu peran di server berubah, sesuaikan juga tulisannya di sini.
+const INFO_PERAN = {
+  sales: { nama: 'Sales', ringkas: 'Mencatat pesanan dan melayani pekurbannya sendiri',
+    bisa: ['Menambah dan mengubah pesanan miliknya, termasuk dengan tempel teks dari WhatsApp', 'Mengunggah bukti transfer dan melihat status pembayaran', 'Melihat sapi patungan, mengabari daging siap, dan mengunggah foto hewan pekurbannya', 'Mencatat hewan yang diambil sendiri di kandang'], tidak: 'Mengubah pesanan milik sales lain dan mengesahkan pembayaran' },
+  pengiriman: { nama: 'Pengiriman', ringkas: 'Mengantar hewan qurban hidup sebelum hari H',
+    bisa: ['Melihat alamat, peta, dan nomor HP tujuan', 'Mengatur mobil, sopir, dan urutan antar', 'Menandai hewan sudah dimuat dan sudah sampai', 'Mengunggah foto pengiriman'], tidak: 'Mengubah pesanan dan melihat rincian transfer' },
+  jurkam: { nama: 'JurKam', ringkas: 'Juru kamera: memotret hewan pekurban',
+    bisa: ['Mengunggah foto di kandang, hari H, dan saat sembelih', 'Melihat hewan mana yang belum difoto'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
+  daging: { nama: 'Pembagian daging', ringkas: 'Menyiapkan dan menyerahkan daging',
+    bisa: ['Menandai daging siap dan daging sudah diambil', 'Mencatat bungkusan dan daging yang dibagikan', 'Mencetak label daging dan memindai QR-nya'], tidak: 'Melihat nomor HP pekurban dan pembayaran' },
+  kandang: { nama: 'Petugas kandang', ringkas: 'Mengurus hewan di kandang',
+    bisa: ['Mencatat hewan yang datang dari vendor', 'Mencatat hewan sakit, mati, atau diganti', 'Menandai hewan yang diambil pekurban di kandang'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
+  antrean: { nama: 'Petugas antrian', ringkas: 'Mengatur antrian sembelih pada hari H',
+    bisa: ['Membuka antrian dan menambah nomor', 'Memanggil nomor dengan suara', 'Menandai nomor yang sudah selesai'], tidak: 'Mengubah pesanan dan melihat pembayaran' },
+  koordinator: { nama: 'Koordinator tim', ringkas: 'Memimpin satu tim atau lebih',
+    bisa: ['Melihat anggota timnya dan mengabsen mereka', 'Mengurus perlengkapan timnya'], tidak: 'Melihat tim lain dan data pesanan' },
+  perlengkapan: { nama: 'Perlengkapan', ringkas: 'Mengurus alat dan barang semua tim',
+    bisa: ['Menambah dan mengubah daftar barang', 'Mencatat barang yang sudah siap dan yang sudah kembali'], tidak: 'Melihat data pesanan' },
+  informasi: { nama: 'Pusat informasi', ringkas: 'Menjawab pertanyaan pekurban pada hari H',
+    bisa: ['Mencari pekurban dari nama atau nomor ID', 'Melihat status hewan, antrian, dan daging'], tidak: 'Mengubah data serta melihat alamat dan pembayaran' },
+  pengawas: { nama: 'Pengawas', ringkas: 'Memantau persiapan tanpa mengubah data',
+    bisa: ['Melihat rekap persiapan', 'Melihat evaluasi rapat'], tidak: 'Mengubah data apa pun' },
+  panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
+    bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur sapi patungan, pengiriman, antrian, daging, dan relawan', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
+  keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
+    bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
+  admin: { nama: 'Admin', ringkas: 'Mengatur seluruh aplikasi',
+    bisa: ['Semua yang bisa dilakukan peran lain', 'Menyetujui petugas, membuat akun, dan menetapkan peran', 'Mengatur informasi, sertifikat, rundown, dan foto contoh hewan'], tidak: '' }
+};
+const NAMA_PERAN = Object.fromEntries(Object.entries(INFO_PERAN).map(([k, v]) => [k, v.nama]));
+// Jendela sendiri, supaya isian di form yang sedang terbuka di belakangnya tidak hilang.
+function bukaInfoPeran(milik = [], daftar = Object.keys(INFO_PERAN)) {
+  const d = h('dialog', { onclose: () => d.remove() }), satu = k => { const p = INFO_PERAN[k], punyaku = milik.includes(k);
+    return h('details.infoPeran', { open: punyaku }, h('summary', null, h('span', null, h('b', null, p.nama), h('small', null, p.ringkas)), punyaku && h('span.tanda', null, 'Peran Anda')),
+      h('div', null, h('b', null, 'Yang bisa dilakukan'), h('ul', null, p.bisa.map(t => h('li', null, t))), p.tidak && h('p', null, h('b', null, 'Tidak bisa: '), p.tidak.charAt(0).toLowerCase() + p.tidak.slice(1) + '.'))); };
+  d.append(h('div.isi', null, h('div.judul', null, h('h2', null, 'Penjelasan peran'), h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => d.close() }, '×')),
+    h('p', null, 'Ketuk nama peran untuk melihat tugasnya. Satu orang boleh punya beberapa peran, dan semua petugas bisa melihat rundown.'),
+    h('div.daftarPeran', null, daftar.slice().sort((a, b) => milik.includes(b) - milik.includes(a)).map(satu)), h('button.tbl.polos', { type: 'button', onclick: () => d.close() }, 'Tutup')));
+  document.body.append(d); d.showModal(); d.scrollTop = 0;
+}
+// Daftar centang peran, dengan penjelasan singkat di bawah namanya.
+const centangPeran = (name, k, terpilih, atr) => h('label.cek.cekPeran', null, h('input', Object.assign({ type: 'checkbox', name, value: k, checked: terpilih }, atr)), h('span', null, h('b', null, INFO_PERAN[k].nama), h('small', null, INFO_PERAN[k].ringkas)));
