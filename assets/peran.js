@@ -24,7 +24,7 @@ const INFO_PERAN = {
   pengawas: { nama: 'Pengawas', ringkas: 'Memantau persiapan tanpa mengubah data',
     bisa: ['Melihat rekap persiapan', 'Melihat evaluasi rapat'], tidak: 'Mengubah data apa pun' },
   panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
-    bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur sapi patungan, pengiriman, antrian, daging, dan relawan', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
+    bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
     bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
   admin: { nama: 'Admin', ringkas: 'Mengatur seluruh aplikasi',
