@@ -72,7 +72,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     !p.batal && h('section.kotak1.apit', null, h('div.lbl', null, 'Sertifikat'), p.sertifikat === 'terbit' ? h('button.tbl.kecil', { type: 'button', onclick: lihatSertifikat }, 'Lihat') : h('small', null, p.sertifikat ? 'Terbit setelah lunas' : 'Belum terbit')),
     p.sales.no_wa && h('a.tbl.polos', { href: 'https://wa.me/' + p.sales.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum, saya ingin bertanya tentang pesanan qurban ID#' + p.id), target: '_blank', rel: 'noopener' }, ikon('wa'), 'Hubungi Sales (' + p.sales.nama + ')'),
     h('button.tbl.polos', { id: 'btnPasang', hidden: true }, 'Pasang di layar utama HP'),
-    h('footer', null, 'Qurban Bersama Al-Hanif (QuBAH) ' + p.tahun, h('br'), 'Dibuka pada: ' + tgl(new Date(), 1), h('br'), '© Yayasan Al-Hanif Cilegon')
+    h('footer', null, 'Qurban Bersama Al-Hanif (QuBaH) ' + p.tahun, h('br'), 'Dibuka pada: ' + tgl(new Date(), 1), h('br'), '© Yayasan Al-Hanif Cilegon')
   ].filter(Boolean));
   siapkanPasang();
 })();
