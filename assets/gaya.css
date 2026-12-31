@@ -193,6 +193,8 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 @media print{#cetak .halTag{background:#fff;color:#111;width:297mm;height:209.8mm;display:grid;grid-template-columns:repeat(3,80mm);grid-template-rows:repeat(2,100mm);place-content:center;overflow:hidden;break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#cetak .halTag:last-child{break-after:auto}}
 .titikTim{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--tim);margin-right:.4em}.contohTag{width:min(100%,300px);margin:auto}.contohTag .label{aspect-ratio:8/10;background:#fff;color:#111;outline:0}
 .kakiTag.tulis{background:#fff;color:#111;border-top:.3cqw solid var(--tim)}.kakiTag.tulis .pas{place-items:center start;padding-left:3cqw}
+/* Input relawan massal */
+.massal{display:grid;gap:8px;counter-reset:m}.massal>div{counter-increment:m;display:grid;grid-template-columns:1.7em minmax(0,1.5fr) minmax(0,1fr) auto;gap:6px;align-items:center}.massal>div::before{content:counter(m) '.';color:var(--redup);font-variant-numeric:tabular-nums}.massal small{grid-column:2/-1}.massal small.minus{font-weight:600}.massal input{min-width:0;padding-inline:10px}@media(max-width:560px){.massal{gap:14px}.massal>div{grid-template-columns:1.7em minmax(0,1fr) auto}.massal input[type=tel]{grid-column:2;grid-row:2}.massal button{grid-column:3;grid-row:1}}
 
 /* Lembar kelompok sapi patungan */
 .contohKelompok img{width:100%;display:block;border-radius:8px}#cetak .halKelompok{display:grid;place-items:center;height:209.8mm;break-after:page;break-inside:avoid}#cetak .halKelompok:last-child{break-after:auto}#cetak .halKelompok img{width:285mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}

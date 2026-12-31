@@ -1,18 +1,18 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '53', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '54', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "12306d891bbb7f62",
- "panel.html": "d62e5fb0e64de562",
- "pesanan.html": "51f84be8fdba2221",
- "antrean.html": "c927476d1daa7184",
- "relawan.html": "ac5faec1ae192d40",
- "daftar.html": "4afe2dabf8c31738",
+ "index.html": "7003e69913a14866",
+ "panel.html": "6af4f48fc93bb10b",
+ "pesanan.html": "d1dc2e9d416df602",
+ "antrean.html": "ebc598cd90e71ac5",
+ "relawan.html": "7eef701bb225ec0f",
+ "daftar.html": "9267b625850d28d1",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
- "assets/gaya.css": "3a56f02ef304cb1b",
- "assets/alat.js": "f056d3cd4511fbe9",
+ "assets/gaya.css": "686f5f8beadefafa",
+ "assets/alat.js": "233b62fc7695887f",
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "161bb5907efa3210",
  "assets/foto.js": "e30251cad3005971",
@@ -26,7 +26,7 @@ const SIDIK = {
  "assets/tagihan.js": "41b71eec12297060",
  "assets/suratjalan.js": "9593a059ed4c0d97",
  "assets/cekkandang.js": "7127b962077af42b",
- "assets/carifitur.js": "5a9fcd941e59c8f2",
+ "assets/carifitur.js": "58b3082d3dbcb9b7",
  "assets/tentang.js": "115181d65f011707",
  "assets/kirim.js": "136b7c64fc91323d",
  "assets/hewan.js": "dfa013d431852633",
@@ -39,7 +39,7 @@ const SIDIK = {
  "assets/daging.js": "a15f9097f5cf50af",
  "assets/pindai.js": "778f68ac011e5885",
  "assets/jsqr.js": "70b3377e7ab18b9c",
- "assets/tim.js": "6a73f53ab7b9e39e",
+ "assets/tim.js": "b5890abfb02f2c65",
  "assets/kelompok.js": "b2cf701fca3778a3",
  "assets/rundown.js": "43d0c1e19bc05d06",
  "assets/kendali.js": "3c9fc963a315f5e3",

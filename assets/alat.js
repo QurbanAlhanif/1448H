@@ -89,12 +89,12 @@ function pilihan(name, opsi, nilai, atr) {
 }
 const isian = form => Object.fromEntries(new FormData(form));
 // Foto dikecilkan di HP sebelum diunggah; PDF dikirim apa adanya.
-async function siapkanBerkas(f, foto) {
+async function siapkanBerkas(f, foto, sisi = 1600) {
   if (!f || !f.size) throw new Error(foto ? 'Pilih fotonya dulu.' : 'Pilih foto bukti transfer.');
   let b = f;
   if (foto || f.type !== 'application/pdf') {
     let img; try { img = await createImageBitmap(f); } catch (e) { throw new Error('Foto tidak bisa dibaca. Coba JPG' + (foto ? ' atau PNG.' : ', PNG, atau PDF.')); }
-    const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = h('canvas', { width: Math.round(img.width * s), height: Math.round(img.height * s) });
+    const s = Math.min(1, sisi / Math.max(img.width, img.height)), c = h('canvas', { width: Math.round(img.width * s), height: Math.round(img.height * s) });
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
     b = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
   }

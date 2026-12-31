@@ -1,7 +1,7 @@
 // Tab Relawan: pendaftaran, pembagian tim, nametag ber-QR, dan absen.
 const saringRel = { cari: '', isi: 'menunggu', tim: '', batas: 40 }, pilihRel = new Set(), WARNA_TIM = ['#1b2282', '#b3261e', '#04724d', '#8a4b00', '#6a1b9a', '#00687a', '#ad1457', '#37474f', '#33691e', '#4e342e', '#1565c0', '#bf360c'];
-let isiRel = null, siapaRel = '', cetakTag = null;
-function bersihkanRelawan() { pilihRel.clear(); isiRel = null; Object.assign(saringRel, { cari: '', isi: 'menunggu', tim: '', batas: 40 }); }
+let isiRel = null, siapaRel = '', cetakTag = null, massal = null;
+function bersihkanRelawan() { pilihRel.clear(); isiRel = null; massal = null; Object.assign(saringRel, { cari: '', isi: 'menunggu', tim: '', batas: 40 }); }
 const timRel = id => isiRel.tim.find(t => t.id_tim === id), warnaTim = id => WARNA_TIM[((Number(String(id).slice(1)) || 1) - 1) % WARNA_TIM.length], titik = id => h('span.titikTim', { style: '--tim:' + warnaTim(id) });
 const hadirKini = o => o.hadir.find(x => x.hari === isiRel.hari), idRel = t => { const a = alamatWeb + 'panel.html#r=', m = t.startsWith(a) && /^\d{1,5}$/.exec(t.slice(a.length)); return m ? m[0] : ''; };
 const susunRel = d => { isiRel = d; const w = $('#wadahRel'); if (w) w.replaceChildren(...badanRel()); }, kirimRel = async (aksi, d) => susunRel(await panggil(aksi, d));
@@ -43,7 +43,7 @@ function badanRel() {
   isiDaftar(); const ubah = k => ev => { s[k] = ev.target.value; s.batas = 40; isiDaftar(); }, buka = h('button.tbl' + (d.buka ? '.polos' : '') + '.kecil', { onclick: () => sibuk(buka, 'Menyimpan…', () => kirimRel('aturRelawan', { buka: !d.buka })) }, d.buka ? 'Tutup pendaftaran' : 'Buka pendaftaran');
   return [h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', null, h('b', null, 'Pendaftaran relawan ' + (d.buka ? 'dibuka' : 'ditutup')), h('small', { style: 'display:block' }, relawan + ' relawan' + (d.batas ? ' dari batas ' + d.batas : ', belum ada batas jumlah'))), h('div.baris', null, buka, h('button.tbl.polos.kecil', { onclick: () => salin(alamatWeb + 'relawan.html?baru', 'Link pendaftaran disalin') }, 'Salin link'), h('button.tbl.polos.kecil', { onclick: () => formulir('Batas jumlah relawan', 'Simpan', async x => { await kirimRel('aturRelawan', x); dlg.close(); pesan('Batas tersimpan'); }, bidang('Paling banyak', h('input', { name: 'batas', type: 'number', min: 0, max: 1000, value: d.batas || '' }), 'Form tertutup sendiri saat batas tercapai. Kosongkan bila tanpa batas. Panitia tidak dihitung.')) }, 'Atur batas')))),
     h('div.angkaKecil', null, [['Menunggu', jml(o => o.status === 'menunggu')], ['Diterima', ada.length], ['Hadir hari ini', ada.filter(hadirKini).length], ['Nametag belum dicetak', ada.filter(o => !o.nametag).length]].map(([a, b]) => h('div.kartu', null, h('small', null, a), h('b', null, b)))),
-    h('div.baris', null, h('button.tbl', { onclick: pindaiAbsen }, '📷 Scan absen'), h('button.tbl.polos', { onclick: () => formOrang() }, 'Tambah orang'), h('button.tbl.polos', { onclick: dialogTag }, 'Cetak nametag')),
+    h('div.baris', null, h('button.tbl', { onclick: pindaiAbsen }, '📷 Scan absen'), h('button.tbl.polos', { onclick: () => formOrang() }, 'Tambah orang'), h('button.tbl.polos', { onclick: formMassal }, 'Input massal'), h('button.tbl.polos', { onclick: dialogTag }, 'Cetak nametag')),
     h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Tim'), h('button.tbl.polos.kecil', { onclick: () => formTim() }, 'Tambah tim')), aktif.length ? h('ul.anggota', null, aktif.map(t => { const l = ada.filter(o => o.id_tim === t.id_tim), kurang = t.butuh - l.length;
         return h('li.baris', { style: 'justify-content:space-between' }, h('span', null, h('b', null, titik(t.id_tim), t.nama), h('small', null, (t.koordinator ? 'Koordinator ' + t.koordinator + (t.wakil ? ', wakil ' + t.wakil : '') : 'Koordinator belum diisi')), h('small', null, l.length + (t.butuh ? ' dari ' + t.butuh : '') + ' orang · ' + l.filter(hadirKini).length + ' hadir hari ini', t.butuh > 0 && kurang !== 0 && h('span.' + (kurang > 0 ? 'minus' : 'plus'), null, kurang > 0 ? ' · kurang ' + kurang : ' · lebih ' + -kurang))),
           h('div.baris', null, l.length > 0 && (t.no_wa ? h('a.tbl.polos.kecil', { href: 'https://wa.me/' + t.no_wa + '?text=' + encodeURIComponent(teksTim(t)), target: '_blank', rel: 'noopener' }, 'Kirim daftar ke koordinator') : h('button.tbl.polos.kecil', { onclick: () => salin(teksTim(t), 'Daftar tim disalin') }, 'Salin daftar')), h('button.tbl.polos.kecil', { onclick: () => formTim(t) }, 'Ubah'))); })) : h('div', null, h('p', null, 'Belum ada tim.'), h('button.tbl.polos', { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', () => kirimRel('aturTim', { umum: true })) }, 'Isi dengan tim umum'))),
@@ -59,6 +59,60 @@ function formOrang(o, hadir) {
     bidang('Nama panggilan', h('input', { name: 'panggilan', maxlength: 30, value: o ? o.panggilan : '' }), 'Dicetak besar di nametag. Bila kosong, dipakai nama lengkap.'), bidang('WhatsApp', h('input', { name: 'no_wa', type: 'tel', value: o ? o.no_wa : '' }), 'Boleh dikosongkan.'), bidang('Tim', pilihan('id_tim', [['', 'Belum ditentukan'], ...aktif.map(t => [t.id_tim, t.nama])], o ? o.id_tim : '')),
     bidang('Asal atau lembaga', h('input', { name: 'asal', maxlength: 80, value: o ? o.asal : '' })), bidang('Diajak oleh', h('input', { name: 'pengajak', maxlength: 60, value: o ? o.pengajak : '' })), !o && h('label.cek', null, h('input', { type: 'checkbox', name: 'hadir', checked: !!hadir }), 'Sudah datang, langsung absen hari ini'));
   if (o) f.append(h('button.tbl.bahaya', { type: 'button', onclick: ev => { if (confirm('Hapus ' + o.nama + ' dari daftar?')) sibuk(ev.target, 'Menghapus…', async () => { await kirimRel('simpanRelawan', { id: o.id, jenis: o.jenis, hapus: true }); dlg.close(); pesan('Data dihapus'); }); } }, 'Hapus dari daftar'));
+}
+
+/* ---------- Input massal ---------- */
+// Satu baris satu orang. Nomor urut di depan dibuang; nomor HP boleh di baris yang sama atau di baris bawahnya.
+function uraiDaftar(teks) {
+  const l = [];
+  String(teks).split('\n').forEach(b => {
+    const hp = cariNomor(b)[0] || '', nama = b.replace(/https?:\/\/\S+|wa\.me\/\S+/g, ' ').replace(/\+?\(?\d[\d\s().-]{6,}\d/g, ' ').replace(/^\s*[(#]?\d{1,3}\s*[.):-]*\s*/, '').replace(/[\s,;:|\/()=-]+$/, '').replace(/^[\s,;:|*•·=-]+/, '').replace(/\s+/g, ' ').trim();
+    if (!/\p{L}/u.test(nama)) { const a = l[l.length - 1]; if (hp && a && !a.no_wa) a.no_wa = hp; return; }
+    if (!hp && /^(no\.?|nomor|nama|daftar)\b.*\b(nama|hp|wa|relawan|panitia|lengkap|telepon)\b/i.test(nama) || /^nama$/i.test(nama)) return;
+    l.push({ nama: nama.slice(0, 80), no_wa: hp });
+  }); return l;
+}
+const rapiHp = s => { const n = String(s).replace(/\D/g, ''); return n.startsWith('0') ? '62' + n.slice(1) : n.startsWith('8') ? '62' + n : n; };
+/** Isian disimpan di memori sampai tersimpan, supaya tidak hilang bila dialog tertutup tidak sengaja. */
+function formMassal() {
+  const m = massal = massal || { jenis: 'relawan', asal: '', pengajak: '', id_tim: '', baris: [], ref: acak() }, MAKS = 100, daftar = h('div.massal'), ket = h('small', { role: 'status' }), jml = h('b'); let sibukBaca = false;
+  const tempel = h('textarea', { rows: 3, placeholder: '1. Budi Santoso 081234567890\n2. Ahmad Fauzi', 'aria-label': 'Daftar nama' });
+  const isiBaris = () => m.baris.filter(b => b.nama.trim() || b.no_wa.trim());
+  function periksa() {
+    const ada = new Map(isiRel.orang.filter(o => o.no_wa).map(o => [o.no_wa, o])), nama = new Map(isiRel.orang.map(o => [o.nama.toLowerCase(), o])), hpDi = new Map(); let salah = 0;
+    m.baris.forEach((b, i) => { const n = b.nama.trim(), hp = rapiHp(b.no_wa); let t = '', keras = true; if (n || hp) t = n.length < 3 ? 'Isi nama lengkapnya.' : hp && !/^628\d{7,12}$/.test(hp) ? 'Nomor HP belum benar. Perbaiki atau kosongkan.' : hp && ada.has(hp) ? 'Nomor ini sudah terdaftar: ' + ada.get(hp).id + ' ' + ada.get(hp).nama + '.' : hp && hpDi.has(hp) ? 'Nomornya sama dengan baris ' + (hpDi.get(hp) + 1) + '.' : '';
+      if (!t && nama.has(n.toLowerCase())) { t = 'Nama yang sama sudah ada: ' + nama.get(n.toLowerCase()).id + '. Hapus bila orangnya sama.'; keras = false; } if (hp && !hpDi.has(hp)) hpDi.set(hp, i);
+      b.tanda.textContent = t; b.tanda.hidden = !t; b.tanda.className = keras ? 'minus' : ''; if (t && keras) salah++; });
+    const n = isiBaris().length; jml.textContent = n + ' orang'; tombol.textContent = n ? 'Simpan ' + n + ' orang' : 'Simpan'; tombol.disabled = !n || salah > 0 || sibukBaca; return salah;
+  }
+  function satu(b) {
+    b.tanda = h('small', { hidden: true }); const tahan = ev => { if (ev.key === 'Enter') { ev.preventDefault(); const l = [...daftar.querySelectorAll('input')], x = l[l.indexOf(ev.target) + 1]; if (x) x.focus(); else tambah([{ nama: '', no_wa: '' }], true); } };
+    const el = h('div', null, h('input', { value: b.nama, maxlength: 80, placeholder: 'Nama', 'aria-label': 'Nama', autocomplete: 'off', onkeydown: tahan, oninput: ev => { b.nama = ev.target.value; periksa(); } }), h('input', { value: b.no_wa, type: 'tel', maxlength: 20, placeholder: 'HP (boleh kosong)', 'aria-label': 'Nomor HP', autocomplete: 'off', onkeydown: tahan, oninput: ev => { b.no_wa = ev.target.value; periksa(); } }),
+      h('button.tbl.polos.kecil', { type: 'button', 'aria-label': 'Hapus baris', onclick: () => { m.baris.splice(m.baris.indexOf(b), 1); el.remove(); periksa(); } }, '×'), b.tanda); return el;
+  }
+  /** Mengembalikan jumlah yang masuk; baris yang sama persis (foto yang terulang) dilewati. */
+  function tambah(l, fokus) {
+    const kunci = b => b.nama.trim().toLowerCase() + '|' + rapiHp(b.no_wa), ada = new Set(m.baris.map(kunci)); let n = 0, lebih = 0;
+    if (!fokus) m.baris.filter(b => !b.nama.trim() && !b.no_wa.trim()).forEach(b => m.baris.splice(m.baris.indexOf(b), 1));
+    l.forEach(b => { if (!fokus && ada.has(kunci(b))) return; if (m.baris.length >= MAKS) return lebih++; ada.add(kunci(b)); m.baris.push(b); n++; });
+    daftar.replaceChildren(...m.baris.map(satu)); periksa(); if (lebih) pesan('Paling banyak ' + MAKS + ' orang sekali simpan. ' + lebih + ' nama belum masuk.', 'salah'); if (fokus) [...daftar.querySelectorAll('input')].at(-2)?.focus(); return n;
+  }
+  async function baca(berkas) {
+    const l = [...berkas]; if (!l.length || sibukBaca) return; sibukBaca = true; tblFoto.forEach(b => { b.disabled = true; }); let n = 0, terbaca = 0; const gagal = []; periksa();
+    for (let i = 0; i < l.length; i++) { ket.textContent = 'Membaca kertas' + (l.length > 1 ? ' ' + (i + 1) + ' dari ' + l.length : '') + '… bisa sampai setengah menit.'; try { const r = await panggil('bacaRelawan', { berkas: await siapkanBerkas(l[i], l[i].type !== 'application/pdf', 2200) }); terbaca += r.orang.length; n += tambah(r.orang); } catch (e) { if (e.kode === 'SESI') return keluar(); gagal.push(e.message); } }
+    sibukBaca = false; tblFoto.forEach(b => { b.disabled = false; }); periksa(); ket.textContent = (n ? n + ' nama terbaca. Cocokkan dulu dengan kertasnya, terutama ejaan nama dan nomor HP. ' : terbaca ? 'Semua nama di foto ini sudah ada di daftar bawah. ' : gagal.length ? '' : 'Tidak ada daftar nama di foto ini. ') + [...new Set(gagal)].join(' ');
+  }
+  const pilih = (teks, utama, atr) => { const i = h('input', Object.assign({ type: 'file', hidden: true, onchange: () => { const l = [...i.files]; i.value = ''; baca(l); } }, atr)); return [h('button.tbl' + (utama ? '' : '.polos'), { type: 'button', onclick: () => i.click() }, teks), i]; };
+  const tblFoto = saya.ai ? [...pilih('📷 Foto kertas', true, { accept: 'image/*', capture: 'environment' }), ...pilih('Pilih gambar atau PDF', false, { accept: 'image/*,application/pdf', multiple: true })] : [];
+  const f = formulir('Input relawan massal', 'Simpan', async () => {
+    const l = isiBaris(); if (!l.length) throw new Error('Daftarnya masih kosong.');
+    await kirimRel('imporRelawan', { jenis: m.jenis, asal: m.asal, pengajak: m.pengajak, id_tim: m.id_tim, ref_klien: m.ref, baris: l.map(b => ({ nama: b.nama, no_wa: b.no_wa })) }); massal = null; dlg.close(); saringRel.isi = 'diterima'; susunRel(isiRel); pesan(l.length + ' orang tersimpan');
+  }, h('p', null, 'Bagian ini diisi sekali untuk semua nama di daftar.'), h('div.dua', null, bidang('Diajak oleh', h('input', { name: 'pengajak', maxlength: 60, required: true, value: m.pengajak })), bidang('Nama lembaga', h('input', { name: 'asal', maxlength: 80, value: m.asal, placeholder: 'Kosongkan bila tidak ada' }))),
+    h('div.dua', null, bidang('Sebagai', pilihan('jenis', [['relawan', 'Relawan'], ['panitia', 'Panitia']], m.jenis)), bidang('Tim', pilihan('id_tim', [['', 'Belum ditentukan'], ...isiRel.tim.filter(t => t.aktif).map(t => [t.id_tim, t.nama])], m.id_tim))),
+    h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Kertas daftar relawan'), saya.ai ? h('div.baris', null, tblFoto) : h('div.info', null, 'Pembacaan foto otomatis belum diaktifkan. Tempel atau ketik daftarnya di bawah.'), ket),
+    h('details', { open: !saya.ai }, h('summary', null, 'Tempel dari teks'), h('div', { style: 'display:grid;gap:8px;margin-top:8px' }, tempel, h('button.tbl.polos', { type: 'button', onclick: () => { const l = uraiDaftar(tempel.value), n = tambah(l); if (!l.length) return pesan('Belum ada nama di teks itu', 'salah'); tempel.value = ''; ket.textContent = n + ' nama ditambahkan.'; } }, 'Masukkan ke daftar'))),
+    h('div.baris', { style: 'justify-content:space-between' }, jml, h('button.tbl.polos.kecil', { type: 'button', onclick: () => tambah([{ nama: '', no_wa: '' }], true) }, 'Tambah baris')), daftar);
+  const tombol = f.lastElementChild; f.addEventListener('input', ev => { if (ev.target.name in m) m[ev.target.name] = ev.target.value; }); tambah([]);
 }
 
 /* ---------- Nametag ---------- */
