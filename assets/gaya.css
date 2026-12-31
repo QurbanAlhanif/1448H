@@ -260,3 +260,6 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 /* Kandang di dalam area */
 .letakDua{grid-template-columns:1fr 1fr}.isiPetak{border:1px solid var(--garis);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
 #cetak .halNomor.empat{grid-template-columns:1fr 1fr}#cetak .halNomor.empat .nomorArea:nth-child(odd){border-right:1px dashed #999}#cetak .halNomor.empat .nomorArea span{font-size:20pt;letter-spacing:2mm}#cetak .halNomor.empat .nomorArea small{font-size:14pt;margin-top:4mm}
+
+/* Pencarian fitur di Menu */
+#cariFitur{padding:6px;display:grid;gap:4px}#cariFitur[hidden]{display:none}#cariFitur input{width:100%;min-height:44px}#cariFitur>small:empty{display:none}#cariFitur .butir b,#cariFitur .butir small{display:block}.menu>.kotak{max-height:calc(100dvh - var(--tinggiKop,58px) - 16px);overflow-y:auto}.menu>.kotak.mencari>:not(#cariFitur){display:none}

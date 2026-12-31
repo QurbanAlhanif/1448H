@@ -141,14 +141,14 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.t === kini))); };
   Object.entries(TEMA).forEach(([k, [n, w]]) => { const b = h('button.butir', { type: 'button', role: 'radio', 'data-t': k, onclick: () => { try { localStorage.setItem('qurban-tema', pasangTema(k)); } catch (e) { pasangTema(k); } gambar(); } }, h('i.contoh', { style: 'background:' + w }), h('span', null, n)); sub.append(b); });
   const tTema = butir('Tema', { 'aria-expanded': 'false', onclick: () => { sub.hidden = !sub.hidden; tTema.setAttribute('aria-expanded', String(!sub.hidden)); } }, nama);
-  const kotak = h('div.kotak', { hidden: true }, panel && h('div', { id: 'profil', hidden: true }, h('strong', { id: 'siapa' }), h('small', { id: 'peran' })), tTema, sub);
+  const kotak = h('div.kotak', { hidden: true }, panel && h('div', { id: 'profil', hidden: true }, h('strong', { id: 'siapa' }), h('small', { id: 'peran' })), panel && h('div', { id: 'cariFitur', hidden: true }), tTema, sub);
   if (document.querySelector('link[rel=manifest]')) { const p = butir('Pasang aplikasi', { hidden: true }); tombolPasang.push(p); kotak.append(p); }
   if (panel) kotak.append(butir('Tentang aplikasi', { id: 'btnTentang' }));
   if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
   const buka = h('button.tbl.kecil', { type: 'button', 'aria-expanded': 'false', onclick: () => atur(kotak.hidden) }, 'Menu');
-  const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
+  const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (ya && window.siapkanCari) siapkanCari(kotak); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
   const menu = h('div.menu', null, buka, kotak); document.querySelector('.kop>div').append(menu);
-  addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('#akun,#btnTentang')) atur(false); });
+  addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('#akun,#btnTentang,.butirFitur')) atur(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !kotak.hidden) { atur(false); buka.focus(); } });
   gambar(); siapkanPasang();
 })();
