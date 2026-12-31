@@ -139,7 +139,7 @@ function dialogTag() {
 
 /* ---------- Absen ---------- */
 function pindaiAbsen() {
-  bip(true); const video = h('video', { playsinline: true, muted: true, autoplay: true }), ket = h('small', { role: 'status' }), hasil = h('ul.anggota'), ketik = h('input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'Contoh: 12', 'aria-label': 'Nomor relawan' }), antre = [], sudah = new Set(); let jalan = false, berubah = false; video.muted = true;
+  bip(true); const video = h('video', { playsinline: true, muted: true, autoplay: true }), ket = h('small', { role: 'status' }), hasil = h('ul.anggota'), ketik = h('input', { inputmode: 'numeric', autocomplete: 'off', placeholder: 'Nomor relawan', 'aria-label': 'Nomor relawan' }), antre = [], sudah = new Set(); let jalan = false, berubah = false; video.muted = true;
   const ulang = h('button.tbl.polos', { type: 'button', hidden: true, onclick: () => kamera() }, 'Nyalakan kamera'), kamera = () => { ulang.hidden = true; ket.textContent = 'Arahkan kamera ke QR di nametag atau HP relawan.'; nyalakanKamera(video, t => { const id = idRel(t); id ? terima(id) : (bip(false), ket.textContent = 'QR ini bukan nametag qurban ' + saya.tahun + '.'); }).catch(e => { ket.textContent = e.message; ulang.hidden = false; }); };
   function terima(id) { const n = Number(id); if (sudah.has(n)) { ket.textContent = 'Nomor ' + n + ' sudah discan.'; return; } sudah.add(n); bip(true); const li = h('li', null, h('b', null, 'R' + String(n).padStart(3, '0') + ' '), h('span', null, 'menyimpan…')); hasil.prepend(li); while (hasil.children.length > 30) hasil.lastChild.remove(); ket.textContent = 'Terbaca. Lanjut ke orang berikutnya.'; antre.push({ n, li }); kerjakan(); }
   async function kerjakan() {
@@ -148,7 +148,7 @@ function pindaiAbsen() {
     jalan = false; if (!dlg.open) segar();
   }
   const segar = () => { if (berubah && !jalan) { berubah = false; kirimRel('dataRelawan').catch(() => {}); } };
-  dialog('Scan absen relawan', h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); ketik.value = ''; if (Number(v)) terima(v); } }, ketik, h('button.tbl.polos', null, 'Hadir')), hanyaKoor() ? h('small', null, 'Yang datang tanpa mendaftar dicatat oleh Admin atau Panitia.') : h('button.tbl.polos', { type: 'button', onclick: () => formOrang(null, true) }, 'Datang tanpa mendaftar'), hasil);
+  dialog('Scan absen relawan', h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); ketik.value = ''; if (Number(v)) terima(v); } }, h('small', null, 'QR tidak terbaca? Ketik nomor di nametag. Untuk R012, cukup ketik 12.'), ketik, h('button.tbl.polos', null, 'Hadir')), hanyaKoor() ? h('small', null, 'Yang datang tanpa mendaftar dicatat oleh Admin atau Panitia.') : h('button.tbl.polos', { type: 'button', onclick: () => formOrang(null, true) }, 'Datang tanpa mendaftar'), hasil);
   dlg.addEventListener('close', segar, { once: true }); kamera();
 }
 // Nametag yang discan dengan kamera HP biasa membuka panel.html#r=12.

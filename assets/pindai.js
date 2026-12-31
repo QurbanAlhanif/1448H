@@ -109,9 +109,9 @@ function pindai(cara) {
       catch (e) { sudah.delete(x.k); bip(false); t.textContent = 'GAGAL: ' + e.message; x.li.firstChild.className = 'minus'; if (e.kode === 'SESI') { jalan = false; return keluar(); } } }
     jalan = false; if (berubah && !dlg.open) { berubah = false; gambar(); }
   }
-  const ketik = h('input', { name: 'id', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Contoh: 12', 'aria-label': 'Nomor ID' });
+  const ketik = h('input', { name: 'id', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Nomor ID', 'aria-label': 'Nomor ID' });
   dialog(cara === 'siap' ? 'Scan daging siap diambil' : 'Scan pengambilan daging', cara === 'siap' && bidang('Tempat pengambilan', lokasi), cara === 'siap' && data.wa_aktif && h('label.cek', null, h('input', { type: 'checkbox', checked: kabariScan, onchange: ev => { kabariScan = ev.target.checked; } }), 'Kirim WA otomatis ke pequrban'),
-    h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); if (!v) return ketik.focus(); ketik.value = ''; terima(v); } }, ketik, h('button.tbl.polos', null, cara === 'siap' ? 'Tandai' : 'Cari')), cara === 'siap' && hasil);
+    h('div.layarScan', null, video), ket, ulang, h('form.baris.ketikId', { onsubmit: ev => { ev.preventDefault(); const v = ketik.value.replace(/\D/g, ''); if (!v) return ketik.focus(); ketik.value = ''; terima(v); } }, h('small', null, 'QR tidak terbaca? Ketik nomor ID di label. Untuk ID#012, cukup ketik 12.'), ketik, h('button.tbl.polos', null, cara === 'siap' ? 'Tandai' : 'Cari')), cara === 'siap' && hasil);
   dlg.addEventListener('close', () => { if (berubah) { berubah = false; gambar(); } }, { once: true }); mulaiKamera();
 }
 /** Isi satu label: dibuka dari pemindai, atau dari kamera HP biasa lewat alamat panel. */
