@@ -23,6 +23,8 @@ const INFO_PERAN = {
     bisa: ['Mencari pequrban dari nama atau nomor ID', 'Melihat status hewan, antrian, dan daging'], tidak: 'Mengubah data serta melihat alamat dan pembayaran' },
   pengawas: { nama: 'Pengawas', ringkas: 'Memantau persiapan tanpa mengubah data',
     bisa: ['Melihat rekap persiapan', 'Melihat evaluasi rapat'], tidak: 'Mengubah data apa pun' },
+  log: { nama: 'Pemantau log', ringkas: 'Melihat catatan aktivitas semua petugas',
+    bisa: ['Membuka halaman Log aktivitas dari Menu', 'Melihat siapa yang masuk dan siapa yang mengubah data, beserta isi perubahannya'], tidak: 'Mengubah data. Isi log memuat data pesanan dan pembayaran, jadi berikan hanya kepada orang yang dipercaya' },
   panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
     bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur area kandang, sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
@@ -32,7 +34,7 @@ const INFO_PERAN = {
   superadmin: { nama: 'Super Admin', ringkas: 'Memegang kendali penuh atas aplikasi',
     bisa: ['Semua yang bisa dilakukan peran lain', 'Mengatur akun Admin dan Keuangan', 'Mengesahkan pembayaran dan memeriksanya ulang', 'Mengubah rekening pembayaran, menerbitkan sertifikat, dan membuat cadangan data', 'Mengaktifkan mode ujicoba dan menghapus datanya'], tidak: '' }
 };
-const PERAN_KHUSUS = ['superadmin', 'admin', 'keuangan']; // akunnya hanya bisa diatur Super Admin
+const PERAN_KHUSUS = ['superadmin', 'admin', 'keuangan', 'log']; // akunnya hanya bisa diatur Super Admin
 const NAMA_PERAN = Object.fromEntries(Object.entries(INFO_PERAN).map(([k, v]) => [k, v.nama]));
 // Jendela sendiri, supaya isian di form yang sedang terbuka di belakangnya tidak hilang.
 function bukaInfoPeran(milik = [], daftar = Object.keys(INFO_PERAN)) {

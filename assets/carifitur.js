@@ -4,6 +4,7 @@ let tabKini = [];
 const ISI_TAB = {
   pesanan: ['Pesanan baru@admin,panitia,sales', 'Tempel dari WA@admin,panitia,sales', 'Link form pequrban@admin,panitia,sales', 'Cari ID, nama, atau nomor HP pequrban', 'Bukti bayar dan pembayaran'],
   tagihan: ['Sisa tagihan dan cicilan', 'Ingatkan pembayaran lewat WA', 'Batas waktu pelunasan', 'Jatuh tempo'], sapi: ['Kelompok 7 orang', 'Lembar kelompok', 'Slot sapi yang belum penuh'], izin: ['Permintaan ganti jenis hewan'], koreksi: ['Perbaikan data yang salah'], informasi: ['Jawab pertanyaan pequrban', 'Status pesanan'],
+  iklan: ['Flyer dan brosur harga', 'Teks promosi WhatsApp', 'Daftar harga untuk disebar', 'Terbitkan iklan@admin'],
   foto: ['Foto kandang, hari H, dan sembelih', 'Kamera dan dokumentasi'], pengadaan: ['Kebutuhan hewan', 'Hasil QC di vendor', 'Keberangkatan dari vendor'], hewan: ['Catat hewan datang', 'Cek harian kandang', 'Lapor sakit atau mati', 'Berita acara', 'Hewan pengganti'],
   kandang: ['Nomor area dan nomor kandang', 'Denah kandang', 'Cari letak hewan', 'Panggilan hewan dan speaker', 'Cetak nomor kandang'], jemput: ['Hewan diambil sendiri'], kirim: ['Surat jalan@admin,panitia,pengiriman', 'Mobil dan sopir@admin,panitia,pengiriman', 'Hewan dimuat dan terkirim', 'Gagal diantar', 'Distribusi hewan hidup'],
   antre: ['Panggil nomor antrian', 'QR pendaftaran antrian', 'Suara panggilan'], kalung: ['Cetak label kalung hewan', 'Nomor ID hewan'], siap: ['Kabari daging siap diambil', 'Tempat pengambilan daging'], ceklis: ['Pengambilan daging', 'Scan QR daging', 'Permintaan daging'], bagi: ['Penerima daging, RT, dan warga', 'Bungkusan daging'], labeldaging: ['Cetak label QR bungkus daging'],
@@ -21,7 +22,7 @@ function cariFitur(kata) {
     const nilai = n ? 60 + n * 10 + (rapikanCari(nama).startsWith(c) ? 5 : 0) : satu[0] ? 30 + satu[0] * 10 : cocok(grup) ? 20 : semua ? 10 : 0;
     return { nilai, urut, nama, ket: grup + (satu[0] ? ' · ' + satu[1] : ''), buka: () => { tab = id; gambar(); scrollTo(0, 0); } };
   });
-  document.querySelectorAll('#akun .butir,#btnTentang').forEach((b, i) => { const n = cocok(b.textContent); hasil.push({ nilai: n ? 50 + n * 10 : 0, urut: 100 + i, nama: b.textContent, ket: 'Menu', buka: () => b.click() }); });
+  document.querySelectorAll('#akun .butir:not([hidden]),#btnTentang').forEach((b, i) => { const n = cocok(b.textContent); hasil.push({ nilai: n ? 50 + n * 10 : 0, urut: 100 + i, nama: b.textContent, ket: 'Menu', buka: () => b.click() }); });
   return hasil.filter(x => x.nilai).sort((a, b) => b.nilai - a.nilai || a.urut - b.urut).slice(0, 8);
 }
 /** Dipanggil setiap Menu dibuka. Kotaknya hanya ada bila tabnya cukup banyak sampai terbagi dua baris. */
