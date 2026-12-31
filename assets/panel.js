@@ -159,15 +159,15 @@ function tabPesanan() {
       (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)); if (!naik) l.reverse();
     const hal = Math.min(halaman, Math.max(0, Math.ceil(l.length / perHal) - 1)), awal = hal * perHal, batal = l.filter(p => p.status === 'batal').length; halaman = hal;
     const pindah = n => () => { halaman = hal + n; isiTabel(); wadah.scrollIntoView({ block: 'start' }); };
-    if (!l.length) return wadah.replaceChildren(h('div.kartu.kosong', null, data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. Bagikan link form Anda, atau tekan Pesanan baru.'));
+    if (!l.length) return wadah.replaceChildren(h('div.kartu.kosong', null, data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. ' + (!bolehPesan ? 'Pesanan akan muncul di sini setelah masuk lewat link form atau dicatat petugas sales.' : link ? 'Bagikan link form Anda, atau tekan Pesanan baru.' : 'Tekan Pesanan baru untuk mencatat.')));
     wadah.replaceChildren(h('div.bingkai.daftar', null, h('div.gulir', null, h('table', null,
       h('thead', null, h('tr', null, h('th', { 'aria-sort': naik ? 'ascending' : 'descending' }, h('button.urut', { title: 'Balik urutan', onclick: () => { naik = !naik; halaman = 0; isiTabel(); } }, 'ID ' + (naik ? '▲' : '▼'))), ['Waktu', 'Sales', 'Nama pequrban', 'Jenis HQ', 'Status', 'Kelola', 'Alamat/Request', 'Keterangan'].map(k => h('th', null, k)))),
       h('tbody', null, l.slice(awal, awal + perHal).map(barisPesanan)))),
       h('div.kaki', null, h('b', null, 'Menampilkan ' + (awal + 1) + '-' + Math.min(awal + perHal, l.length) + ' dari ' + l.length + (batal ? ' (' + batal + ' batal)' : '')),
         l.length > perHal && h('div.baris', null, h('button.tbl.polos.kecil', { disabled: !hal, onclick: pindah(-1) }, 'Sebelumnya'), h('button.tbl.polos.kecil', { disabled: awal + perHal >= l.length, onclick: pindah(1) }, 'Berikutnya')))));
   }
+  const bolehPesan = punya('admin', 'panitia', 'sales'), link = saya.kode_sales && bolehPesan ? alamatWeb + '?s=' + saya.kode_sales : '';
   isiTabel();
-  const link = saya.kode_sales && punya('admin', 'panitia', 'sales') ? alamatWeb + '?s=' + saya.kode_sales : '';
   const urlSalah = punya('admin') && (saya.url_web || '').replace(/\/*$/, '/') !== alamatWeb;
   return [urlSalah && h('div.info', null, 'Link bukti pesanan belum benar. Di Google Sheet, tab Pengaturan, isi url_web dengan ' + alamatWeb + ' lalu muat ulang halaman ini.'),
     link && h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('div', { style: 'min-width:0' }, h('b', null, 'Link form untuk pequrban Anda'), h('div', { style: 'overflow-wrap:anywhere' }, link)), h('button.tbl.polos.kecil', { onclick: () => salin(link) }, 'Salin link'))),
@@ -177,7 +177,7 @@ function tabPesanan() {
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
-      punya('admin', 'panitia', 'sales') && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'))), wadah].filter(Boolean);
+      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'))), wadah].filter(Boolean);
 }
 async function salin(t, teks) { if (/ID#/.test(t)) t = tandaiUji(t); try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
