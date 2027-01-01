@@ -49,6 +49,7 @@ function layarLupa(awal = '') {
 const tabTersimpan = () => { try { return JSON.parse(sessionStorage.getItem('qurban-tab')); } catch (e) { return null; } };
 const simpanTab = x => { try { sessionStorage.setItem('qurban-tab', JSON.stringify(x)); } catch (e) {} };
 async function mulai() {
+  Sesi.peran(saya.peran);
   $('#akun').hidden = $('#profil').hidden = false; $('#btnLog').hidden = !punya('superadmin', 'log'); $('#siapa').textContent = saya.nama; $('#peran').textContent = saya.peran.map(r => NAMA_PERAN[r] || r).join(' · ');
   // Saringan dan daftar pengguna milik akun sebelumnya tidak dibawa. Sales langsung melihat pesanannya sendiri.
   Object.keys(saring).forEach(k => { saring[k] = ''; }); orang = []; halaman = 0; naik = false; pilihSapi.clear(); bersihkanKirim(); bersihkanSiap(); bersihkanRelawan(); Object.assign(saringSapi, { kelas: '', isi: '' });

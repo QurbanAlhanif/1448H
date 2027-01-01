@@ -54,9 +54,9 @@ footer{background:var(--soft);padding-block:28px}footer p{max-width:85ch}footer 
 .cari{padding-top:20px;scroll-margin-top:84px}.cari input{width:100%;min-height:50px;font:inherit;color:inherit;padding:10px 16px;border:1.5px solid var(--biru);border-radius:10px;background:var(--bg)}
 .cari p{margin-top:10px}.cari ul{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cari ul:empty{display:none}.cari li+li{border-top:1px solid var(--line)}
 .cari li button{width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;padding:12px 14px;line-height:1.45}.cari li button:hover{background:var(--soft)}.cari li b{display:block;color:var(--biru)}
-mark{background:#f0b64a;color:#171a33;border-radius:3px;padding-inline:1px}.ketemu{outline:3px solid #f0b64a;outline-offset:5px;border-radius:6px}.kePanel{margin-inline-start:auto;color:#fff;border:1.5px solid #cfd3fa;border-radius:8px;min-height:44px;padding:9px 14px;text-decoration:none;flex:none}</style></head><body>
+mark{background:#f0b64a;color:#171a33;border-radius:3px;padding-inline:1px}.ketemu{outline:3px solid #f0b64a;outline-offset:5px;border-radius:6px}.masuk #peran,.masuk #ganti{display:none}.kePanel{margin-inline-start:auto;color:#fff;border:1.5px solid #cfd3fa;border-radius:8px;min-height:44px;padding:9px 14px;text-decoration:none;flex:none}</style></head><body>
 <header><div class="w"><div class="merek"><img src="ikon/ikon-192.png" alt=""><span>Qurban Al-Hanif 1448H<small>Yayasan Al-Hanif Cilegon</small></span><a class="kePanel" href="panel.html">Buka panel</a></div>
-<h1>Pedoman panitia qurban</h1><p>Pilih peran Anda. Pedoman di bawah hanya menampilkan bab dan langkah untuk peran itu. Boleh memilih lebih dari satu.</p><div class="peran" id="peran"></div></div></header>
+<h1>Pedoman panitia qurban</h1><p id="ajakan">Pilih peran Anda. Pedoman di bawah hanya menampilkan bab dan langkah untuk peran itu. Boleh memilih lebih dari satu.</p><div class="peran" id="peran"></div></div></header>
 <div class="status"><div class="w"><div aria-live="polite"><b id="siapa"></b><small id="maju"></small></div><div class="aksi"><button class="tbl" id="keCari" aria-label="Cari di pedoman"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="tbl" id="ganti">Ganti peran</button></div></div></div>
 <div class="w cari" id="kotakCari" role="search"><input type="search" id="cari" placeholder="Cari di pedoman, misalnya timbangan" aria-label="Cari di pedoman" autocomplete="off" enterkeyhint="search"><p id="jmlCari" role="status" hidden></p><ul id="hasilCari"></ul><p id="lainCari" hidden><button class="tbl" id="semuaCari"></button></p></div>
 <div class="w tata"><nav id="nav" aria-label="Daftar bab"></nav><main id="isi"></main></div>
@@ -158,8 +158,14 @@ let S={peran:[],cek:{},angka:{}};try{Object.assign(S,JSON.parse(localStorage.get
 const simpan=()=>{try{localStorage.setItem(KUNCI,JSON.stringify(S))}catch(e){}};
 // Super Admin tidak punya pedoman sendiri: akunnya diarahkan ke pedoman Admin.
 const peranSah=l=>[...new Set(l.map(k=>k==='superadmin'?'admin':k))].filter(k=>PERAN[k]);
-const dariHash=()=>{const l=peranSah(location.hash.slice(1).split('-'));if(l.length){S.peran=l;return true}return false};
-S.peran=peranSah(S.peran);dariHash();
+// Peran akun yang sudah masuk di panel (ditulis panel.js, dihapus saat keluar). Bila ada, pemilih peran disembunyikan.
+const peranAkun=()=>{try{return peranSah((localStorage.getItem('qurban-peran')||'').split(','))}catch(e){return[]}};
+const MILIK=peranAkun();
+const dariHash=()=>{if(MILIK.length)return false;const l=peranSah(location.hash.slice(1).split('-'));if(l.length){S.peran=l;return true}return false};
+S.peran=MILIK.length?MILIK:peranSah(S.peran);dariHash();
+if(MILIK.length){document.documentElement.classList.add('masuk');$('ajakan').textContent='Bab dan langkah di bawah sudah disesuaikan dengan peran akun Anda.'}
+// Masuk atau keluar di tab lain, atau kembali ke halaman lama setelah keluar.
+const ulang=()=>{if(peranAkun().join()!==MILIK.join())location.reload()};addEventListener('storage',ulang);addEventListener('pageshow',ulang);
 const boleh=p=>!p||!S.peran.length||p.split(',').some(k=>S.peran.includes(k));
 const intiSaja=()=>boleh('panitia,admin,daging');
 const id=n=>n.toLocaleString('id-ID');
@@ -280,9 +286,9 @@ function cari(){
   HASIL.sort((a,b)=>b.n-a.n);
   // Bab dan langkah peran lain tidak sedang tampil, jadi dihitung dari datanya.
   BAB.forEach(b=>{const x=boleh(b.peran);if(!x&&cocok(b.judul,kata))lain++;[...(b.langkah||[]),...(x?[]:b.awas||[]),...(!x&&b.khusus==='kemas'?KEMAS.map(k=>k[0]+' '+k[1]):[])].forEach(l=>{const a=Array.isArray(l);if((!x||a&&!boleh(l[1]))&&cocok(a?l[0]:l,kata))lain++})})}
- const batasi=15;$('jmlCari').hidden=!ada;$('jmlCari').textContent=HASIL.length?HASIL.length+' hasil'+(HASIL.length>batasi?`, ${batasi} teratas ditampilkan. Tambah kata supaya lebih tepat.`:''):'Tidak ditemukan'+(S.peran.length?' di peran yang dipilih.':'. Coba kata lain, misalnya label atau jadwal.');
+ const batasi=15;$('jmlCari').hidden=!ada;$('jmlCari').textContent=HASIL.length?HASIL.length+' hasil'+(HASIL.length>batasi?`, ${batasi} teratas ditampilkan. Tambah kata supaya lebih tepat.`:''):'Tidak ditemukan'+(MILIK.length?' di pedoman untuk peran Anda.':S.peran.length?' di peran yang dipilih.':'. Coba kata lain, misalnya label atau jadwal.');
  $('hasilCari').innerHTML=ada?HASIL.slice(0,batasi).map((x,i)=>`<li><button data-h="${i}"><b>${tandai(x.j,kata)}</b>${x.t?tandai(x.t,kata):'Buka bab ini'}</button></li>`).join(''):'';
- $('lainCari').hidden=!lain;$('semuaCari').textContent=`Cari di semua peran (${lain} hasil lain)`;
+ $('lainCari').hidden=!lain||MILIK.length>0;$('semuaCari').textContent=`Cari di semua peran (${lain} hasil lain)`;
 }
 function bukaHasil(i){const x=HASIL[i];if(!x)return;document.querySelectorAll('.ketemu').forEach(e=>e.classList.remove('ketemu'));
  const f=x.e.closest('button,label')?.querySelector('input')||x.e.closest('button');if(f)f.focus({preventScroll:true});else{x.e.tabIndex=-1;x.e.focus({preventScroll:true})}
@@ -294,8 +300,8 @@ $('hasilCari').addEventListener('click',e=>{const b=e.target.closest('[data-h]')
 $('semuaCari').onclick=()=>{S.peran=[];simpan();try{history.replaceState(null,'','#semua')}catch(x){}gambar();$('cari').focus()};
 $('keCari').onclick=()=>{$('cari').focus({preventScroll:true});$('cari').select();$('kotakCari').scrollIntoView({block:'start'})};
 $('btutup').onclick=()=>$('besar').close();$('besar').addEventListener('click',e=>{if(e.target===$('besar'))$('besar').close()});
-addEventListener('hashchange',()=>{if(location.hash==='#semua')S.peran=[];else if(!dariHash())return;simpan();gambar()});
-if(location.hash==='#semua')S.peran=[];
+addEventListener('hashchange',()=>{if(MILIK.length)return;if(location.hash==='#semua')S.peran=[];else if(!dariHash())return;simpan();gambar()});
+if(location.hash==='#semua'&&!MILIK.length)S.peran=[];
 gambar();
 if(location.hash.startsWith('#bab-')){const s=$(location.hash.slice(1));if(s)s.scrollIntoView()}
 }
