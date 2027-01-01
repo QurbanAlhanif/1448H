@@ -1,25 +1,25 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '61', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '62', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "d3d1bd2bd067cb80",
- "panel.html": "8cbb7d5048e244d4",
- "pesanan.html": "65710357edc50aad",
- "antrean.html": "6fb969bd8a0b2658",
- "relawan.html": "4fb72280149e0644",
- "log.html": "3a11bc465c3aa972",
+ "index.html": "af03895404fcc0d8",
+ "panel.html": "c02858a797bd9b52",
+ "pesanan.html": "cbd89968c52ac9b1",
+ "antrean.html": "b6fb8957e7806dfe",
+ "relawan.html": "1c94d2b3c3e391f8",
+ "log.html": "8cb5d99531091552",
  "assets/iklan.js": "bf8e80bd06847260",
- "assets/log.js": "a56b924c67b83f5e",
- "daftar.html": "7053f5e79b9d7b48",
+ "assets/log.js": "268954a0a2ee59fc",
+ "daftar.html": "2f70de60aa13e0e0",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
  "assets/gaya.css": "dfec2eb7abe61b93",
- "assets/alat.js": "d4469eacaab16fc4",
+ "assets/alat.js": "23408c1dece0992e",
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "161bb5907efa3210",
  "assets/foto.js": "e30251cad3005971",
- "assets/panel.js": "e3aec0cefa743815",
+ "assets/panel.js": "1ad09c4c8b123e6b",
  "assets/sertifikat.js": "b1f08746dfbc7c82",
  "assets/cetak.js": "4d73557e756d97ba",
  "assets/kalung.js": "4e4269dac26b478d",

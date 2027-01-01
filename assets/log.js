@@ -9,6 +9,7 @@
     isi.replaceChildren(f);
   }
   async function buka(saya) {
+    Sesi.peran(saya.peran);
     if (!saya.peran.some(r => r === 'superadmin' || r === 'log')) { isi.className = 'sempit'; return isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Log aktivitas'), h('p', null, 'Akun ' + saya.nama + ' tidak punya akses ke halaman ini. Minta Super Admin menambahkan peran Pemantau log.'), h('div.baris', null, h('a.tbl', { href: 'panel.html' }, 'Buka panel'), h('button.tbl.polos', { onclick: keluar }, 'Ganti akun')))); }
     isi.className = 'lebar'; const wadah = h('div', { id: 'daftarLog', 'aria-live': 'polite', style: 'display:grid;gap:12px' }), siapa = h('span'); let tunda;
     const muat = async (tambah) => {

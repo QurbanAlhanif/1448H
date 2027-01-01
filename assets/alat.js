@@ -2,7 +2,8 @@
 const KUNCI_SESI = 'qurban-' + CFG.TAHUN;
 const Sesi = {
   ambil() { try { return localStorage.getItem(KUNCI_SESI) || ''; } catch (e) { return Sesi.t || ''; } },
-  simpan(t) { Sesi.t = t; try { t ? localStorage.setItem(KUNCI_SESI, t) : localStorage.removeItem(KUNCI_SESI); } catch (e) {} }
+  simpan(t) { Sesi.t = t; try { t ? localStorage.setItem(KUNCI_SESI, t) : localStorage.removeItem(KUNCI_SESI); if (!t) localStorage.removeItem('qurban-peran'); } catch (e) {} },
+  peran(l) { try { localStorage.setItem('qurban-peran', l.join()); } catch (e) {} } // dibaca pedoman.html supaya langsung sesuai peran akun
 };
 // Yang hanya membaca boleh diulang kapan saja. Yang menyimpan hanya diulang bila server menolak karena sibuk, sebab saat itu belum ada yang dikerjakan.
 const HANYA_BACA = /^(data|info|status|lihat)[A-Z]|^(daftar|daftarPengguna|daftarContoh|saya|buktiPesanan|buktiBayarPublik|fotoPublik|fotoContoh|sampulContoh|sertifikatPublik|bacaRapat|fotoDatang|fotoPengadaan)$/;
