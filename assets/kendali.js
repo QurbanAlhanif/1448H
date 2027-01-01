@@ -17,7 +17,7 @@ const lihatKendali = () => saya && tab === 'kendali' && !!$('#wadahKendali') && 
 setInterval(() => { if (lihatKendali() && !dlg.open) muatKendali(); jagaLayar(); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (lihatKendali()) muatKendali(); jagaLayar(); });
 // Layar tidak padam di tab ini, di tab Antrian sembelih, dan selama memindai QR (bila browsernya mendukung).
-const perluNyala = () => lihatKendali() || (saya && !document.hidden && (speakerHidup || (tab === 'antre' && !!$('#wadahAntre')) || (dlg.open && !!dlg.querySelector('.layarScan'))));
+const perluNyala = () => lihatKendali() || (saya && !document.hidden && (speakerHidup || (tab === 'timbang' && bolehTimbang()) || (tab === 'antre' && !!$('#wadahAntre')) || (dlg.open && !!dlg.querySelector('.layarScan'))));
 async function jagaLayar() {
   try { if (perluNyala()) { if (!layarNyala && navigator.wakeLock) { layarNyala = await navigator.wakeLock.request('screen'); layarNyala.addEventListener('release', () => { layarNyala = null; }); } } else if (layarNyala) await layarNyala.release(); } catch (e) { layarNyala = null; }
 }
@@ -36,6 +36,7 @@ function perhatianKendali(d, a) {
   if (d.kurang.length) ke('Hewan di kandang kurang dari pesanan: ' + d.kurang.map(k => k.kelas + ' ' + k.ekor + ' ekor').join(', '), 'hewan', 'Data hewan');
   if (d.lepas) ke(d.lepas + ' bagian sapi patungan belum dibagi ke sapinya, jadi belum masuk daftar sembelih', 'sapi', 'Sapi patungan');
   ['D', 'S'].forEach(j => { d.antre[j].panggil.filter(n => menitLalu(n.waktu) >= LAMA_PANGGIL).forEach(n => ke('Nomor ' + n.label + ' dipanggil ' + menitLalu(n.waktu) + ' menit lalu dan belum selesai', 'antre', 'Antrian')); if (d.antre[j].lewat.length) ke('Tidak hadir saat dipanggil: ' + d.antre[j].lewat.join(', '), 'antre', 'Antrian'); });
+  if (d.timbang) perhatianTimbang(d.timbang).forEach(t => ke(t, 'timbang', 'Cek timbangan'));
   if (d.daging.lama.length) ke('Daging siap lebih dari 3 jam belum diambil: ' + id(d.daging.lama), 'siap', 'Daging siap');
   if (d.daging.belum_kabar.length) ke('Daging siap, pequrbannya belum dikabari: ' + id(d.daging.belum_kabar), 'siap', 'Daging siap');
   return x;
