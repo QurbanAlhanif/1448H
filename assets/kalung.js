@@ -31,13 +31,25 @@ function isiKalung() {
 }
 
 const pas = (maks, teks, kelas = '') => h('div.pas' + kelas, { 'data-maks': maks }, h('span', null, teks));
+// QR kalung berbeda dari QR label daging (#h=, bukan #d=), supaya kalung tidak bisa dipakai menandai daging.
+const alamatKalung = k => alamatWeb + 'panel.html#h=' + k;
 function isiLabel(x) {
-  const p = x.pesanan[0], logo = h('img', { src: 'ikon/logo.svg', alt: '' }), grup = x.sapi && /\.\d/.test(x.jenis); // grup = sapi berkode, mungkin berisi beberapa pequrban
+  const p = x.pesanan[0], grup = x.sapi && /\.\d/.test(x.jenis); // grup = sapi berkode, mungkin berisi beberapa pequrban
   const anting = h('div.antingKl' + (grup ? '.grup' : ''), null, bentukAnting(grup ? 0 : 532), grup ? pas(24, x.jenis) : [pas(x.sapi ? 21 : 27, Number(p.id)), pas(x.sapi ? 13 : 16.5, x.jenis)]);
-  if (!x.sapi) return h('div.isiKl', null, anting, h('div.bawahKl', null, pas(10, p.nama_pequrban, '.namaKl'), h('div.caraKl', null, logo, h('span', null, CARA_KALUNG[p.pengelolaan] || ''))));
-  return h('div.isiKl.sapi', null, h('div.atasKl', null, anting, h('div.caraKl', null, logo, h('span', null, p.kelas))),
-    x.pesanan.length === 1 && p.utuh ? pas(11, grup ? Number(p.id) + '. ' + p.nama_pequrban : p.nama_pequrban, '.namaKl')
-      : h('div.daftarKl', null, h('small', null, 'Nomor ID dan nama pequrban'), h('div.pas', { 'data-maks': 5 }, h('div.anggotaKl', null, x.pesanan.map(q => [h('b', null, Number(q.id)), h('span', null, q.nama_pequrban)])))));
+  const qr = h('div.qrKl', null, gambarQr(alamatKalung(grup ? x.jenis.replace('.', '') : Number(p.id)))), cara = t => h('div.caraKl', null, h('img', { src: 'ikon/logo.svg', alt: '' }), h('span', null, t));
+  if (!x.sapi) return h('div.isiKl', null, anting, h('div.bawahKl', null, pas(10, p.nama_pequrban, '.namaKl'), cara(CARA_KALUNG[p.pengelolaan] || ''), qr));
+  const satu = x.pesanan.length === 1 && p.utuh;
+  return h('div.isiKl.sapi', null, h('div.atasKl', null, anting, qr), h('div.daftarKl', null, h('div.kepalaKl', null, h('small', null, satu ? 'Nama pequrban' : 'Nomor ID dan nama pequrban'), cara(p.kelas)),
+    satu ? pas(11, grup ? Number(p.id) + '. ' + p.nama_pequrban : p.nama_pequrban, '.namaKl') : h('div.pas', { 'data-maks': 5 }, h('div.anggotaKl', null, x.pesanan.map(q => [h('b', null, Number(q.id)), h('span', null, q.nama_pequrban)])))));
+}
+/** Dibuka dari QR kalung dengan kamera HP. kode = nomor ID, atau kode sapi seperti SE1. */
+function dialogKalung(kode) {
+  const k = kodeSapi(kode), sama = p => { const q = /^sapi/i.test(p.kelas) && kodeSapi(p.grup); return !!q && q.join('.') === k.join('.'); };
+  const l = k ? data.pesanan.filter(p => p.status !== 'batal' && sama(p)) : [cariId(kode)].filter(Boolean), nama = k ? 'Sapi ' + k.join('.') : 'Hewan ID#' + kode;
+  if (!l.length) return dialog(nama, h('div.info.salah', null, 'Pesanan tidak ditemukan, atau bukan pesanan Anda.'));
+  dialog(nama, l.map(p => h('div.garis', null, h('div.besar', null, 'ID#' + p.id + ' ' + p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, [p.kelas, CARA_KALUNG[p.pengelolaan], p.status !== 'batal' && teksArea(p)].filter(Boolean).join(' · ')),
+    p.status === 'batal' && h('div.info.salah', null, 'Pesanan ini dibatalkan.'), p.status !== 'batal' && p.masalah && p.masalah.kondisi !== 'sembuh' && h('div.info.salah', null, 'Hewan ini dilaporkan ' + KONDISI_HEWAN[p.masalah.kondisi].toLowerCase() + '.'),
+    petugas() && h('button.tbl.polos.kecil', { onclick: () => detail(p) }, 'Detail pesanan'))));
 }
 
 // Ukuran huruf terbesar yang muat di tiap kotak, tanpa memotong kata. Diukur di tempat tersembunyi selebar label sebenarnya.

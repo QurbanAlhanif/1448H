@@ -138,8 +138,9 @@ function dialogBungkus(id, lanjut) {
     bisa && mintaDaging(p) && !p.diambil && h('button.tbl', { onclick: simpan('tandaiDaging', () => ({ id: p.id, ambil: true }), (q, r) => { q.diambil = { waktu: r.waktu, oleh: saya.nama }; }, ' sudah mengambil daging') }, '✓ Sudah Diambil'),
     bisa && mintaDaging(p) && !p.diambil && !p.siap && !lanjut && h('div.baris', null, ke, h('button.tbl.polos', { onclick: ev => ke.value ? simpan('siapDaging', () => ({ ids: [p.id], lokasi: ke.value }), q => { q.siap = { waktu: new Date().toISOString(), lokasi: ke.value, oleh: saya.nama, waktu_kabar: '', dikabari_oleh: '' }; }, ' ditandai siap diambil')(ev) : pesan('Pilih dulu tempatnya', 'salah') }, 'Tandai siap')), lagi);
 }
-// Label yang discan dengan kamera HP biasa membuka panel.html#d=12.
+// Label yang discan dengan kamera HP biasa membuka panel.html#d=12 (daging) atau panel.html#h=12 (kalung hewan).
 function bukaBungkus() {
+  const k = /^#h=([a-z]{0,3}\d{1,6})$/i.exec(location.hash); if (k && saya && waktuMuat) { history.replaceState(null, '', location.pathname); return dialogKalung(k[1].toUpperCase()); }
   const m = /^#d=(\d{1,6})$/.exec(location.hash); if (!m || !saya || !waktuMuat) return; history.replaceState(null, '', location.pathname);
   if (urusDaging()) { tab = 'ceklis'; gambar(); } dialogBungkus(m[1], false);
 }
