@@ -1,20 +1,20 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '75', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '76', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "51122d6bea0678b3",
- "panel.html": "970df8066ab5e654",
- "pesanan.html": "3c6b2ab7896c9f8f",
- "antrean.html": "5acd0cf2da586bf6",
- "relawan.html": "5f13d3ca48988280",
- "log.html": "647ecd3cd3507e91",
+ "index.html": "67b90166e33c12f6",
+ "panel.html": "beace98270a911e0",
+ "pesanan.html": "abd45d7638862c08",
+ "antrean.html": "e2c7153e7b2187a3",
+ "relawan.html": "eb67dc0372689031",
+ "log.html": "d22a683c24d58351",
  "assets/iklan.js": "7d18318d91e374dd",
  "assets/log.js": "268954a0a2ee59fc",
- "daftar.html": "6fe404e8d174f8dd",
+ "daftar.html": "c16d08a1244e0310",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
- "assets/gaya.css": "9b922de4c8814db3",
+ "assets/gaya.css": "7725feac6ef26d15",
  "assets/alat.js": "09d6f314c762102b",
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "4dbc34946d8d16f6",
@@ -60,7 +60,7 @@ const SIDIK = {
  "assets/pendaftar.js": "65921cc4fa7bdf19",
  "assets/daftar.js": "9950366125462526",
  "assets/antrean.js": "8d177a226fa620f9",
- "assets/pesanan.js": "3687b1948db33fe7"
+ "assets/pesanan.js": "9d959a10b7f86bb0"
 };
 const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg', 'assets/panggilan.mp3', 'assets/huruf/dinish-600.woff2', 'assets/huruf/dinish-700.woff2'];
 const sidik = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.replace(/\r/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
