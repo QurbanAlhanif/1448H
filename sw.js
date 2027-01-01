@@ -1,17 +1,17 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '57', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '58', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "7f27102e882c3688",
- "panel.html": "0cefb2cda87c8edf",
- "pesanan.html": "ab2a5fc02ba1f4bc",
- "antrean.html": "0d56652de728fdc5",
- "relawan.html": "06ecfbeed59490db",
- "log.html": "36be50079d9e73d0",
+ "index.html": "cdf4913cc76a9047",
+ "panel.html": "176a4256865bb33c",
+ "pesanan.html": "70674db8919cf032",
+ "antrean.html": "cf0f71ee29fb1085",
+ "relawan.html": "6aa3caaf824ba89d",
+ "log.html": "253233ba1f52c488",
  "assets/iklan.js": "bf8e80bd06847260",
  "assets/log.js": "a56b924c67b83f5e",
- "daftar.html": "95545b5466f95aa7",
+ "daftar.html": "dc9a069ee920ad2f",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
  "assets/gaya.css": "e10d6e47012107e3",
@@ -36,7 +36,7 @@ const SIDIK = {
  "assets/pengadaan.js": "772e62f0d25e2bbf",
  "assets/qr.js": "547ecdf1697a8cdf",
  "assets/antre.js": "0df5febeff4887d4",
- "assets/suara.js": "14f6b5d5040fc752",
+ "assets/suara.js": "cb673f3e9da737f0",
  "assets/ujicoba.js": "f69db0074b579482",
  "assets/kandang.js": "3c09a38cae96003a",
  "assets/daging.js": "a15f9097f5cf50af",
@@ -59,7 +59,7 @@ const SIDIK = {
  "assets/antrean.js": "8d177a226fa620f9",
  "assets/pesanan.js": "3687b1948db33fe7"
 };
-const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg'];
+const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg', 'assets/panggilan.mp3'];
 const sidik = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.replace(/\r/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 // Berkas yang isinya belum sesuai versi ini menggagalkan pemasangan; versi lama tetap dipakai dan browser mencoba lagi nanti.
 async function pasang() {
