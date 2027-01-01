@@ -41,17 +41,30 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
   const tunggu = p.pembayaran.filter(b => b.status === 'menunggu').reduce((t, b) => t + b.nominal, 0);
   const formBukti = () => {
     const ref = acak(), tutup = h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×'), tombol = h('button.tbl', null, 'Kirim bukti'), usul = p.sisa - tunggu;
+    const ket = h('small', { role: 'status' }, p.ai && 'Bank, tanggal, dan nominal akan dibaca otomatis dari foto.'), diketik = new Set(); let siap = null, urut = 0;
     const f = h('form.isi', { onsubmit: ev => { ev.preventDefault(); sibuk(tombol, 'Mengirim…', async () => {
-      const d = isian(f), berkas = await siapkanBerkas(f.elements.foto.files[0]);
+      const d = isian(f), berkas = await (siap || siapkanBerkas(f.elements.foto.files[0])); urut++;
       await panggil('unggahBuktiPublik', { kode, nominal: d.nominal, bank: d.bank, tgl_transfer: d.tgl_transfer, berkas, ref_klien: ref });
       dlg.addEventListener('close', () => location.reload(), { once: true });
       dlg.replaceChildren(h('div.isi', null, h('h2', null, 'Bukti sudah terkirim'), h('p', null, 'Terima kasih. Panitia akan mencocokkannya dengan mutasi rekening. Hasilnya tampil di halaman ini.'), h('button.tbl', { type: 'button', onclick: () => dlg.close() }, 'Selesai')));
     }); } }, h('div.judul', null, h('h2', null, 'Unggah bukti transfer'), tutup),
       h('p', null, 'Sisa tagihan ' + rp(p.sisa) + '.' + (tunggu ? ' Bukti ' + rp(tunggu) + ' sedang dicek, jadi tidak perlu dikirim lagi.' : '')),
-      bidang('Foto atau PDF bukti transfer', h('input', { name: 'foto', type: 'file', accept: 'image/*,application/pdf', required: true })),
+      bidang('Foto atau PDF bukti transfer', h('input', { name: 'foto', type: 'file', accept: 'image/*,application/pdf', required: true, onchange: ev => baca(ev.target.files[0]) })), ket,
       bidang('Nominal transfer', bacaRp(h('input', { name: 'nominal', type: 'number', min: 1, required: true, inputmode: 'numeric', value: usul > 0 ? usul : '' })), 'Ubah sesuai jumlah yang ditransfer bila dicicil.'),
       bidang('Tanggal transfer', h('input', { name: 'tgl_transfer', type: 'date', required: true, max: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) })),
       bidang('Bank pengirim', h('input', { name: 'bank', maxlength: 40, placeholder: 'BSI, BCA, Mandiri' }), 'Boleh dikosongkan.'), tombol);
+    f.addEventListener('input', ev => { if (ev.target.name !== 'foto') diketik.add(ev.target.name); }); // isian yang diketik sendiri tidak ditimpa
+    async function baca(file) {
+      const no = ++urut; siap = null; if (!file) return;
+      const janji = siapkanBerkas(file); janji.catch(() => {}); siap = janji; if (!p.ai) return;
+      ket.textContent = 'Membaca bukti transfer…';
+      try {
+        const b = await panggil('bacaBuktiPublik', { kode, berkas: await janji }); if (no !== urut) return;
+        const terisi = [], isi = (nama, nilai, label) => { if (nilai && !diketik.has(nama)) { f.elements[nama].value = nilai; if (nama === 'nominal') f.elements.nominal.bacaRp(); terisi.push(label); } };
+        isi('nominal', b.nominal, 'nominal'); isi('tgl_transfer', b.waktu.slice(0, 10), 'tanggal'); isi('bank', b.bank, 'bank');
+        ket.textContent = terisi.length ? 'Terisi dari foto: ' + terisi.join(', ') + '. Cocokkan dulu dengan buktinya sebelum dikirim.' : 'Bukti tidak terbaca. Silakan isi manual.';
+      } catch (e) { if (no === urut) ket.textContent = e.message; }
+    }
     dlg.replaceChildren(f); dlg.showModal();
   };
   // Tahapan qurban: yang sudah lewat, yang sedang ditunggu, dan berikutnya. Server lama belum mengirim datanya, jadi bagiannya tidak tampil.
