@@ -26,8 +26,8 @@ function potongNama(x, laju, n) {
   const potongan = []; for (let i = 0; i < n; i++) { const a = i ? pakai[i - 1][1] : awal, z = i < n - 1 ? pakai[i][0] : akhir + 1; potongan.push(x.subarray(Math.max(0, (a - 6) * H), Math.min(x.length, (z + 8) * H))); }
   return { potongan, yakin };
 }
-// Kerasnya disamakan dengan rekaman panggilan (sekitar -17 dB), tanpa pecah.
-function samakanKeras(x) { let s = 0, p = 0; for (const v of x) { s += v * v; p = Math.max(p, Math.abs(v)); } const k = Math.min(.14 / Math.sqrt(s / x.length + 1e-9), .97 / (p || 1)); return Int16Array.from(x, v => Math.round(v * k * 32767)); }
+// Kerasnya disamakan dengan rekaman panggilan (sekitar -13 dB), tanpa pecah.
+function samakanKeras(x) { let s = 0, p = 0; for (const v of x) { s += v * v; p = Math.max(p, Math.abs(v)); } const k = Math.min(.22 / Math.sqrt(s / x.length + 1e-9), .97 / (p || 1)); return Int16Array.from(x, v => Math.round(v * k * 32767)); }
 async function bacaMp3(f) {
   const a = await f.arrayBuffer(), o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, LAJU_NAMA);
   try { return (await new Promise((ok, gagal) => o.decodeAudioData(a, ok, gagal))).getChannelData(0); } catch (e) { throw new Error('Berkas suara tidak bisa dibaca. Coba MP3 atau WAV.'); }

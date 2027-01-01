@@ -52,8 +52,8 @@ function bunyiBel(s) {
   } catch (e) { return 0; }
 }
 // Rekaman panggilan: satu berkas berisi 21 potongan. Isi: [mulai, selesai] dalam detik. Ganti angkanya bila rekamannya diganti.
-const REKAMAN = { antrian: [.19, 1.48], D: [2.08, 2.52], S: [2.76, 3.27], id: [4, 6.03], satu: [6.77, 7.34], dua: [7.92, 8.41], tiga: [8.98, 9.5], empat: [10.02, 10.46], lima: [10.99, 11.5], enam: [11.97, 12.48], tujuh: [12.94, 13.51], delapan: [13.89, 14.61], sembilan: [14.99, 15.72], sepuluh: [16.1, 16.74], sebelas: [17.11, 17.78], belas: [18.23, 18.8], puluh: [19.22, 19.71], ratus: [20.08, 20.72], seratus: [21.17, 21.88], silakan: [22.62, 24.56], syukron: [25.05, 25.73] };
-const BERKAS_REKAMAN = 'assets/panggilan.mp3' + new URL(document.currentScript.src).search, AWAL_REKAMAN = .248; // detik saat kata pertama mulai terdengar
+const REKAMAN = { antrian: [.23, 1.66], D: [3.03, 3.52], S: [4.88, 5.43], id: [6.73, 7.9], satu: [9.26, 9.92], dua: [11.27, 11.88], tiga: [13.23, 13.8], empat: [15.14, 15.65], lima: [17.01, 17.62], enam: [18.94, 19.55], tujuh: [20.91, 21.56], delapan: [22.78, 23.57], sembilan: [24.89, 25.72], sepuluh: [27.05, 27.95], sebelas: [29.1, 29.9], belas: [31.22, 31.87], puluh: [33.23, 33.91], ratus: [35.05, 35.8], seratus: [37.15, 38.01], silakan: [39.34, 41.95], syukron: [43.11, 43.88] };
+const BERKAS_REKAMAN = 'assets/panggilan.mp3' + new URL(document.currentScript.src).search, AWAL_REKAMAN = .311; // detik saat kata pertama mulai terdengar
 let muatRekaman = null, geserRekaman = 0, sumberRekaman = [];
 /** Gagal dimuat = null, dan panggilan kembali memakai suara browser seluruhnya. Panggilan berikutnya mencoba memuat lagi. */
 function ambilRekaman() {
