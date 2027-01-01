@@ -1,4 +1,5 @@
-// Suara panggilan antrian: nomor antrian, nomor ID, lalu nama pequrban. Pilihan suara diingat di perangkat ini.
+// Suara panggilan antrian: nomor antrian, nomor ID, lalu nama pequrban. Nomor dan kalimatnya dirangkai dari rekaman, namanya dibacakan suara browser.
+// Pilihan suara diingat di perangkat ini.
 const KUNCI_SUARA = 'qurban-suara', bacaSuara = () => { try { return JSON.parse(localStorage.getItem(KUNCI_SUARA)) || {}; } catch (e) { return {}; } };
 const daftarSuara = () => window.speechSynthesis ? speechSynthesis.getVoices() : [], bahasaKita = v => /^(id|in)([-_]|$)/i.test(v.lang);
 const suaraPria = v => /ardi|andika|\b(male|pria|laki)/i.test(v.name); // Ardi (Edge) dan Andika (Windows)
@@ -50,18 +51,63 @@ function bunyiBel(s) {
     return nada[nada.length - 1][1] * 1000 + 1900; // ucapan mulai setelah nada terakhir mereda
   } catch (e) { return 0; }
 }
+// Rekaman panggilan: satu berkas berisi 21 potongan. Isi: [mulai, selesai] dalam detik. Ganti angkanya bila rekamannya diganti.
+const REKAMAN = { antrian: [.19, 1.48], D: [2.08, 2.52], S: [2.76, 3.27], id: [4, 6.03], satu: [6.77, 7.34], dua: [7.92, 8.41], tiga: [8.98, 9.5], empat: [10.02, 10.46], lima: [10.99, 11.5], enam: [11.97, 12.48], tujuh: [12.94, 13.51], delapan: [13.89, 14.61], sembilan: [14.99, 15.72], sepuluh: [16.1, 16.74], sebelas: [17.11, 17.78], belas: [18.23, 18.8], puluh: [19.22, 19.71], ratus: [20.08, 20.72], seratus: [21.17, 21.88], silakan: [22.62, 24.56], syukron: [25.05, 25.73] };
+const BERKAS_REKAMAN = 'assets/panggilan.mp3' + new URL(document.currentScript.src).search, AWAL_REKAMAN = .248; // detik saat kata pertama mulai terdengar
+let muatRekaman = null, geserRekaman = 0, sumberRekaman = [];
+/** Gagal dimuat = null, dan panggilan kembali memakai suara browser seluruhnya. Panggilan berikutnya mencoba memuat lagi. */
+function ambilRekaman() {
+  return muatRekaman = muatRekaman || (async () => {
+    belSuara = belSuara || new (window.AudioContext || window.webkitAudioContext)(); const r = await fetch(BERKAS_REKAMAN); if (!r.ok) throw new Error('rekaman ' + r.status);
+    const a = await r.arrayBuffer(), b = await new Promise((ok, gagal) => belSuara.decodeAudioData(a, ok, gagal)), x = b.getChannelData(0);
+    // Tiap browser menambah hening yang berbeda di awal MP3, jadi letak potongan disesuaikan dengan kata pertama.
+    const i = x.findIndex(v => Math.abs(v) > .02); geserRekaman = i < 0 ? 0 : Math.max(-.1, Math.min(.1, i / b.sampleRate - AWAL_REKAMAN)); return b;
+  })().catch(() => { muatRekaman = null; return null; });
+}
+const hentikanRekaman = () => { sumberRekaman.forEach(n => { try { n.stop(); } catch (e) {} }); sumberRekaman = []; };
+const tunda = ms => new Promise(r => setTimeout(r, ms));
+/** Isi daftar: nama potongan, atau angka = jeda dalam detik. */
+function putarRekaman(b, l) {
+  let t = belSuara.currentTime + .05; const mulai = t;
+  l.forEach(k => { if (typeof k === 'number') return void (t += k); const [a, z] = REKAMAN[k], n = belSuara.createBufferSource(); n.buffer = b; n.connect(belSuara.destination); n.start(t, Math.max(0, a + geserRekaman), z - a); sumberRekaman.push(n); t += z - a; });
+  return tunda((t - mulai) * 1000 + 50);
+}
+/** Susunan panggilan: { rekam: [...] } diputar dari rekaman, { ucap } dibacakan browser. Angka di luar rekaman (nol, seribu ke atas) ikut dibacakan browser. */
+function susunPanggil(g) {
+  const l = [], rekam = (...k) => { const u = l[l.length - 1]; u && u.rekam ? u.rekam.push(...k) : l.push({ rekam: k }); }, ucap = t => { const u = l[l.length - 1]; u && u.ucap ? u.ucap += ' ' + t : l.push({ ucap: t }); };
+  const angka = n => { const k = terbilang(n).split(/\s+/); k.every(x => REKAMAN[x]) ? rekam(...k) : ucap(k.join(' ') + '.'); };
+  rekam('antrian', .1); REKAMAN[g.jalur] ? rekam(g.jalur, .1) : ucap(g.jalur + ','); angka(g.nomor);
+  g.orang.forEach(a => { rekam(.35, 'id', .1); angka(a.id); ucap(((PANGGILAN[a.sebutan] || '') + ' ' + namaUcap(a.nama)).trim() + '.'); });
+  rekam(.15, 'silakan', .25, 'syukron'); return l;
+}
+function ucapkan(t, v, s) { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ return u; }
+/** Nama dibacakan browser. Bila gagal atau macet, panggilan tetap dilanjutkan dengan rekaman. */
+const bacakan = (t, v, s, no) => new Promise(ok => {
+  if (!window.speechSynthesis) return ok(false); const u = ucapanJalan[0] = ucapkan(t, v, s), batas = setTimeout(() => { if (no === noSuara) speechSynthesis.cancel(); ok(false); }, 5000 + t.length * 200);
+  u.onend = () => { clearTimeout(batas); ok(true); }; u.onerror = () => { clearTimeout(batas); ok(false); }; speechSynthesis.speak(u);
+});
+async function putarPanggilan(g, v, s, no, b, usai) {
+  let gagal = false;
+  for (const x of susunPanggil(g)) { suaraSampai = Date.now() + 60e3; if (x.rekam) await putarRekaman(b, x.rekam); else if (!await bacakan(x.ucap, v, s, no)) gagal = true; if (no !== noSuara) return usai(false); }
+  suaraSampai = 0; if (gagal) pesan('Nama tidak terbacakan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); usai(!gagal);
+}
 /** usai(berhasil) dipanggil setelah ucapan terakhir selesai atau terputus. g.teks(suara) = isi ucapan sendiri, tanpa nomor antrian. */
 let suaraSampai = 0; const suaraDipakai = () => Date.now() < suaraSampai;
 function bunyikan(g, paksa, usai = () => {}) {
-  if (!window.speechSynthesis) return pesan('Perangkat ini tidak bisa membunyikan suara', 'salah');
+  if (!window.speechSynthesis && g.teks) return pesan('Perangkat ini tidak bisa membunyikan suara', 'salah');
   const s = bacaSuara(), ada = suaraIndonesia(), v = ada.find(x => x.name === s.nama) || ada[0]; if (!v && daftarSuara().length && !paksa) { dialogSuara(g); return usai(false); }
-  const no = ++noSuara; suaraSampai = Date.now() + 60e3; speechSynthesis.cancel(); const diam = new SpeechSynthesisUtterance(' '); diam.volume = 0; speechSynthesis.speak(diam); // membuka izin suara di iPhone selagi masih dalam ketukan
-  setTimeout(() => { if (no !== noSuara) return usai(false); ucapanJalan = (g.teks ? g.teks(v) : teksPanggil(g, v)).map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; if (v) u.voice = v; u.rate = s.laju || .9; if (!v || !suaraPria(v)) u.pitch = .7; /* tidak ada suara pria: nadanya direndahkan */ u.onerror = e => { if (no === noSuara) suaraSampai = 0; usai(false); if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan[ucapanJalan.length - 1].onend = () => { if (no === noSuara) suaraSampai = 0; usai(true); }; ucapanJalan.forEach(u => speechSynthesis.speak(u)); }, s.bel === false ? 80 : bunyiBel(s));
+  const no = ++noSuara; suaraSampai = Date.now() + 60e3; hentikanRekaman(); if (window.speechSynthesis) { speechSynthesis.cancel(); const diam = new SpeechSynthesisUtterance(' '); diam.volume = 0; speechSynthesis.speak(diam); } // membuka izin suara di iPhone selagi masih dalam ketukan
+  const rekaman = g.teks ? null : ambilRekaman(); if (belSuara) belSuara.resume();
+  setTimeout(async () => {
+    const b = rekaman && await Promise.race([rekaman, tunda(5000)]); if (no !== noSuara) return usai(false); if (b) return putarPanggilan(g, v, s, no, b, usai);
+    if (!window.speechSynthesis) { suaraSampai = 0; pesan('Rekaman panggilan gagal dimuat. Periksa internet.', 'salah'); return usai(false); }
+    ucapanJalan = (g.teks ? g.teks(v) : teksPanggil(g, v)).map(t => { const u = ucapkan(t, v, s); u.onerror = e => { if (no === noSuara) suaraSampai = 0; usai(false); if (no === noSuara && !/interrupted|canceled/.test(e.error)) { noSuara++; speechSynthesis.cancel(); pesan('Suara gagal dibunyikan. Periksa internet, atau pilih suara lain di Atur suara.', 'salah'); } }; return u; }); ucapanJalan[ucapanJalan.length - 1].onend = () => { if (no === noSuara) suaraSampai = 0; usai(true); }; ucapanJalan.forEach(u => speechSynthesis.speak(u));
+  }, s.bel === false ? 80 : bunyiBel(s));
 }
 function dialogSuara(g) {
   const s = bacaSuara(), l = suaraIndonesia(), alami = l.some(v => suaraPria(v) && /natural|neural/i.test(v.name)), contoh = g && g.orang ? g : { jalur: 'D', nomor: 5, orang: [{ id: 27, sebutan: 'Bpk', nama: 'Ahmad Fulan bin Abdullah' }] }, simpan = () => { try { localStorage.setItem(KUNCI_SUARA, JSON.stringify(s)); } catch (e) {} };
-  dialog('Atur suara panggilan', l.length ? bidang('Suara', pilihan('', l.map(v => [v.name, v.name.replace(/ - Indonesian.*$/, '') + (suaraPria(v) ? ' (pria)' : '')]), (l.find(v => v.name === s.nama) || l[0]).name, { onchange: ev => { s.nama = ev.target.value; simpan(); } })) : h('div.info.salah', null, h('b', null, 'Belum ada suara Bahasa Indonesia di browser ini. '), 'Karena itu nama dibaca dengan logat asing.'),
+  dialog('Atur suara panggilan', l.length ? bidang('Suara untuk nama dan speaker kandang', pilihan('', l.map(v => [v.name, v.name.replace(/ - Indonesian.*$/, '') + (suaraPria(v) ? ' (pria)' : '')]), (l.find(v => v.name === s.nama) || l[0]).name, { onchange: ev => { s.nama = ev.target.value; simpan(); } })) : h('div.info.salah', null, h('b', null, 'Belum ada suara Bahasa Indonesia di browser ini. '), 'Karena itu nama dibaca dengan logat asing.'),
     !alami && h('p', null, 'Agar suaranya pria dan paling alami, buka panel ini di laptop dengan Microsoft Edge. Suara Ardi terpilih sendiri. Perlu internet.' + (l.length && !l.some(suaraPria) ? ' Di browser ini tidak ditemukan suara pria, jadi suara yang ada direndahkan nadanya.' : '') + (l.length ? '' : ' Google Chrome juga punya suara Indonesia. Di HP Android, pasang bahasa Indonesia di Setelan, bagian Text-to-speech.')),
-    bidang('Kecepatan', pilihan('', [['0.8', 'Pelan'], ['0.9', 'Sedang'], ['1', 'Biasa']], String(s.laju || .9), { onchange: ev => { s.laju = Number(ev.target.value); simpan(); } })), bidang('Bel sebelum memanggil', pilihan('', [...Object.keys(NADA_BEL).map(k => [k, NADA_BEL[k][0]]), ['tanpa', 'Tanpa bel']], s.bel === false ? 'tanpa' : jenisBel(s), { onchange: ev => { s.bel = ev.target.value !== 'tanpa'; if (s.bel) { s.jenis_bel = ev.target.value; bunyiBel(s); } else if (sumberBel) sumberBel.stop(); simpan(); } })), h('button.tbl.polos.kecil', { onclick: () => { if (s.bel !== false) bunyiBel(s); } }, '🔔 Dengarkan bel'),
-    h('small', null, 'Yang dibaca: ' + teksPanggil(contoh).join(' ').replace(', ka,', ', K,').replace('ès', 'S')), h('button.tbl', { onclick: () => bunyikan(contoh, true) }, l.length ? '🔊 Coba suara' : '🔊 Bunyikan apa adanya'), h('small', null, 'Pengaturan ini hanya berlaku di perangkat ini. Suara yang memakai internet mengirim teks panggilan ke Google atau Microsoft untuk diucapkan.'));
+    bidang('Kecepatan membaca nama', pilihan('', [['0.8', 'Pelan'], ['0.9', 'Sedang'], ['1', 'Biasa']], String(s.laju || .9), { onchange: ev => { s.laju = Number(ev.target.value); simpan(); } })), bidang('Bel sebelum memanggil', pilihan('', [...Object.keys(NADA_BEL).map(k => [k, NADA_BEL[k][0]]), ['tanpa', 'Tanpa bel']], s.bel === false ? 'tanpa' : jenisBel(s), { onchange: ev => { s.bel = ev.target.value !== 'tanpa'; if (s.bel) { s.jenis_bel = ev.target.value; bunyiBel(s); } else if (sumberBel) sumberBel.stop(); simpan(); } })), h('button.tbl.polos.kecil', { onclick: () => { if (s.bel !== false) bunyiBel(s); } }, '🔔 Dengarkan bel'),
+    h('small', null, 'Nomor dan kalimat panggilan diputar dari rekaman panitia. Nama pequrban dan panggilan hewan di speaker kandang dibacakan suara browser.'), h('small', null, 'Yang dibaca: ' + teksPanggil(contoh).join(' ').replace(', ka,', ', K,').replace('ès', 'S')), h('button.tbl', { onclick: () => bunyikan(contoh, true) }, l.length ? '🔊 Coba suara' : '🔊 Bunyikan apa adanya'), h('small', null, 'Pengaturan ini hanya berlaku di perangkat ini. Suara yang memakai internet mengirim nama dan teks yang dibacakan ke Google atau Microsoft untuk diucapkan.'));
 }
