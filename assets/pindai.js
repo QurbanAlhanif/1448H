@@ -12,9 +12,9 @@ function isiLabelDaging() {
   const s = saringLabel, cocok = rentangId(s.id); if (!cocok) return [];
   return data.pesanan.filter(p => mintaDaging(p) && (s.isi === 'semua' || !p.diambil) && (!s.hewan || (jenisDaging(p) === 'SAPI') === (s.hewan === 'sapi')) && cocok(Number(p.id))).sort((a, b) => a.id - b.id);
 }
-function bentukAnting() {
+function bentukAnting(garis = true) {
   const t = document.createElement('template');
-  t.innerHTML = '<svg viewBox="0 0 752 268" aria-hidden="true"><g fill="none" stroke="#1a2188" stroke-width="11"><path d="M42 66h62c50 0 48-60 106-60h492a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44H210c-58 0-56-60-106-60H42a36 36 0 0 1-36-36v-64a36 36 0 0 1 36-36z"/><circle cx="81" cy="134" r="30"/><path stroke-width="6" d="M456 58v152"/></g></svg>'; return t.content.firstChild;
+  t.innerHTML = '<svg viewBox="0 0 752 268" aria-hidden="true"><g fill="none" stroke="#1a2188" stroke-width="11"><path d="M42 66h62c50 0 48-60 106-60h492a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44H210c-58 0-56-60-106-60H42a36 36 0 0 1-36-36v-64a36 36 0 0 1 36-36z"/><circle cx="81" cy="134" r="30"/>' + (garis ? '<path stroke-width="6" d="M456 58v152"/>' : '') + '</g></svg>'; return t.content.firstChild;
 }
 function lembarDaging(l) {
   const s = saringLabel, n = Number(s.jumlah), hal = [];
@@ -36,6 +36,8 @@ function siapkanLabelDaging() {
   return l.length;
 }
 addEventListener('beforeprint', siapkanLabelDaging);
+// Ukuran huruf diukur, jadi contoh digambar ulang begitu huruf labelnya selesai dimuat.
+function hurufLabel(wadah, ulang) { Promise.all(['600', '700'].map(b => document.fonts.load(b + ' 20px DINish'))).then(() => { if (wadah.isConnected) ulang(); }).catch(() => {}); }
 function tabLabelDaging() {
   const s = saringLabel, wadah = h('div', { style: 'display:grid;gap:12px' }), cetak = h('button.tbl', { onclick: ev => sibuk(ev.currentTarget, 'Menyiapkan…', async () => { if (!siapkanLabelDaging()) return; await document.fonts.ready; await Promise.all([...document.querySelectorAll('#cetak img')].map(i => i.decode().catch(() => {}))); print(); }) }, '');
   const isiDaftar = () => {
@@ -45,8 +47,7 @@ function tabLabelDaging() {
       n ? h('small', null, 'Contoh lembar pertama.') : h('div.kartu.kosong', null, 'Tidak ada label yang cocok dengan pilihan ini.'), h('div.contohF4', null, lembarDaging(l.slice(0, Math.ceil(ISI_LEMBAR / Number(s.jumlah)))).slice(0, 1)));
   };
   const ubah = k => ev => { s[k] = ev.target.value; isiDaftar(); }; isiDaftar();
-  // Ukuran huruf diukur, jadi contoh digambar ulang begitu huruf labelnya selesai dimuat.
-  Promise.all(['600', '700'].map(b => document.fonts.load(b + ' 20px DINish'))).then(() => { if (wadah.isConnected) isiDaftar(); }).catch(() => {});
+  hurufLabel(wadah, isiDaftar);
   return [h('div.kartu', null, h('div.baris', { style: 'align-items:center;justify-content:space-between' }, h('h2', null, 'Label bungkus daging'), cetak), h('p', null, 'Untuk plastik daging tiap pequrban yang minta bagian. Ukuran label 10 × 6,3 cm, 10 per lembar. Pada jendela cetak, pilih kertas F4 (Folio, 215 × 330 mm), margin "Tidak ada", dan skala 100%.')),
     h('div.kartu.saringKalung', null, bidang('Label tiap pesanan', pilihan('', [['1', '1 label'], ['2', '2 label'], ['3', '3 label'], ['4', '4 label']], s.jumlah, { onchange: ubah('jumlah') })),
       bidang('Hewan', pilihan('', [['', 'Semua'], ['kecil', 'Domba dan kambing'], ['sapi', 'Sapi']], s.hewan, { onchange: ubah('hewan') })), bidang('Tampilkan', pilihan('', [['belum', 'Belum diambil'], ['semua', 'Semua']], s.isi, { onchange: ubah('isi') })), bidang('Nomor ID', h('input', { value: s.id, placeholder: 'Semua. Contoh: 1-50, 63', oninput: ubah('id') }))), wadah];
