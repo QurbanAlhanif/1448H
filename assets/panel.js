@@ -181,7 +181,7 @@ function tabPesanan() {
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
-      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA')), tombolEkspor()), wadah].filter(Boolean);
+      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'), h('button.tbl.polos', { onclick: formulirWA }, 'Formulir WA')), tombolEkspor()), wadah].filter(Boolean);
 }
 async function salin(t, teks) { if (/ID#/.test(t)) t = tandaiUji(t); try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
