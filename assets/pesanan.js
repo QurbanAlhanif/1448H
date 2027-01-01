@@ -37,6 +37,35 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, 'Sertifikat qurban'), h('button.tutup', { 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), h('img.bukti', { src: gambar, alt: 'Sertifikat qurban atas nama ' + d.sebutan + ' ' + d.nama }),
       h('a.tbl', { href: pdf, download: nama + '.pdf' }, 'Simpan PDF'), h('a.tbl.polos', { href: gambar, download: nama + '.jpg' }, 'Simpan gambar'))); dlg.showModal();
   });
+  // Pequrban mengirim bukti transfernya sendiri; tetap diperiksa admin keuangan sebelum dihitung.
+  const tunggu = p.pembayaran.filter(b => b.status === 'menunggu').reduce((t, b) => t + b.nominal, 0);
+  const formBukti = () => {
+    const ref = acak(), tutup = h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×'), tombol = h('button.tbl', null, 'Kirim bukti'), usul = p.sisa - tunggu;
+    const f = h('form.isi', { onsubmit: ev => { ev.preventDefault(); sibuk(tombol, 'Mengirim…', async () => {
+      const d = isian(f), berkas = await siapkanBerkas(f.elements.foto.files[0]);
+      await panggil('unggahBuktiPublik', { kode, nominal: d.nominal, bank: d.bank, tgl_transfer: d.tgl_transfer, berkas, ref_klien: ref });
+      dlg.addEventListener('close', () => location.reload(), { once: true });
+      dlg.replaceChildren(h('div.isi', null, h('h2', null, 'Bukti sudah terkirim'), h('p', null, 'Terima kasih. Panitia akan mencocokkannya dengan mutasi rekening. Hasilnya tampil di halaman ini.'), h('button.tbl', { type: 'button', onclick: () => dlg.close() }, 'Selesai')));
+    }); } }, h('div.judul', null, h('h2', null, 'Unggah bukti transfer'), tutup),
+      h('p', null, 'Sisa tagihan ' + rp(p.sisa) + '.' + (tunggu ? ' Bukti ' + rp(tunggu) + ' sedang dicek, jadi tidak perlu dikirim lagi.' : '')),
+      bidang('Foto atau PDF bukti transfer', h('input', { name: 'foto', type: 'file', accept: 'image/*,application/pdf', required: true })),
+      bidang('Nominal transfer', bacaRp(h('input', { name: 'nominal', type: 'number', min: 1, required: true, inputmode: 'numeric', value: usul > 0 ? usul : '' })), 'Ubah sesuai jumlah yang ditransfer bila dicicil.'),
+      bidang('Tanggal transfer', h('input', { name: 'tgl_transfer', type: 'date', required: true, max: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) })),
+      bidang('Bank pengirim', h('input', { name: 'bank', maxlength: 40, placeholder: 'BSI, BCA, Mandiri' }), 'Boleh dikosongkan.'), tombol);
+    dlg.replaceChildren(f); dlg.showModal();
+  };
+  // Tahapan qurban: yang sudah lewat, yang sedang ditunggu, dan berikutnya. Server lama belum mengirim datanya, jadi bagiannya tidak tampil.
+  const tahapan = () => {
+    const s = p.sembelih, g = p.daging || {}, k = p.kirim, l = [['Pesanan dicatat', true, tgl(p.waktu, 1)],
+      ['Pembayaran lunas', p.status_bayar === 'LUNAS', p.status_bayar === 'LUNAS' ? p.lunas_pada && tgl(p.lunas_pada, 1) : tunggu ? 'Bukti transfer sedang dicek panitia' : 'Sisa ' + rp(p.sisa)]];
+    if (s) {
+      l.push(['Hewan disembelih', s.sudah, s.sudah ? s.waktu && tgl(s.waktu, 1) : s.belum_dibagi ? 'Jadwal menyusul setelah kelompok sapi dibagi' : s.jam ? 'Perkiraan pukul ' + s.jam.replace(':', '.') + ' WIB' : 'Menunggu giliran pada hari penyembelihan']);
+      if (p.ambil_daging) l.push(['Daging siap diambil', !!(g.siap || g.diambil), g.siap ? g.lokasi + ', sejak ' + tgl(g.siap, 1) : !g.diambil && 'Panitia akan memberi kabar'], ['Daging sudah diambil', !!g.diambil, g.diambil && tgl(g.diambil, 1)]);
+    } else if (p.kelola === 'ambil') l.push(['Hewan diambil di kandang', !!p.hewan_diambil, p.hewan_diambil && tgl(p.hewan_diambil, 1)]);
+    else l.push(['Hewan diantar', !!k, k ? k.status !== 'terkirim' && 'Sejak ' + tgl(k.waktu, 1) : p.tgl_kirim && 'Jadwal ' + p.tgl_kirim + ' Idul Adha'], ['Hewan diterima', !!k && k.status === 'terkirim', k && k.status === 'terkirim' && k.penerima + ', ' + tgl(k.waktu, 1)]);
+    const kini = l.findIndex(x => !x[1]);
+    return h('section.tahapan', null, h('h2', null, 'Tahapan Qurban'), h('ol', null, l.map(([n, sudah, ket], i) => h('li' + (sudah ? '.sudah' : i === kini ? '.kini' : ''), { 'aria-current': i === kini ? 'step' : null }, h('b', null, n, h('span.sr', null, sudah ? ' (sudah)' : ' (belum)')), ket && h('small', null, ket)))));
+  };
   const foto = Object.fromEntries((p.foto || []).map(f => [f.tahap, f]));
 
   // Mengubah *tebal* dan alamat https menjadi elemen; teks lain dipasang apa adanya.
@@ -52,6 +81,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section', null, label('Petugas Sales', h('div', null, p.sales.nama || '-'))),
     h('section', null, label('Nama Pequrban', h('h1', null, h('span', null, p.sebutan), ' ' + p.nama), h('div.wa', null, ikon('wa'), p.no_hp))),
     h('section.abu.apit', null, label('Jenis Hewan', h('b', null, hewan + ' ' + p.kelas)), label('Jumlah', h('b', null, p.jumlah)), p.grup && label('Grup', h('b', null, p.grup))),
+    !p.batal && 'bisa_unggah' in p && tahapan(),
     h('section.hijau', null, label('Metode Pengelolaan', h('div.cara', null, '"' + p.pengelolaan + '"')),
       p.request_daging && h('div.garis', null, label('Request Daging', h('i', null, p.request_daging))),
       p.daging && h('div.garis', null, label('Status Daging', h('b', null, p.daging.diambil ? 'Sudah diambil ' + tgl(p.daging.diambil, 1) : 'Sudah siap diambil di ' + p.daging.lokasi), p.daging.siap && h('small', { style: 'display:block' }, 'Sejak ' + tgl(p.daging.siap, 1) + '. Mohon segera diambil dan sebutkan nomor ID.'))),
@@ -64,8 +94,9 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section.status.' + status, null, h('span', null, 'Status'), h('strong', null, status)),
     h('section.abu', null, rinci([['Harga', rp(p.harga)], p.ongkir && ['Ongkir', rp(p.ongkir)], p.ongkir && ['Total', rp(p.tagihan)], ['Sudah diterima', rp(p.terbayar)], p.sisa > 0 && !p.batal && ['Sisa tagihan', rp(p.sisa)], p.batas_bayar && ['Batas bayar', tgl(p.batas_bayar, 1) + ' WIB']]),
       p.sisa < 0 && h('p', null, 'Kelebihan bayar ' + rp(-p.sisa) + '. Silakan hubungi sales.'),
-      p.sisa > 0 && !p.batal && p.info_rekening && h('div.garis', null, label('Pembayaran ke', h('div.teks', null, kaya(p.info_rekening))))),
-    ...p.pembayaran.map(b => h('section.abu.bayar', null, label('Tgl Bayar', h('b', null, tgl(b.tgl, 1))), label('Bank', h('b', null, b.bank || '-')), b.ada_bukti ? label('Bukti', h('button.tbl.kecil', { onclick: lihat(b) }, 'Lihat')) : h('div'),
+      p.sisa > 0 && !p.batal && p.info_rekening && h('div.garis', null, label('Pembayaran ke', h('div.teks', null, kaya(p.info_rekening)))),
+      p.bisa_unggah && h('button.tbl', { type: 'button', onclick: formBukti }, 'Unggah bukti transfer')),
+    ...p.pembayaran.map(b => h('section.abu.bayar', null, label('Tgl Bayar', h('b', null, tgl(b.tgl, 1).replace(' 00:00', ''))), label('Bank', h('b', null, b.bank || '-')), b.ada_bukti ? label('Bukti', h('button.tbl.kecil', { onclick: lihat(b) }, 'Lihat')) : h('div'),
       h('div.bawah', null, h('b', null, rp(b.nominal)), h('span.tanda.' + b.status, null, st[b.status])))),
     !p.batal && h('section.hijau', null, h('h2', null, ikon('kamera'), 'Dokumentasi Qurban'), tahap.map(([k, n]) => { const f = foto[k], dalam = [ikon(k === 'kirim' ? 'truk' : 'foto'), h('b', null, n), h('small', null, f ? tgl(f.waktu, 1) : 'Belum ada')];
       return f ? h('button.foto', { type: 'button', onclick: lihatFoto(k, n) }, dalam) : h('div.foto.belum', null, dalam); })),
