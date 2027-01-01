@@ -50,10 +50,15 @@ footer{background:var(--soft);padding-block:28px}footer p{max-width:85ch}footer 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .lukis g{transition:opacity .25s}
 @media print{header .peran,.status,nav,.geser,.tbl{display:none}.tata{display:block}.lukis{position:static}.gbr button{max-height:none}section{break-inside:avoid-page}}
-.kePanel{margin-inline-start:auto;color:#fff;border:1.5px solid #cfd3fa;border-radius:8px;min-height:44px;padding:9px 14px;text-decoration:none;flex:none}</style></head><body>
+.status .aksi{display:flex;gap:8px;flex:none}#keCari{padding:8px 11px;display:grid;place-items:center}
+.cari{padding-top:20px;scroll-margin-top:84px}.cari input{width:100%;min-height:50px;font:inherit;color:inherit;padding:10px 16px;border:1.5px solid var(--biru);border-radius:10px;background:var(--bg)}
+.cari p{margin-top:10px}.cari ul{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cari ul:empty{display:none}.cari li+li{border-top:1px solid var(--line)}
+.cari li button{width:100%;text-align:start;background:none;border:0;color:inherit;font:inherit;padding:12px 14px;line-height:1.45}.cari li button:hover{background:var(--soft)}.cari li b{display:block;color:var(--biru)}
+mark{background:#f0b64a;color:#171a33;border-radius:3px;padding-inline:1px}.ketemu{outline:3px solid #f0b64a;outline-offset:5px;border-radius:6px}.kePanel{margin-inline-start:auto;color:#fff;border:1.5px solid #cfd3fa;border-radius:8px;min-height:44px;padding:9px 14px;text-decoration:none;flex:none}</style></head><body>
 <header><div class="w"><div class="merek"><img src="ikon/ikon-192.png" alt=""><span>Qurban Al-Hanif 1448H<small>Yayasan Al-Hanif Cilegon</small></span><a class="kePanel" href="panel.html">Buka panel</a></div>
 <h1>Pedoman panitia qurban</h1><p>Pilih peran Anda. Pedoman di bawah hanya menampilkan bab dan langkah untuk peran itu. Boleh memilih lebih dari satu.</p><div class="peran" id="peran"></div></div></header>
-<div class="status"><div class="w"><div aria-live="polite"><b id="siapa"></b><small id="maju"></small></div><button class="tbl" id="ganti">Ganti peran</button></div></div>
+<div class="status"><div class="w"><div aria-live="polite"><b id="siapa"></b><small id="maju"></small></div><div class="aksi"><button class="tbl" id="keCari" aria-label="Cari di pedoman"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="tbl" id="ganti">Ganti peran</button></div></div></div>
+<div class="w cari" id="kotakCari" role="search"><input type="search" id="cari" placeholder="Cari di pedoman, misalnya timbangan" aria-label="Cari di pedoman" autocomplete="off" enterkeyhint="search"><p id="jmlCari" role="status" hidden></p><ul id="hasilCari"></ul><p id="lainCari" hidden><button class="tbl" id="semuaCari"></button></p></div>
 <div class="w tata"><nav id="nav" aria-label="Daftar bab"></nav><main id="isi"></main></div>
 <footer><div class="w"><p><small>Tangkapan layar memakai nama dan pesanan karangan, bukan data pequrban. Centang tersimpan di perangkat ini saja.</small></p>
 <p><small>Rujukan: <a href="https://bpmsph.ditjenpkh.pertanian.go.id/storage/master/file/DbH0nDAs_Permentan_No_114_Tahun_2014_Kurban.pdf">Permentan 114/2014</a> (jeroan terpisah, kantong bersih dan tidak beracun, pembagian paling lama 4 jam) dan <a href="https://fapet.ugm.ac.id/?p=8304">Fakultas Peternakan UGM</a> (plastik bening atau putih, daging tidak dicuci).</small></p></div></footer>
@@ -239,7 +244,7 @@ function gambarTahap(geser){
  $('ke').textContent=(T+1)+' dari '+KEMAS.length+'. '+KEMAS[T][0];$('mundur').disabled=!T;$('lanjut').textContent=T===KEMAS.length-1?'Ulangi':'Berikutnya';
 }
 function kemajuan(){const tampil=BAB.filter(b=>boleh(b.peran));let a=0,n=0;tampil.forEach(b=>{const l=langkahBab(b),x=l.filter(y=>S.cek[y.k]).length;a+=x;n+=l.length;const t=document.querySelector(`nav a[data-b="${b.id}"]`);if(t)t.classList.toggle('beres',l.length>0&&x===l.length)});
- $('maju').textContent=`${tampil.length} dari ${BAB.length} bab, ${a} dari ${n} langkah dicentang`}
+ $('maju').textContent=`${tampil.length} bab, ${a} dari ${n} langkah dicentang`}
 function gambar(){
  $('peran').innerHTML=`<button data-p="" aria-pressed="${!S.peran.length}"><b>Semua bab</b><small>Pedoman lengkap</small></button>`+Object.entries(PERAN).map(([k,[a,b]])=>`<button data-p="${k}" aria-pressed="${S.peran.includes(k)}"><b>${a}</b><small>${b}</small></button>`).join('');
  $('siapa').textContent=S.peran.length?S.peran.map(k=>PERAN[k][0]).join(', '):'Semua bab';
@@ -247,7 +252,7 @@ function gambar(){
  $('nav').innerHTML=Object.entries(FASE).map(([f,n])=>{const x=l.filter(b=>b.fase===f);return x.length?`<div><b>${n}</b>${x.map(b=>`<a href="#bab-${b.id}" data-b="${b.id}">${b.judul}</a>`).join('')}</div>`:''}).join('');
  $('isi').innerHTML=Object.keys(FASE).flatMap(f=>l.filter(b=>b.fase===f)).map(b=>{const g=(b.gbr||[]).filter(x=>boleh(x[2]));
   return `<section id="bab-${b.id}"><small>${FASE[b.fase]}</small><h2>${b.judul}</h2>`+(b.khusus==='kemas'?kemasHtml():b.khusus==='takaran'?takaranHtml():`<div class="bab${g.length?' ada':''}"><div><ul class="cek">${langkahBab(b).map(x=>cekHtml(x.k,x.t+untuk(x.p))).join('')}</ul>${b.awas?`<div class="awas">${b.awas.map(t=>`<p>${t}</p>`).join('')}</div>`:''}</div>${g.length?`<div><div class="gbr" tabindex="0" role="group" aria-label="Potongan gambar">${g.map(([k,n])=>`<figure><button data-g="${k}" data-n="${n}" aria-label="Perbesar: ${n}"><img src="${IMG[k][0]}" width="${IMG[k][1]}" height="${IMG[k][2]}" alt="${n}"></button><figcaption>${n}</figcaption></figure>`).join('')}</div>${g.length>1?`<p class="lagi">Geser untuk melihat ${g.length} gambar. Ketuk untuk memperbesar.</p>`:''}</div>`:''}</div>`)+`</section>`}).join('');
- kemajuan();gambarTakaran();gambarTahap();
+ kemajuan();gambarTakaran();gambarTahap();if($('cari').value)cari();
 }
 $('peran').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;S.peran=!k?[]:S.peran.includes(k)?S.peran.filter(x=>x!==k):[...S.peran,k];simpan();
  try{history.replaceState(null,'','#'+(S.peran.join('-')||'semua'))}catch(x){}gambar();$('peran').querySelector(`[data-p="${k}"]`).focus()});
@@ -258,6 +263,36 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-g]'),t=e.t
  if(g){$('bjudul').textContent=g.dataset.n;$('bgbr').src=IMG[g.dataset.g][0];$('bgbr').alt=g.dataset.n;$('besar').showModal();$('besar').scrollTop=0}
  if(t){T=+t.dataset.t;gambarTahap()}
  if(e.target.id==='lanjut'){T=(T+1)%KEMAS.length;gambarTahap()}if(e.target.id==='mundur'&&T){T--;gambarTahap()}});
+// Pencarian. Semua kata harus ada di satu langkah atau judul babnya. Ejaan yang sering tertukar disamakan.
+const samakan=s=>s.toLowerCase().replace(/antrean/g,'antrian').replace(/kurban/g,'qurban').replace(/plastik|pelastik|kresek/g,'plastik').replace(/\bwa\b/g,'whatsapp').replace(/\b(password|sandi)\b/g,'pin').replace(/[^a-z0-9]+/g,' ').trim();
+const aman=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ISI_CARI='.cek label>span,.awas p,.tahap button>span,tbody tr,.sub>h3,.sub>p,.inti span,.isian label,figcaption';
+const cocok=(teks,kata)=>{const x=' '+samakan(teks);return kata.every(k=>x.includes(k.length<4?' '+k:k))};
+// Kata pendek seperti "pin" juga awal kata lain, jadi yang persis didahulukan.
+const persis=(teks,kata)=>{const x=' '+samakan(teks)+' ';return kata.every(k=>k.length>3||x.includes(' '+k+' '))?.5:0};
+const rapi=e=>{const c=e.cloneNode(true);c.querySelectorAll('.untuk,input').forEach(x=>x.remove());c.querySelectorAll('td:not(:last-child),b').forEach(x=>x.append(': '));return c.textContent.replace(/\s+/g,' ').trim()};
+const tandai=(s,kata)=>{const p=[...new Set([...kata,...$('cari').value.toLowerCase().split(/[^a-z0-9]+/)])].filter(k=>k.length>1).sort((a,b)=>b.length-a.length);return p.length?s.split(new RegExp('('+p.join('|')+')','gi')).map((x,i)=>i%2?`<mark>${aman(x)}</mark>`:aman(x)).join(''):aman(s)};
+let HASIL=[];
+function cari(){
+ const kata=samakan($('cari').value).split(' ').filter(Boolean),ada=kata.join('').length>1;HASIL=[];let lain=0;
+ if(ada){document.querySelectorAll('#isi section').forEach(s=>{const h=s.querySelector('h2'),j=h.textContent,kena=cocok(j,kata);if(kena)HASIL.push({e:h,j,t:'',n:2+persis(j,kata)});
+   s.querySelectorAll(ISI_CARI).forEach(e=>{const t=rapi(e);if(cocok(t,kata))HASIL.push({e,j,t,n:1+persis(t,kata)});else if(!kena&&cocok(j+' '+t,kata))HASIL.push({e,j,t,n:0})})});
+  HASIL.sort((a,b)=>b.n-a.n);
+  // Bab dan langkah peran lain tidak sedang tampil, jadi dihitung dari datanya.
+  BAB.forEach(b=>{const x=boleh(b.peran);if(!x&&cocok(b.judul,kata))lain++;[...(b.langkah||[]),...(x?[]:b.awas||[]),...(!x&&b.khusus==='kemas'?KEMAS.map(k=>k[0]+' '+k[1]):[])].forEach(l=>{const a=Array.isArray(l);if((!x||a&&!boleh(l[1]))&&cocok(a?l[0]:l,kata))lain++})})}
+ const batasi=15;$('jmlCari').hidden=!ada;$('jmlCari').textContent=HASIL.length?HASIL.length+' hasil'+(HASIL.length>batasi?`, ${batasi} teratas ditampilkan. Tambah kata supaya lebih tepat.`:''):'Tidak ditemukan'+(S.peran.length?' di peran yang dipilih.':'. Coba kata lain, misalnya label atau jadwal.');
+ $('hasilCari').innerHTML=ada?HASIL.slice(0,batasi).map((x,i)=>`<li><button data-h="${i}"><b>${tandai(x.j,kata)}</b>${x.t?tandai(x.t,kata):'Buka bab ini'}</button></li>`).join(''):'';
+ $('lainCari').hidden=!lain;$('semuaCari').textContent=`Cari di semua peran (${lain} hasil lain)`;
+}
+function bukaHasil(i){const x=HASIL[i];if(!x)return;document.querySelectorAll('.ketemu').forEach(e=>e.classList.remove('ketemu'));
+ const f=x.e.closest('button,label')?.querySelector('input')||x.e.closest('button');if(f)f.focus({preventScroll:true});else{x.e.tabIndex=-1;x.e.focus({preventScroll:true})}
+ if(x.e.closest('[data-t]')){T=+x.e.closest('[data-t]').dataset.t;gambarTahap()}
+ x.e.scrollIntoView({block:'center'});x.e.classList.add('ketemu');setTimeout(()=>x.e.classList.remove('ketemu'),4000)}
+$('cari').addEventListener('input',cari);
+$('cari').addEventListener('keydown',e=>{if(e.key==='Enter'&&HASIL.length){e.preventDefault();bukaHasil(0)}if(e.key==='Escape'){$('cari').value='';cari()}});
+$('hasilCari').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)bukaHasil(+b.dataset.h)});
+$('semuaCari').onclick=()=>{S.peran=[];simpan();try{history.replaceState(null,'','#semua')}catch(x){}gambar();$('cari').focus()};
+$('keCari').onclick=()=>{$('cari').focus({preventScroll:true});$('cari').select();$('kotakCari').scrollIntoView({block:'start'})};
 $('btutup').onclick=()=>$('besar').close();$('besar').addEventListener('click',e=>{if(e.target===$('besar'))$('besar').close()});
 addEventListener('hashchange',()=>{if(location.hash==='#semua')S.peran=[];else if(!dariHash())return;simpan();gambar()});
 if(location.hash==='#semua')S.peran=[];
