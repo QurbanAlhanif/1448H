@@ -2,7 +2,7 @@ const isi = $('#isi'), dlg = $('#dlg');
 let saya, data = { pesanan: [], kelas: [] }, tab = 'pesanan', orang = [], halaman = 0, perHal = 10, naik = false;
 const alamatWeb = new URL('./', location.href).href; // folder tempat panel ini berada
 const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
-const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
+const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman', 'database'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
 const punya = (...r) => saya.peran.some(x => r.includes(x) || (x === 'superadmin' && r.includes('admin'))); // Super Admin bisa semua yang bisa dilakukan Admin
 window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); };
 const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
@@ -106,7 +106,7 @@ const CEK = { menunggu: 'Menunggu cek mutasi', terverifikasi: 'Sudah dicek', dit
 // Pesanan LUNAS terkunci: tidak bisa dibayar lagi, dan hanya admin atau panitia yang bisa mengubah atau membatalkannya.
 function izinPesanan(p) {
   const aktif = p.status !== 'batal', lunas = p.status_bayar === 'LUNAS', kelola = punya('admin', 'panitia'), pegang = p.boleh_ubah || punya('keuangan');
-  return { aktif, kirimWa: aktif && pegang, bayar: aktif && pegang && !lunas, ubah: aktif && p.boleh_ubah && (!lunas || kelola), lapor: aktif && (!p.boleh_ubah || (lunas && !kelola)), kunci: aktif && lunas };
+  return { aktif, kirimWa: aktif && pegang, bayar: aktif && pegang && !lunas, ubah: aktif && p.boleh_ubah && (!lunas || kelola), lapor: aktif && punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman') && (!p.boleh_ubah || (lunas && !kelola)), kunci: aktif && lunas };
 }
 const waPesanan = (p, isi) => 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + (isi ? '?text=' + encodeURIComponent(isiBuktiPesan(p)) : '');
 // Menu di bawah nomor ID, seperti aplikasi 1447H.
@@ -179,7 +179,7 @@ function tabPesanan() {
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
-      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'), tombolEkspor())), wadah].filter(Boolean);
+      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA')), tombolEkspor()), wadah].filter(Boolean);
 }
 async function salin(t, teks) { if (/ID#/.test(t)) t = tandaiUji(t); try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 

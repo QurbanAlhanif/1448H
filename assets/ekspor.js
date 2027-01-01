@@ -1,6 +1,6 @@
 // Mengunduh pesanan yang tampil di tab Pesanan sebagai berkas .xlsx, bisa dibuka di Excel dan Google Sheets.
 // Berkasnya dibuat di perangkat ini tanpa layanan lain. Isinya memuat nomor HP dan alamat, jadi perannya dibatasi.
-const PERAN_EKSPOR = ['superadmin', 'admin'];
+const PERAN_EKSPOR = ['superadmin', 'database'];
 let pesananTampil = []; // diisi tab Pesanan setiap kali saringannya berubah
 
 // Isi sel: teks, angka, atau tanggal. Nomor HP dan ID tetap teks supaya angka 0 di depannya tidak hilang.
@@ -70,4 +70,4 @@ async function unduhExcel() {
   const url = URL.createObjectURL(buatXlsx(lembarPesanan(l))), a = h('a', { href: url, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3);
   pesan(l.length + ' pesanan diunduh. Berkasnya memuat nomor HP dan alamat, jadi jangan disebarkan.');
 }
-const tombolEkspor = () => punya(...PERAN_EKSPOR) && h('button.tbl.polos', { onclick: ev => sibuk(ev.currentTarget, 'Menyiapkan…', unduhExcel) }, 'Unduh Excel');
+const tombolEkspor = () => punya(...PERAN_EKSPOR) && h('div.duaTombol', null, h('button.tbl.polos', { onclick: ev => sibuk(ev.currentTarget, 'Menyiapkan…', unduhExcel) }, 'Unduh Excel'));

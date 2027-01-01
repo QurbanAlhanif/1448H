@@ -25,16 +25,18 @@ const INFO_PERAN = {
     bisa: ['Melihat rekap persiapan', 'Melihat evaluasi rapat'], tidak: 'Mengubah data apa pun' },
   log: { nama: 'Pemantau log', ringkas: 'Melihat catatan aktivitas semua petugas',
     bisa: ['Membuka halaman Log aktivitas dari Menu', 'Melihat siapa yang masuk dan siapa yang mengubah data, beserta isi perubahannya'], tidak: 'Mengubah data. Isi log memuat data pesanan dan pembayaran, jadi berikan hanya kepada orang yang dipercaya' },
+  database: { nama: 'Database', ringkas: 'Mengolah data pesanan di Excel atau Google Sheets',
+    bisa: ['Melihat, mencari, dan menyaring semua pesanan', 'Mengunduh daftar pesanan, pembayaran, dan ringkasannya ke Excel'], tidak: 'Mengubah data apa pun. Berkas unduhannya memuat nomor HP dan alamat, jadi berikan hanya kepada orang yang dipercaya' },
   panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
     bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur area kandang, sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
     bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Melihat pesanan yang belum lunas per sales dan mengingatkannya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
   admin: { nama: 'Admin', ringkas: 'Mengurus kegiatan harian aplikasi',
-    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, harga dan stok, serta batas waktu bayar', 'Melihat semua pesanan dan bukti transfernya', 'Mengunduh daftar pesanan dan pembayaran ke Excel'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
+    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, harga dan stok, serta batas waktu bayar', 'Melihat semua pesanan dan bukti transfernya'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
   superadmin: { nama: 'Super Admin', ringkas: 'Memegang kendali penuh atas aplikasi',
     bisa: ['Semua yang bisa dilakukan peran lain', 'Mengatur akun Admin dan Keuangan', 'Mengesahkan pembayaran dan memeriksanya ulang', 'Mengubah rekening pembayaran, menerbitkan sertifikat, dan membuat cadangan data', 'Mengaktifkan mode ujicoba dan menghapus datanya'], tidak: '' }
 };
-const PERAN_KHUSUS = ['superadmin', 'admin', 'keuangan', 'log']; // akunnya hanya bisa diatur Super Admin
+const PERAN_KHUSUS = ['superadmin', 'admin', 'keuangan', 'log', 'database']; // akunnya hanya bisa diatur Super Admin
 const NAMA_PERAN = Object.fromEntries(Object.entries(INFO_PERAN).map(([k, v]) => [k, v.nama]));
 // Jendela sendiri, supaya isian di form yang sedang terbuka di belakangnya tidak hilang.
 function bukaInfoPeran(milik = [], daftar = Object.keys(INFO_PERAN)) {
