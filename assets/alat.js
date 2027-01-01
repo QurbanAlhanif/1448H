@@ -76,9 +76,9 @@ function pesan(teks, jenis) {
 }
 // Mencegah tombol tertekan dua kali; tombol selalu kembali normal walaupun gagal.
 async function sibuk(btn, teks, fn) {
-  const asli = btn.textContent; btn.disabled = true; btn.textContent = teks;
+  const asli = btn.textContent; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = teks;
   try { return await fn(); } catch (e) { if (e.kode === 'SESI' && window.keluar) keluar(); pesan(e.message, 'salah'); }
-  finally { btn.disabled = false; btn.textContent = asli; }
+  finally { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = asli; }
 }
 // Angka rupiah dibacakan di bawah kotaknya, supaya salah nol langsung terlihat.
 function bacaRp(i) { const s = h('small', { role: 'status' }); i.bacaRp = () => { s.textContent = i.value ? 'Terbaca ' + rp(i.value) : ''; }; i.addEventListener('input', i.bacaRp); i.bacaRp(); return [i, s]; }
@@ -152,4 +152,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('#akun,#btnTentang,.butirFitur')) atur(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !kotak.hidden) { atur(false); buka.focus(); } });
   gambar(); siapkanPasang();
+})();
+
+/* ===== Gerak halus: isi muncul sekali saat halaman dibuka dan saat ganti tab, tidak saat data disegarkan ===== */
+(() => {
+  const isi = $('#isi'); if (!isi) return; let jam;
+  const gerak = (k, ms) => { clearTimeout(jam); isi.classList.remove('masuk', 'ganti'); void isi.offsetWidth; isi.classList.add(k); jam = setTimeout(() => isi.classList.remove(k), ms); };
+  new MutationObserver((_, o) => { if (isi.querySelector(':scope>.kosong:only-child')) return; o.disconnect(); gerak('masuk', 700); }).observe(isi, { childList: true });
+  isi.addEventListener('click', e => { if (e.target.closest('.tabs button,.grupTab button')) gerak('ganti', 300); }, true);
+  document.addEventListener('touchstart', () => {}, { passive: true }); // supaya tombol terasa ditekan juga di iPhone
 })();
