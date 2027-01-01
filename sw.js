@@ -4,7 +4,7 @@
 const VERSI = '60', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
  "index.html": "1a561032b61c1449",
- "panel.html": "15fa1d70e8bc3056",
+ "panel.html": "187f40b9f26c6265",
  "pesanan.html": "15e17dbce5ae3c49",
  "antrean.html": "660ac30b816f4c86",
  "relawan.html": "10b73fe21e0e4109",
@@ -36,7 +36,8 @@ const SIDIK = {
  "assets/pengadaan.js": "772e62f0d25e2bbf",
  "assets/qr.js": "547ecdf1697a8cdf",
  "assets/antre.js": "0df5febeff4887d4",
- "assets/suara.js": "cb673f3e9da737f0",
+ "assets/suara.js": "b81ba9b178427658",
+ "assets/suaranama.js": "e8c12262dfeca662",
  "assets/ujicoba.js": "f69db0074b579482",
  "assets/kandang.js": "3c09a38cae96003a",
  "assets/daging.js": "a15f9097f5cf50af",
