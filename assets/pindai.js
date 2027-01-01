@@ -5,19 +5,25 @@ const mintaDaging = p => p.status !== 'batal' && (p.jatah === 'minta' || p.jatah
 const cariId = v => { const n = Number(String(v).replace(/\D/g, '')); return n ? data.pesanan.find(p => Number(p.id) === n) : null; };
 
 /* ---------- Cetak label ---------- */
-// Tata letak dan ukuran mengikuti label 1447H (100 x 70 mm, 8 per lembar A4), ditambah QR di kanan.
-const ISI_LEMBAR = 8, saringLabel = { id: '', isi: 'belum', jumlah: '1', hewan: '' };
+// Label 100 x 63 mm, 10 per lembar Folio/F4 tegak (215 x 330 mm, 2 kolom x 5 baris). Nomor ID dan kode hewan di dalam gambar anting telinga.
+const ISI_LEMBAR = 10, saringLabel = { id: '', isi: 'belum', jumlah: '1', hewan: '' };
 const jenisDaging = p => /^sapi/i.test(p.kelas) ? 'SAPI' : /^kambing/i.test(p.kelas) ? 'KAMBING' : 'DOMBA';
 function isiLabelDaging() {
   const s = saringLabel, cocok = rentangId(s.id); if (!cocok) return [];
   return data.pesanan.filter(p => mintaDaging(p) && (s.isi === 'semua' || !p.diambil) && (!s.hewan || (jenisDaging(p) === 'SAPI') === (s.hewan === 'sapi')) && cocok(Number(p.id))).sort((a, b) => a.id - b.id);
 }
+function bentukAnting() {
+  const t = document.createElement('template');
+  t.innerHTML = '<svg viewBox="0 0 752 268" aria-hidden="true"><g fill="none" stroke="#1a2188" stroke-width="11"><path d="M42 66h62c50 0 48-60 106-60h492a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44H210c-58 0-56-60-106-60H42a36 36 0 0 1-36-36v-64a36 36 0 0 1 36-36z"/><circle cx="81" cy="134" r="30"/><path stroke-width="6" d="M456 58v152"/></g></svg>'; return t.content.firstChild;
+}
 function lembarDaging(l) {
   const s = saringLabel, n = Number(s.jumlah), hal = [];
   const el = l.flatMap(p => Array.from({ length: n }, (_, i) => { const kode = /^sapi/i.test(p.kelas) && kodeSapi(p.grup);
-    return h('div.label.dg', null, h('div.bingkaiKalung', null, h('div.atasKalung', null, h('div.pas', { 'data-maks': 11 }, h('span', null, Number(p.id))), h('div.pas', { 'data-maks': 11 }, h('span', null, kode ? kode.join('.') : INISIAL[p.kelas] || p.kelas)), h('div.pas', { 'data-maks': 5.4 }, h('span', null, CARA_KALUNG[p.pengelolaan] || ''))),
-      h('div.badanDg', null, h('div.isiDg', null, h('div.namaDg', null, h('img', { src: 'ikon/logo.svg', alt: '' }), h('div.pas', { 'data-maks': 8 }, h('span', null, p.nama_pequrban))), h('div.judulDg', null, 'Pesanan'), h('div.pas', { 'data-maks': 5.6 }, h('span', null, p.request_daging || 'Belum diisi')), h('div.pas.catatanDg', { 'data-maks': 3.4 }, h('span', null, 'Catatan : ' + (p.catatan || '-')))),
-        h('div.qrDg', null, gambarQr(alamatBungkus(p.id)), n > 1 && h('small', null, 'Bungkus ' + (i + 1) + ' dari ' + n))))); }));
+    return h('div.label.dg', null, h('div.isiDg', null,
+      h('div.atasDg', null, h('div.antingDg', null, bentukAnting(), h('div.pas', { 'data-maks': 12 }, h('span', null, Number(p.id))), h('div.pas', { 'data-maks': 12 }, h('span', null, kode ? kode.join('.') : INISIAL[p.kelas] || p.kelas))),
+        h('div.urutDg', null, n > 1 && [h('small', null, 'Bungkus'), h('b', null, (i + 1) + ' dari ' + n)]), h('div.kelolaDg', null, h('img', { src: 'ikon/logo.svg', alt: '' }), h('span', null, CARA_KALUNG[p.pengelolaan] || ''))),
+      h('div.pas.namaDg', { 'data-maks': 9 }, h('span', null, p.nama_pequrban)),
+      h('div.bawahDg', null, h('div.pesananDg', null, h('small', null, 'Pesanan'), h('div.pas', { 'data-maks': 5.4 }, h('span', null, (p.request_daging || 'Belum diisi').replace(/(\d|[&+]) (?=\S)/g, '$1\u00a0')))), h('div.pas.catatanDg', { 'data-maks': 3.5 }, h('span', null, 'Catatan : ' + (p.catatan || '-'))), h('div.qrDg', null, gambarQr(alamatBungkus(p.id)))))); }));
   let u = $('#ukurKalung'); if (!u) document.body.append(u = h('div', { id: 'ukurKalung', 'aria-hidden': 'true' }));
   u.replaceChildren(...el); paskanHuruf(u); u.replaceChildren();
   for (let i = 0; i < el.length; i += ISI_LEMBAR) hal.push(h('div.lembarDaging', null, el.slice(i, i + ISI_LEMBAR)));
@@ -26,7 +32,7 @@ function lembarDaging(l) {
 function siapkanLabelDaging() {
   if (!saya || tab !== 'labeldaging') return 0;
   $('#cetak')?.remove(); const l = isiLabelDaging();
-  if (l.length) document.body.append(h('div', { id: 'cetak' }, h('style', null, '@page{size:A4 portrait;margin:0}'), lembarDaging(l)));
+  if (l.length) document.body.append(h('div', { id: 'cetak' }, h('style', null, '@page{size:215mm 330mm;margin:0}'), lembarDaging(l)));
   return l.length;
 }
 addEventListener('beforeprint', siapkanLabelDaging);
@@ -34,12 +40,14 @@ function tabLabelDaging() {
   const s = saringLabel, wadah = h('div', { style: 'display:grid;gap:12px' }), cetak = h('button.tbl', { onclick: ev => sibuk(ev.currentTarget, 'Menyiapkan…', async () => { if (!siapkanLabelDaging()) return; await document.fonts.ready; await Promise.all([...document.querySelectorAll('#cetak img')].map(i => i.decode().catch(() => {}))); print(); }) }, '');
   const isiDaftar = () => {
     const l = isiLabelDaging(), n = l.length * Number(s.jumlah), kosong = l.filter(p => p.jatah === 'kosong');
-    cetak.disabled = !n; cetak.textContent = 'Cetak ' + n + ' label (' + Math.ceil(n / ISI_LEMBAR) + ' lembar A4)';
+    cetak.disabled = !n; cetak.textContent = 'Cetak ' + n + ' label (' + Math.ceil(n / ISI_LEMBAR) + ' lembar F4)';
     wadah.replaceChildren(!rentangId(s.id) ? h('div.info.salah', { role: 'alert' }, 'Nomor ID belum benar. Contoh: 1-50, 63') : '', kosong.length ? h('div.info', null, kosong.length + ' pesanan belum diisi permintaan dagingnya: ID#' + kosong.slice(0, 15).map(p => p.id).join(', #') + (kosong.length > 15 ? ', dan lainnya' : '') + '. Lengkapi dulu sebelum mencetak.') : '',
       n ? h('small', null, 'Contoh lembar pertama.') : h('div.kartu.kosong', null, 'Tidak ada label yang cocok dengan pilihan ini.'), h('div.contohF4', null, lembarDaging(l.slice(0, Math.ceil(ISI_LEMBAR / Number(s.jumlah)))).slice(0, 1)));
   };
   const ubah = k => ev => { s[k] = ev.target.value; isiDaftar(); }; isiDaftar();
-  return [h('div.kartu', null, h('div.baris', { style: 'align-items:center;justify-content:space-between' }, h('h2', null, 'Label bungkus daging'), cetak), h('p', null, 'Untuk plastik daging tiap pequrban yang minta bagian. Ukuran label 10 × 7 cm, 8 per lembar. Pada jendela cetak, pilih kertas A4, margin "Tidak ada", dan skala 100%.')),
+  // Ukuran huruf diukur, jadi contoh digambar ulang begitu huruf labelnya selesai dimuat.
+  Promise.all(['600', '700'].map(b => document.fonts.load(b + ' 20px DINish'))).then(() => { if (wadah.isConnected) isiDaftar(); }).catch(() => {});
+  return [h('div.kartu', null, h('div.baris', { style: 'align-items:center;justify-content:space-between' }, h('h2', null, 'Label bungkus daging'), cetak), h('p', null, 'Untuk plastik daging tiap pequrban yang minta bagian. Ukuran label 10 × 6,3 cm, 10 per lembar. Pada jendela cetak, pilih kertas F4 (Folio, 215 × 330 mm), margin "Tidak ada", dan skala 100%.')),
     h('div.kartu.saringKalung', null, bidang('Label tiap pesanan', pilihan('', [['1', '1 label'], ['2', '2 label'], ['3', '3 label'], ['4', '4 label']], s.jumlah, { onchange: ubah('jumlah') })),
       bidang('Hewan', pilihan('', [['', 'Semua'], ['kecil', 'Domba dan kambing'], ['sapi', 'Sapi']], s.hewan, { onchange: ubah('hewan') })), bidang('Tampilkan', pilihan('', [['belum', 'Belum diambil'], ['semua', 'Semua']], s.isi, { onchange: ubah('isi') })), bidang('Nomor ID', h('input', { value: s.id, placeholder: 'Semua. Contoh: 1-50, 63', oninput: ubah('id') }))), wadah];
 }

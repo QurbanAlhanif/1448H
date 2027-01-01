@@ -177,13 +177,17 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 .tigaAngka{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:end}.penerima1{display:grid;gap:6px}.penerima1.beres{opacity:.75}
 .cetakBagi td{height:11mm}.cetakBagi td.ttd{width:38mm}
 
-/* Label bungkus daging: 100 x 70 mm, 2 x 4 per lembar A4 tegak */
-.lembarDaging{background:#fff;color:#111;width:100%;aspect-ratio:210/297;display:grid;grid-template-columns:repeat(2,47.619%);grid-template-rows:repeat(4,23.569%);place-content:center;overflow:hidden}
-#ukurKalung .label.dg{height:700px}.label.dg .bingkaiKalung{margin:2.5cqw}
-.badanDg{display:grid;grid-template-columns:minmax(0,1fr) 31cqw;grid-template-rows:minmax(0,1fr);min-height:0}.isiDg{display:grid;grid-template-rows:minmax(0,1.15fr) auto minmax(0,1fr) minmax(0,.62fr);gap:.8cqw;padding:1.2cqw 1cqw 1.2cqw 1.6cqw;min-width:0;min-height:0}
-.namaDg{display:grid;grid-template-columns:10cqw minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}.namaDg img{width:10cqw;height:10cqw}.judulDg{justify-self:center;border:.4cqw solid #2b4fae;padding:.7cqw 4cqw;font-size:3.6cqw;line-height:1.1}.isiDg .catatanDg{place-items:end start;text-align:left;padding:0}.isiDg .pas span{overflow-wrap:break-word}
-.qrDg{display:grid;align-content:center;justify-items:center;gap:.6cqw}.qrDg svg{width:30cqw;height:30cqw}.qrDg small{font-size:3cqw;color:#111;font-weight:700}
-@media print{#cetak .lembarDaging{width:210mm;height:296.8mm;aspect-ratio:auto;grid-template-columns:repeat(2,100mm);grid-template-rows:repeat(4,70mm);break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#cetak .lembarDaging:last-child{break-after:auto}}
+/* Label bungkus daging: 100 x 63 mm, 2 x 5 per lembar F4 tegak (215 x 330 mm) */
+@font-face{font-family:DINish;font-weight:600;src:url(huruf/dinish-600.woff2) format("woff2")}@font-face{font-family:DINish;font-weight:700;src:url(huruf/dinish-700.woff2) format("woff2")}
+.lembarDaging{background:#fff;color:#111;width:100%;aspect-ratio:215/330;display:grid;grid-template-columns:repeat(2,46.512%);grid-template-rows:repeat(5,19.091%);place-content:center;overflow:hidden}
+#ukurKalung .label.dg{height:630px}.label.dg{font-family:DINish,Bahnschrift,Arial,sans-serif;font-weight:600;color:#000;outline-color:#8b8f9c}.label.dg small{color:inherit}
+.isiDg{margin:4cqw 5cqw;display:grid;grid-template-rows:16.5cqw minmax(0,1fr) 23cqw;gap:1.4cqw;min-width:0;min-height:0}.isiDg>.pas,.bawahDg .pas{padding:0}.isiDg .pas span{overflow-wrap:break-word}
+.atasDg{display:grid;grid-template-columns:46.3cqw minmax(0,1fr) auto;gap:1cqw;min-height:0}.antingDg{position:relative;display:grid;grid-template-columns:16.3cqw 16.8cqw;grid-template-rows:minmax(0,1fr);padding:1cqw 1.2cqw 1cqw 11.2cqw;gap:.8cqw;min-height:0;color:#1a2188;font-weight:700;line-height:1}.antingDg svg{position:absolute;inset:0;width:100%;height:100%}.antingDg .pas{position:relative;padding:0 .7cqw}
+.urutDg{display:grid;align-content:center;justify-items:center;line-height:1.15;white-space:nowrap}.urutDg small{font-size:3cqw}.urutDg b{font-size:4.2cqw}.kelolaDg{display:grid;align-content:space-between;justify-items:end;color:#1a2188}.kelolaDg img{width:10.5cqw;height:10.5cqw}.kelolaDg span{font-size:4cqw;line-height:1.1;white-space:nowrap}
+.isiDg .namaDg{place-items:center start;text-align:left;font-weight:700}
+.bawahDg{display:grid;grid-template-columns:minmax(0,1fr) 23cqw;grid-template-rows:minmax(0,1fr) 6cqw;column-gap:4cqw;min-height:0}.pesananDg{display:grid;grid-template-rows:auto minmax(0,1fr);border-left:.8cqw solid #1a2188;padding-left:2.8cqw;margin-bottom:1.6cqw;min-height:0}.pesananDg small{font-size:3.3cqw;line-height:1.1}.pesananDg .pas{place-items:start;line-height:1.15;padding-top:.5cqw;text-align:left}
+.isiDg .catatanDg{place-items:center start;text-align:left;border-top:.2cqw solid #777;padding-top:.8cqw}.qrDg{grid-area:1/2/3/3;position:relative}.qrDg svg{position:absolute;left:-2.8cqw;top:-2.8cqw;width:28.6cqw;height:28.6cqw}
+@media print{#cetak .lembarDaging{width:215mm;height:329.8mm;aspect-ratio:auto;grid-template-columns:repeat(2,100mm);grid-template-rows:repeat(5,63mm);break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#cetak .lembarDaging:last-child{break-after:auto}}
 .layarScan{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;margin:auto;width:100%}.layarScan video{width:100%;height:100%;object-fit:cover;display:block}.ketikId small{flex:1 0 100%}.ketikId input{flex:1;min-width:0}
 
 /* Relawan dan nametag (80 x 100 mm tegak, 8 per lembar F4 mendatar) */
