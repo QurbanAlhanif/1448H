@@ -12,9 +12,9 @@ function isiLabelDaging() {
   const s = saringLabel, cocok = rentangId(s.id); if (!cocok) return [];
   return data.pesanan.filter(p => mintaDaging(p) && (s.isi === 'semua' || !p.diambil) && (!s.hewan || (jenisDaging(p) === 'SAPI') === (s.hewan === 'sapi')) && cocok(Number(p.id))).sort((a, b) => a.id - b.id);
 }
-function bentukAnting(garis = true) {
+function bentukAnting(garis = 456) { // garis = letak garis pemisah, 0 bila tanpa garis
   const t = document.createElement('template');
-  t.innerHTML = '<svg viewBox="0 0 752 268" aria-hidden="true"><g fill="none" stroke="#1a2188" stroke-width="11"><path d="M42 66h62c50 0 48-60 106-60h492a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44H210c-58 0-56-60-106-60H42a36 36 0 0 1-36-36v-64a36 36 0 0 1 36-36z"/><circle cx="81" cy="134" r="30"/>' + (garis ? '<path stroke-width="6" d="M456 58v152"/>' : '') + '</g></svg>'; return t.content.firstChild;
+  t.innerHTML = '<svg viewBox="0 0 752 268" aria-hidden="true"><g fill="none" stroke="#1a2188" stroke-width="11"><path d="M42 66h62c50 0 48-60 106-60h492a44 44 0 0 1 44 44v168a44 44 0 0 1-44 44H210c-58 0-56-60-106-60H42a36 36 0 0 1-36-36v-64a36 36 0 0 1 36-36z"/><circle cx="81" cy="134" r="30"/>' + (garis ? '<path stroke-width="6" d="M' + garis + ' 58v152"/>' : '') + '</g></svg>'; return t.content.firstChild;
 }
 function lembarDaging(l) {
   const s = saringLabel, n = Number(s.jumlah), hal = [];
@@ -138,8 +138,9 @@ function dialogBungkus(id, lanjut) {
     bisa && mintaDaging(p) && !p.diambil && h('button.tbl', { onclick: simpan('tandaiDaging', () => ({ id: p.id, ambil: true }), (q, r) => { q.diambil = { waktu: r.waktu, oleh: saya.nama }; }, ' sudah mengambil daging') }, '✓ Sudah Diambil'),
     bisa && mintaDaging(p) && !p.diambil && !p.siap && !lanjut && h('div.baris', null, ke, h('button.tbl.polos', { onclick: ev => ke.value ? simpan('siapDaging', () => ({ ids: [p.id], lokasi: ke.value }), q => { q.siap = { waktu: new Date().toISOString(), lokasi: ke.value, oleh: saya.nama, waktu_kabar: '', dikabari_oleh: '' }; }, ' ditandai siap diambil')(ev) : pesan('Pilih dulu tempatnya', 'salah') }, 'Tandai siap')), lagi);
 }
-// Label yang discan dengan kamera HP biasa membuka panel.html#d=12.
+// Label yang discan dengan kamera HP biasa membuka panel.html#d=12 (daging) atau panel.html#h=12 (kalung hewan).
 function bukaBungkus() {
+  const k = /^#h=([a-z]{0,3}\d{1,6})$/i.exec(location.hash); if (k && saya && waktuMuat) { history.replaceState(null, '', location.pathname); return dialogKalung(k[1].toUpperCase()); }
   const m = /^#d=(\d{1,6})$/.exec(location.hash); if (!m || !saya || !waktuMuat) return; history.replaceState(null, '', location.pathname);
   if (urusDaging()) { tab = 'ceklis'; gambar(); } dialogBungkus(m[1], false);
 }
