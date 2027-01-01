@@ -48,6 +48,12 @@ table{width:100%;border-collapse:collapse;text-align:start}th,td{text-align:star
 .gram{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}.gram b{display:block;font-size:clamp(1.3rem,4vw,1.8rem);line-height:1.15}.hasil .pesan{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.pesan p+p{margin-top:6px}.baik{color:var(--ok);font-weight:700}.buruk{color:var(--salah);font-weight:700}
 footer{background:var(--soft);padding-block:28px}footer p{max-width:85ch}footer p+p{margin-top:8px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Gerak halus: tidak berlaku saat mencetak dan bila perangkat memakai "kurangi gerakan" */
+@keyframes muncul{from{opacity:0}}@keyframes naik{from{opacity:0;translate:0 16px}}@keyframes gambar{from{opacity:0;scale:1.04}}
+@media screen and (prefers-reduced-motion:no-preference){button,nav a,.kePanel{-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s,color .2s,box-shadow .25s,translate .25s cubic-bezier(.2,.7,.2,1),scale .2s cubic-bezier(.2,.7,.2,1)}:is(button,.kePanel):active:not(:disabled){scale:.97;transition-duration:.06s}
+.gbr img{transition:scale .5s cubic-bezier(.2,.7,.2,1);transform-origin:top}dialog[open]{animation:naik .28s cubic-bezier(.2,.7,.2,1)}dialog[open]::backdrop{animation:muncul .25s}dialog[open] img{animation:gambar .5s cubic-bezier(.2,.7,.2,1)}.merek img{animation:gambar .6s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){.tbl:hover:not(:disabled),.peran button:hover,.kePanel:hover{translate:0 -2px;box-shadow:0 8px 18px -8px #0b0e2299}.gbr button:hover{box-shadow:0 10px 24px -12px #0b0e2299}.gbr button:hover img{scale:1.04}}
+@supports(animation-timeline:view()){.gbr{animation:naik linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}}
 .lukis g{transition:opacity .25s}
 @media print{header .peran,.status,nav,.geser,.tbl{display:none}.tata{display:block}.lukis{position:static}.gbr button{max-height:none}section{break-inside:avoid-page}}
 .status .aksi{display:flex;gap:8px;flex:none}#keCari{padding:8px 11px;display:grid;place-items:center}
