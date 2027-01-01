@@ -10,6 +10,8 @@ const Antrean = (() => {
   return {
     async simpan(x) { try { await kerja('readwrite', s => s.put(x)); cadangan.delete(x.ref); return true; } catch (e) { cadangan.set(x.ref, x); return false; } },
     async hapus(ref) { cadangan.delete(ref); try { await kerja('readwrite', s => s.delete(ref)); } catch (e) {} },
+    // Foto milik akun lain di HP ini. Hanya akun itu yang bisa mengirimnya, jadi pemakai berikutnya perlu diberi tahu.
+    async akunLain(semua) { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} const o = {}; [...l, ...cadangan.values()].filter(x => (semua || !saya || x.username !== saya.username) && (modeUji === null || !!x.uji === !!modeUji)).forEach(x => { o[x.username] = (o[x.username] || 0) + 1; }); return o; },
     async semua() { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} return [...l, ...cadangan.values()].filter(x => saya && x.username === saya.username).sort((a, b) => a.waktu - b.waktu); }
   };
 })();
@@ -19,6 +21,10 @@ const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].
 const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales', 'jurkam') || t === 'kirim');
 const dalamAntrean = (id, t) => antreFoto.find(x => x.tahap === t && x.ids.includes(id));
 
+async function ingatkanFotoLain(semua) {
+  const l = Object.entries(await Antrean.akunLain(semua)), ada = $('#fotoLain'); if (ada) ada.remove(); if (!l.length) return;
+  isi.before(h('div.info.salah', { id: 'fotoLain', role: 'status', style: 'margin:12px' }, l.map(([u, n]) => h('p', null, h('b', null, n + ' foto dari akun ' + u + ' belum terkirim.'), ' Masuk lagi sebagai ' + u + ' di HP ini supaya fotonya terkirim.'))));
+}
 async function segarkanAntrean() { antreFoto = await Antrean.semua(); const w = $('#antreFoto'); if (w) isiAntrean(w); const n = $('#tabFoto'); if (n) n.textContent = namaTabFoto(); }
 const namaTabFoto = () => 'Foto hewan' + (antreFoto.length ? ' (' + antreFoto.length + ')' : '');
 // Mengirim satu per satu. Gangguan sinyal: berhenti dan dicoba lagi nanti. Ditolak server: ditandai, menunggu keputusan petugas.

@@ -4,7 +4,7 @@ const alamatWeb = new URL('./', location.href).href; // folder tempat panel ini 
 const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
 const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman', 'database'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
 const punya = (...r) => saya.peran.some(x => r.includes(x) || (x === 'superadmin' && r.includes('admin'))); // Super Admin bisa semua yang bisa dilakukan Admin
-window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); };
+window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); ingatkanFotoLain(true); };
 const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
 $('#btnKeluar').onclick = () => { jejak('keluar'); keluar(); }; $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran); $('#btnTentang').onclick = bukaTentang; $('#btnLog').onclick = () => { location.href = 'log.html'; };
 $('#btnPedoman').onclick = () => { location.href = 'pedoman.html#' + saya.peran.join('-'); }; // terbuka langsung pada peran akun ini
@@ -57,7 +57,7 @@ async function mulai() {
   tab = !petugas() ? (punya('jurkam') ? 'foto' : punya('daging') ? 'ceklis' : punya('pengadaan') ? 'pengadaan' : punya('kandang') ? 'jemput' : punya('antrean') ? 'antre' : punya('informasi') ? 'informasi' : punya('koordinator') ? 'relawan' : punya('perlengkapan') ? 'alat' : 'rekap') : punya('keuangan') && !punya('admin', 'sales') ? 'periksa' : 'pesanan';
   const l = tabTersimpan(); if (l && l.u === saya.username) tab = l.tab; // HP kadang memuat ulang halaman sepulang dari kamera
   antreFoto = []; Object.assign(saringFoto, { tahap: '', cari: '', isi: 'belum', batas: 30 }); [saringDaging, saringJemput].forEach(s => Object.assign(s, { cari: '', isi: 'belum', batas: 30 }));
-  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat(); bukaBungkus(); bukaRelawan(); ingatkanPin(); ingatkanUji(); kirimAntrean(); // foto yang tertunda dari pemakaian sebelumnya
+  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat(); bukaBungkus(); bukaRelawan(); ingatkanPin(); ingatkanUji(); ingatkanFotoLain(); kirimAntrean(); // foto yang tertunda dari pemakaian sebelumnya
 }
 let urutMuat = 0, waktuMuat = 0;
 async function muat() {
