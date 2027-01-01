@@ -144,7 +144,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   const kotak = h('div.kotak', { hidden: true }, panel && h('div', { id: 'profil', hidden: true }, h('strong', { id: 'siapa' }), h('small', { id: 'peran' })), panel && h('div', { id: 'cariFitur', hidden: true }), tTema, sub);
   if (document.querySelector('link[rel=manifest]')) { const p = butir('Pasang aplikasi', { hidden: true }); tombolPasang.push(p); kotak.append(p); }
   if (panel) kotak.append(butir('Tentang aplikasi', { id: 'btnTentang' }));
-  if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Log aktivitas', { id: 'btnLog', hidden: true }), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
+  if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Pedoman panitia', { id: 'btnPedoman' }), butir('Log aktivitas', { id: 'btnLog', hidden: true }), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
   const buka = h('button.tbl.kecil', { type: 'button', 'aria-expanded': 'false', onclick: () => atur(kotak.hidden) }, 'Menu');
   const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (ya && window.siapkanCari) siapkanCari(kotak); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
   const menu = h('div.menu', null, buka, kotak); document.querySelector('.kop>div').append(menu);

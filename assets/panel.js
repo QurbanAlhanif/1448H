@@ -7,6 +7,7 @@ const punya = (...r) => saya.peran.some(x => r.includes(x) || (x === 'superadmin
 window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); };
 const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
 $('#btnKeluar').onclick = () => { jejak('keluar'); keluar(); }; $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran); $('#btnTentang').onclick = bukaTentang; $('#btnLog').onclick = () => { location.href = 'log.html'; };
+$('#btnPedoman').onclick = () => { location.href = 'pedoman.html#' + saya.peran.join('-'); }; // terbuka langsung pada peran akun ini
 
 function dialog(judul, ...badan) {
   dlg.replaceChildren(h('div.isi', null, h('div.judul', null, h('h2', null, judul), h('button.tutup', { type: 'button', 'aria-label': 'Tutup', onclick: () => dlg.close() }, '×')), ...badan.filter(Boolean)));
