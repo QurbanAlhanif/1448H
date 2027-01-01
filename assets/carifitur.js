@@ -2,7 +2,7 @@
 // Tulisan setelah @ = hanya untuk peran itu, karena tombolnya tidak dimiliki peran lain.
 let tabKini = [];
 const ISI_TAB = {
-  pesanan: ['Pesanan baru@admin,panitia,sales', 'Tempel dari WA@admin,panitia,sales', 'Link form pequrban@admin,panitia,sales', 'Cari ID, nama, atau nomor HP pequrban', 'Bukti bayar dan pembayaran'],
+  pesanan: ['Pesanan baru@admin,panitia,sales', 'Tempel dari WA@admin,panitia,sales', 'Link form pequrban@admin,panitia,sales', 'Cari ID, nama, atau nomor HP pequrban', 'Bukti bayar dan pembayaran', 'Unduh Excel atau spreadsheet@admin'],
   tagihan: ['Sisa tagihan dan cicilan', 'Ingatkan pembayaran lewat WA', 'Batas waktu pelunasan', 'Jatuh tempo'], sapi: ['Kelompok 7 orang', 'Lembar kelompok', 'Slot sapi yang belum penuh'], izin: ['Permintaan ganti jenis hewan'], koreksi: ['Perbaikan data yang salah'], informasi: ['Jawab pertanyaan pequrban', 'Status pesanan'],
   iklan: ['Flyer dan brosur harga', 'Teks promosi WhatsApp', 'Daftar harga untuk disebar', 'Terbitkan iklan@admin'],
   foto: ['Foto kandang, hari H, dan sembelih', 'Kamera dan dokumentasi'], pengadaan: ['Kebutuhan hewan', 'Hasil QC di vendor', 'Keberangkatan dari vendor'], hewan: ['Catat hewan datang', 'Cek harian kandang', 'Lapor sakit atau mati', 'Berita acara', 'Hewan pengganti'],

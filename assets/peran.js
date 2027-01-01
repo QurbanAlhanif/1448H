@@ -30,7 +30,7 @@ const INFO_PERAN = {
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
     bisa: ['Memeriksa bukti transfer, lalu mengesahkan atau menolaknya', 'Melihat pesanan yang belum lunas per sales dan mengingatkannya', 'Mencatat anggaran, pemasukan, dan pengeluaran', 'Melihat semua pesanan dan statistik'], tidak: 'Mengubah pesanan' },
   admin: { nama: 'Admin', ringkas: 'Mengurus kegiatan harian aplikasi',
-    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, harga dan stok, serta batas waktu bayar', 'Melihat semua pesanan dan bukti transfernya'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
+    bisa: ['Mengurus semua pesanan, hewan, antrian, daging, dan relawan', 'Menyetujui petugas dan mengatur akunnya, selain akun Admin dan Keuangan', 'Mengatur informasi, rundown, foto contoh hewan, harga dan stok, serta batas waktu bayar', 'Melihat semua pesanan dan bukti transfernya', 'Mengunduh daftar pesanan dan pembayaran ke Excel'], tidak: 'Mengesahkan pembayaran, membuka anggaran, mengubah rekening, menerbitkan sertifikat, dan mengatur akun Admin' },
   superadmin: { nama: 'Super Admin', ringkas: 'Memegang kendali penuh atas aplikasi',
     bisa: ['Semua yang bisa dilakukan peran lain', 'Mengatur akun Admin dan Keuangan', 'Mengesahkan pembayaran dan memeriksanya ulang', 'Mengubah rekening pembayaran, menerbitkan sertifikat, dan membuat cadangan data', 'Mengaktifkan mode ujicoba dan menghapus datanya'], tidak: '' }
 };

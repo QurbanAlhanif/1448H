@@ -158,7 +158,7 @@ function tabPesanan() {
   function isiTabel() {
     const idSaja = /^\s*(id\s*)?#/i.test(saring.cari), c = saring.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''), hp = c.replace(/[\s-]/g, '').replace(/^(\+62|0)(?=8)/, '62'); // ID#001 dan 0812-… juga dikenali
     const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || !idSaja && (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c) || (/^628\d+$/.test(hp) && (p.no_hp + ' ' + p.no_hp_notifikasi).includes(hp))) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) &&
-      (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)); if (!naik) l.reverse();
+      (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)); pesananTampil = l.slice(); if (!naik) l.reverse();
     const hal = Math.min(halaman, Math.max(0, Math.ceil(l.length / perHal) - 1)), awal = hal * perHal, batal = l.filter(p => p.status === 'batal').length; halaman = hal;
     const pindah = n => () => { halaman = hal + n; isiTabel(); wadah.scrollIntoView({ block: 'start' }); };
     if (!l.length) return wadah.replaceChildren(h('div.kartu.kosong', null, data.pesanan.length ? 'Tidak ada pesanan yang cocok dengan pencarian ini.' : 'Belum ada pesanan. ' + (!bolehPesan ? 'Pesanan akan muncul di sini setelah masuk lewat link form atau dicatat petugas sales.' : link ? 'Bagikan link form Anda, atau tekan Pesanan baru.' : 'Tekan Pesanan baru untuk mencatat.')));
@@ -179,7 +179,7 @@ function tabPesanan() {
       pilihan('', [['', 'Semua kelola'], ...Object.entries(KELOLA)], saring.kelola, { 'aria-label': 'Pengelolaan', onchange: ubah('kelola') }),
       pilihan('', [['', 'Semua sales'], ...(punya('sales') ? [[saya.username, 'Pesanan saya']] : []), ...namaSales], saring.sales, { 'aria-label': 'Sales', onchange: ubah('sales') }),
       pilihan('', [10, 25, 50, 100].map(n => [n, n + ' baris']), perHal, { 'aria-label': 'Jumlah baris', onchange: ev => { perHal = Number(ev.target.value); halaman = 0; isiTabel(); } }),
-      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'))), wadah].filter(Boolean);
+      bolehPesan && h('div.duaTombol', null, h('button.tbl', { onclick: () => formPesanan() }, 'Pesanan baru'), h('button.tbl.polos', { onclick: () => formPasteWA() }, 'Tempel dari WA'), tombolEkspor())), wadah].filter(Boolean);
 }
 async function salin(t, teks) { if (/ID#/.test(t)) t = tandaiUji(t); try { await navigator.clipboard.writeText(t); pesan(teks || 'Link disalin'); } catch (e) { prompt('Salin ini:', t); } }
 
