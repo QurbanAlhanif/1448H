@@ -70,7 +70,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
   // Tahapan qurban: yang sudah lewat, yang sedang ditunggu, dan berikutnya. Server lama belum mengirim datanya, jadi bagiannya tidak tampil.
   const tahapan = () => {
     const s = p.sembelih, g = p.daging || {}, k = p.kirim, l = [['Pesanan dicatat', true, tgl(p.waktu, 1)],
-      ['Pembayaran lunas', p.status_bayar === 'LUNAS', p.status_bayar === 'LUNAS' ? p.lunas_pada && tgl(p.lunas_pada, 1) : tunggu ? 'Bukti transfer sedang dicek panitia' : 'Sisa ' + rp(p.sisa)]];
+      ['Status pembayaran', p.status_bayar === 'LUNAS', p.status_bayar === 'LUNAS' ? 'Lunas' + (p.lunas_pada ? ', ' + tgl(p.lunas_pada, 1) : '') : 'Belum lunas, ' + (tunggu ? 'bukti transfer sedang dicek panitia' : 'sisa ' + rp(p.sisa))]];
     if (s) {
       l.push(['Hewan disembelih', s.sudah, s.sudah ? s.waktu && tgl(s.waktu, 1) : s.belum_dibagi ? 'Jadwal menyusul setelah kelompok sapi dibagi' : s.jam ? 'Perkiraan pukul ' + s.jam.replace(':', '.') + ' WIB' : 'Menunggu giliran pada hari penyembelihan']);
       if (p.ambil_daging) l.push(['Daging siap diambil', !!(g.siap || g.diambil), g.siap ? g.lokasi + ', sejak ' + tgl(g.siap, 1) : !g.diambil && 'Panitia akan memberi kabar'], ['Daging sudah diambil', !!g.diambil, g.diambil && tgl(g.diambil, 1)]);
