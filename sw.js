@@ -1,20 +1,20 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '73', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '74', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "ad817d07a56fb938",
- "panel.html": "5bf3e47446ec2b9a",
- "pesanan.html": "b0f40a510d5a4a87",
- "antrean.html": "0814d26c0669a149",
- "relawan.html": "8abd6aac402ca2d0",
- "log.html": "566bdd445f6d197e",
+ "index.html": "9f78b921dbbf16c0",
+ "panel.html": "d3ee7d58674e8deb",
+ "pesanan.html": "e2109e90b612af38",
+ "antrean.html": "cb54839eb038f5e6",
+ "relawan.html": "a11a90c5ec79ad1d",
+ "log.html": "ebbe7230b311ef23",
  "assets/iklan.js": "7d18318d91e374dd",
  "assets/log.js": "268954a0a2ee59fc",
- "daftar.html": "19caf19bb12f48b1",
+ "daftar.html": "9d6986e8a058be15",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
- "assets/gaya.css": "0b79321a5f0194c2",
+ "assets/gaya.css": "a1a4634101147074",
  "assets/alat.js": "09d6f314c762102b",
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "4dbc34946d8d16f6",
@@ -22,7 +22,7 @@ const SIDIK = {
  "assets/panel.js": "d737a720fa6223f9",
  "assets/sertifikat.js": "b1f08746dfbc7c82",
  "assets/cetak.js": "4d73557e756d97ba",
- "assets/kalung.js": "4e4269dac26b478d",
+ "assets/kalung.js": "c49b0bc1104e6fc3",
  "assets/ceklis.js": "61aca35f7aecd8b3",
  "assets/contoh.js": "f550cb24918486a2",
  "assets/persiapan.js": "7ac163adff951160",
@@ -43,7 +43,7 @@ const SIDIK = {
  "assets/kandang.js": "3c09a38cae96003a",
  "assets/daging.js": "94b113a06a849fb9",
  "assets/timbang.js": "20580d991e0de4f2",
- "assets/pindai.js": "92c343a170763fc5",
+ "assets/pindai.js": "51bfaa24c88ea26c",
  "assets/jsqr.js": "70b3377e7ab18b9c",
  "assets/tim.js": "5f7dee18ff3252c7",
  "assets/kelompok.js": "b2cf701fca3778a3",
