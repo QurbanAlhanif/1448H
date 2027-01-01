@@ -26,7 +26,7 @@ const INFO_PERAN = {
   log: { nama: 'Pemantau log', ringkas: 'Melihat catatan aktivitas semua petugas',
     bisa: ['Membuka halaman Log aktivitas dari Menu', 'Melihat siapa yang masuk dan siapa yang mengubah data, beserta isi perubahannya'], tidak: 'Mengubah data. Isi log memuat data pesanan dan pembayaran, jadi berikan hanya kepada orang yang dipercaya' },
   database: { nama: 'Database', ringkas: 'Mengolah data pesanan di Excel atau Google Sheets',
-    bisa: ['Melihat, mencari, dan menyaring semua pesanan', 'Mengunduh daftar pesanan, pembayaran, dan ringkasannya ke Excel'], tidak: 'Mengubah data apa pun. Berkas unduhannya memuat nomor HP dan alamat, jadi berikan hanya kepada orang yang dipercaya' },
+    bisa: ['Melihat, mencari, dan menyaring semua pesanan', 'Mengunduh daftar pesanan, pembayaran, dan ringkasannya ke Excel'], tidak: 'Mengubah data apa pun. Nomor HP di unduhannya disamarkan, tetapi nama dan alamatnya lengkap, jadi berikan hanya kepada orang yang dipercaya' },
   panitia: { nama: 'Panitia', ringkas: 'Panitia inti yang mengelola pesanan dan pelaksanaan',
     bisa: ['Mengubah semua pesanan dan memutuskan permintaan ganti hewan', 'Mengatur area kandang, sapi patungan, pengiriman, antrian, daging, dan relawan', 'Memantau dan menjalankan hari H dari satu layar, di tab Kendali hari H', 'Mengatur harga dan stok, serta mencatat notulen rapat'], tidak: 'Mengesahkan pembayaran, membuka anggaran, dan mengatur akun pengguna' },
   keuangan: { nama: 'Keuangan', ringkas: 'Memeriksa pembayaran dan mencatat anggaran',
