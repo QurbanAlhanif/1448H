@@ -1,7 +1,7 @@
 // Pesanan dari teks WhatsApp: teks dibaca di HP ini, lalu mengisi form pesanan biasa. Tidak ada yang tersimpan sebelum tombol Simpan ditekan.
 // Urutan penting: label yang lebih khusus ditulis lebih dulu.
 const LABEL_TEMPEL = [
-  ['lewat', /^(nomor id|no\.? ?id|id|id pesanan|tgl\.? pesan(an)?|tanggal( pesan(an)?)?|tgl|harga|total|bayar|pembayaran|bukti( transfer| pesan.*)?|cek online|radius|link|kode pesan|waktu)$/],
+  ['lewat', /^(nomor id|no\.? ?id|id|id pesanan|tgl\.? pesan(an)?|tanggal( pesan(an)?)?|tgl|harga|total|bayar|pembayaran|bukti( transfer| pesan.*)?|cek online|radius|link|kode pesan|waktu|link form(ulir)?|((no\.?|nomor) ?)?(hp|wa|whatsapp) sales)$/],
   ['no_hp_notifikasi', /^(no\.?|nomor)? ?(hp|wa|whatsapp)? ?(notif|notifikasi|kabar)( wa| whatsapp)?$/],
   ['tujuan_hp', /^((no\.?|nomor) ?)?(hp|wa|whatsapp|telp\.?|telepon|kontak)( ?\/ ?(hp|wa))? (si )?penerima$/], ['tujuan_nama', /^(nama )?(si )?penerima( di lokasi| hewan)?$/],
   ['no_hp', /^((no\.?|nomor) ?)?(hp|h\.p|wa|w\.a|whatsapp|telp\.?|tlp\.?|telepon|telpon|handphone|kontak|hp ?\/ ?wa|wa ?\/ ?hp|(hp|wa|telepon) (aktif|pe[kq]ur?ban|pemesan))$/],
@@ -35,22 +35,85 @@ function cariKelola(s) {
   if (/(sembelih|potong)\s+sendiri/.test(t)) return 'sendiri';
   return /(sembelih|potong|kelola)\w*\s+(oleh\s+|di\s+|ke\s+)?(panitia|al[\s-]?hanif|yayasan)|(titip|dititip)\w*\s+(sembelih|potong)|^\s*(oleh\s+)?(panitia|al[\s-]?hanif)\s*$/.test(t) ? 'panitia' : '';
 }
+// ---------- Formulir teks WhatsApp ----------
+// Formulir kosong yang dikirim sales ke calon pequrban. Kalimat tetapnya ditulis sekali di sini, dipakai untuk membuat formulir dan untuk melewatinya saat jawabannya ditempel kembali.
+const FORM_WA = { judul: 'FORMULIR PESANAN QURBAN', lembaga: 'Yayasan Al-Hanif Cilegon', petunjuk: ['Cara mengisi: salin pesan ini, isi setelah tanda titik dua, lalu kirim kembali ke sales Anda.', 'Bisa juga langsung diisi lewat link di atas.', 'Satu formulir untuk satu pesanan.'],
+  bagian: ['DATA PEQURBAN', 'HEWAN QURBAN', 'PENGELOLAAN HEWAN', 'KHUSUS HEWAN YANG DIKIRIM'], opsi: '▫️' };
+const hurufWa = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), TETAP_WA = [FORM_WA.lembaga, ...FORM_WA.petunjuk, ...FORM_WA.bagian].map(hurufWa), AWAL_CHAT = /^\s*(?:\[[^\]]{5,40}\]\s*[^:]{1,60}:|\d{1,2}[/.]\d{1,2}[/.]\d{2,4},?\s+\d{1,2}[.:]\d{2}\s*-\s*[^:]{1,60}:)\s*/;
+const judulWa = b => hurufWa(b.replace(AWAL_CHAT, '')).startsWith(hurufWa(FORM_WA.judul));
+/** Membuang judul, petunjuk, dan daftar pilihan milik formulir, dan keterangan dalam kurung di belakang label. Yang tersisa hanya jawaban. */
+function rapikanFormulir(teks) {
+  let label = '';
+  return teks.split('\n').map(b => {
+    const awal = (AWAL_CHAT.exec(b) || [''])[0], x = b.slice(awal.length), polos = hurufWa(x);
+    if (judulWa(b) || TETAP_WA.includes(polos) || /^\W*\[ujicoba\]/i.test(x)) return awal;
+    if (/^[\s>*_]*▫/.test(x)) return /[✅✔☑]/.test(x) && /^(kelas|pengelolaan)$/.test(label) ? awal + x.replace(/[▫✅✔☑\ufe0f]/g, '').split('(')[0].trim() : awal; // pilihan yang dicentang dianggap jawaban
+    const r = x.replace(/^([^\p{L}\p{N}]*)([\p{L}./ ]{2,30}?)\s*\(([^()]*)\)[\s*_]*[:=]/u, (s, a, l, ket) => { const k = kenaliLabel(l); return k ? a + l + ': ' + (k === 'sebutan' && /^\s*(bpk|bapak|ibu|sdri?)\s*$/i.test(ket) ? ket : '') : s; });
+    const m = /^[^\p{L}]*([^:=]{2,28}?)\s*[:=]/u.exec(r); if (m) label = kenaliLabel(m[1]) || label;
+    return awal + r;
+  }).join('\n');
+}
+/** info = jawaban infoForm: {tahun, sales: {nama, no_wa}, kelas}. Jenis yang habis tidak ditulis. */
+function teksFormulirWA(info, link, harga) {
+  const o = FORM_WA.opsi + ' ', buka = info.kelas.filter(k => k.bisa_slot || k.bisa_utuh), jatah = new Map();
+  buka.forEach(k => { const d = k.daging.pilihan.join(', '); jatah.set(d, [...(jatah.get(d) || []), k]); });
+  const hrg = k => !harga ? '' : ': ' + (k.slot_per_ekor > 1 ? [k.bisa_slot && '1/7 ' + rp(k.harga_per_slot), k.bisa_utuh && '1 ekor ' + rp(k.harga_utuh)].filter(Boolean).join(', ') : rp(k.harga_utuh));
+  const sebut = l => [...new Set(l.map(k => k.jenis))].map(j => l.filter(k => k.jenis === j).length === buka.filter(k => k.jenis === j).length ? j : l.filter(k => k.jenis === j).map(k => k.kelas).join('/')).join('/');
+  return ['*' + FORM_WA.judul + ' ' + info.tahun + '*', FORM_WA.lembaga, '', 'Sales: ' + info.sales.nama, info.sales.no_wa && 'No. HP sales: ' + hpLokal(info.sales.no_wa), 'Link formulir: ' + link, '', ...FORM_WA.petunjuk.map(x => '_' + x + '_'), '',
+    '*' + FORM_WA.bagian[0] + '*', 'Sebutan (Bpk/Ibu/Sdr/Sdri): ', 'Nama lengkap: ', 'Nama panggilan: ', 'Nomor WhatsApp: ', 'Alamat singkat: ', '',
+    '*' + FORM_WA.bagian[1] + '*', 'Jenis hewan: ', ...buka.map(k => o + k.kelas + (k.berat ? ' (' + k.berat + ')' : '') + hrg(k)), '', buka.some(k => k.slot_per_ekor > 1) && 'Jumlah (sapi boleh 1/7 atau 1 ekor): ', '',
+    '*' + FORM_WA.bagian[2] + '*', 'Pengelolaan (tulis nomornya): ', ...Object.entries(KELOLA).map(([k, t], i) => o + (i + 1) + ' = ' + t + ({ kirim: ' (bukan sapi patungan)', ambil: ' (domba dan kambing)' }[k] || '')), '',
+    'Permintaan daging (bila dikelola Al-Hanif): ', ...[...jatah].map(([d, l]) => o + sebut(l) + ': ' + d), '',
+    '*' + FORM_WA.bagian[3] + '*', 'Alamat kirim: ', 'Link Google Maps: ', 'Penerima di lokasi: ', 'HP penerima: ', '', 'Catatan: '].filter(x => x === '' || x).join('\n').replace(/\n{3,}/g, '\n\n');
+}
+async function formulirWA() {
+  const wadah = h('div', { style: 'display:grid;gap:14px' }, h('p.kosong', null, 'Memuat…')); dialog('Formulir teks WhatsApp', wadah);
+  let harga = true, urut = 0;
+  const gagal = e => { if (e.kode === 'SESI') return keluar(); wadah.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); };
+  const tampil = async (kode, pilih) => {
+    const ini = ++urut, info = await panggil('infoForm', { kode_sales: kode }); if (ini !== urut) return;
+    const link = alamatWeb + '?s=' + encodeURIComponent(kode), isiTeks = h('pre.teksIklan'), kirim = h('a.tbl.polos', { target: '_blank', rel: 'noopener' }, 'Kirim lewat WhatsApp'); let teks = '';
+    const susun = () => { teks = tandaiUji(teksFormulirWA(info, link, harga)); isiTeks.textContent = teks; kirim.href = 'https://wa.me/?text=' + encodeURIComponent(teks); }; susun();
+    wadah.replaceChildren(...[h('p', null, 'Kirim formulir ini ke calon pequrban. Setelah diisi dan dikirim balik, salin jawabannya lalu tekan Tempel dari WA.'),
+      !info.dibuka && h('div.info', null, 'Form pesanan lewat link sedang ditutup, jadi link di teks ini belum bisa dipakai.'), !info.sales.no_wa && h('div.info', null, 'Nomor WhatsApp ' + info.sales.nama + ' belum diisi, jadi nomor HP sales tidak tercantum. Admin bisa mengisinya di tab Pengguna.'),
+      pilih && pilih.length > 1 && bidang('Atas nama sales', pilihan('', pilih.map(x => [x.kode, x.nama]), kode, { onchange: ev => tampil(ev.target.value, pilih).catch(gagal) })),
+      h('label.cek', null, h('input', { type: 'checkbox', checked: harga, onchange: ev => { harga = ev.target.checked; susun(); } }), 'Cantumkan harga'),
+      h('div.duaTombol', null, h('button.tbl', { type: 'button', onclick: () => salin(teks, 'Formulir disalin, tinggal ditempel di WhatsApp') }, 'Salin formulir'), kirim), isiTeks].filter(Boolean));
+  };
+  try {
+    // Admin boleh membuatkan formulir untuk sales lain. Petugas tanpa kode sales memakai sales umum yang diatur di tab Iklan Qurban.
+    const d = punya('admin') || !saya.kode_sales ? await panggil('dataIklan').catch(e => { if (e.kode === 'SESI' || !saya.kode_sales) throw e; return {}; }) : {}, kode = saya.kode_sales || (d.sales && d.sales.kode) || (d.pilihan && d.pilihan[0] && d.pilihan[0].kode);
+    if (!kode) throw new Error('Akun Anda belum punya kode sales, jadi link dan nomor HP sales belum bisa dicantumkan. Mintalah kode sales kepada Admin.');
+    await tampil(kode, d.pilihan);
+  } catch (e) { gagal(e); }
+}
 /** Memisahkan tempelan yang berisi beberapa pesanan. Pesanan yang sama dan dikirim ulang hanya diambil yang terakhir. */
 function pisahTempel(teks) {
+  // Formulir teks punya judul, jadi tiap judul pasti awal pesanan. Di dalamnya ada baris kosong, yang pada teks biasa berarti pesanan berikutnya.
+  const bagian = [[]]; String(teks).replace(/\r/g, '').split('\n').forEach(b => { if (judulWa(b) && bagian[bagian.length - 1].some(x => judulWa(x) || barisNama(x))) bagian.push([]); bagian[bagian.length - 1].push(b); });
+  const blok = bagian.flatMap(l => l.some(judulWa) && l.filter(barisNama).length < 2 ? [l] : pisahBaris(l)), peta = new Map();
+  blok.map(x => x.join('\n').trim()).filter(Boolean).forEach((x, i) => {
+    const d = uraiTempel(x, { kelas: [], sales: [], nomorSales: [], pesanan: [] }), k = d.isi.no_hp ? d.isi.no_hp + (d.isi.nama_pequrban || '').toLowerCase() : 'b' + i;
+    if (blok.length > 1 && !d.terbaca && x.split('\n').some(judulWa) && !d.catatan.length) return; // formulir yang masih kosong ikut tersalin dari chat
+    peta.delete(k); peta.set(k, x);
+  });
+  return [...peta.values()];
+}
+const barisNama = b => { const m = /^([^:=]{2,28}?)\s*[:=]/.exec(b.replace(/[*_~`]/g, '').replace(AWAL_CHAT, '').replace(/^[^\p{L}\p{N}]+/u, '')); return !!m && kenaliLabel(m[1]) === 'nama_pequrban'; };
+function pisahBaris(l) {
   const blok = [[]]; let nama = false, batas = -1;
-  String(teks).replace(/\r/g, '').split('\n').forEach(b => {
+  l.forEach(b => {
     const kini = blok[blok.length - 1], t = b.replace(/[*_~`]/g, '').replace(/^\s*\[[^\]]{5,40}\][^:]{1,60}:/, '').replace(/^[^\p{L}\p{N}]+/u, ''), m = /^([^:=]{2,28}?)\s*[:=]/.exec(t);
     if (nama && (!b.trim() || /^\s*\[[^\]]{5,40}\]/.test(b) || /pesanan baru|bukti pesan|pemesanan hewan/i.test(b)) && (batas < 0 || /^\s*\[|pesanan baru|bukti pesan|pemesanan hewan/i.test(b) && !kini.slice(batas).some(x => /^\s*\[|pesanan baru|bukti pesan|pemesanan hewan/i.test(x)))) batas = kini.length;
     if (m && kenaliLabel(m[1]) === 'nama_pequrban') { if (nama) { blok.push(batas >= 0 ? kini.splice(batas) : []); batas = -1; } nama = true; }
     blok[blok.length - 1].push(b);
   });
-  const peta = new Map(); blok.map(x => x.join('\n').trim()).filter(Boolean).forEach((x, i) => { const d = uraiTempel(x, { kelas: [], sales: [], nomorSales: [], pesanan: [] }).isi, k = d.no_hp ? d.no_hp + (d.nama_pequrban || '').toLowerCase() : 'b' + i; peta.delete(k); peta.set(k, x); });
-  return [...peta.values()];
+  return blok;
 }
 /** Mengurai teks menjadi isian form. info: {kelas, sales: [[username, nama]], nomorSales: [], pesanan: []}. Yang tidak yakin dikosongkan dan diberi catatan, bukan ditebak diam-diam. */
 function uraiTempel(teks, info) {
   const isi = {}, catatan = [], sisa = [], pengirim = [];
-  const mentah = String(teks).replace(LINK_FORM, ' ').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\u00a0/g, ' ').replace(/\r/g, '');
+  const utuh = String(teks).replace(LINK_FORM, ' ').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\u00a0/g, ' ').replace(/\r/g, ''), mentah = rapikanFormulir(utuh);
   const maps = /(?:https?:\/\/)?(?:maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.[a-z.]+|(?:www\.)?google\.[a-z.]+\/maps)[^\s*|]*/i.exec(mentah);
   const isiKolom = (k, n) => { n = n.trim(); if (!n || /^[-–.]+$/.test(n)) return; if (isi[k] === undefined) isi[k] = n; else if (isi[k].toLowerCase() !== n.toLowerCase()) { const c = NAMA_ISIAN[k] + ' ada lebih dari satu di teks. Yang dipakai: "' + isi[k] + '".'; if (!catatan.includes(c)) catatan.push(c); } };
   let lewati = false, tunggu = '', akhir = '';
@@ -77,7 +140,7 @@ function uraiTempel(teks, info) {
     if (/^alamat/.test(akhir) && isi[akhir] && /^(rt|rw|kel|kec|desa|kota|kab|blok|no|komp|perum|kp|jl|jln|jalan|gg|samping|depan|dekat|belakang|cluster)\b/i.test(x)) { isi[akhir] += ', ' + x; return; }
     akhir = ''; sisa.push(x);
   });
-  const th = /\b(14\d\d) ?H\b/i.exec(mentah); if (th && info.tahun && !String(info.tahun).includes(th[1])) catatan.push('Teks ini dari qurban ' + th[1] + 'H. Harga dan pilihan daging mengikuti tahun ini.');
+  const th = /\b(14\d\d) ?H\b/i.exec(utuh); if (th && info.tahun && !String(info.tahun).includes(th[1])) catatan.push('Teks ini dari qurban ' + th[1] + 'H. Harga dan pilihan daging mengikuti tahun ini.');
   // Kalimat bebas: hanya mengambil yang jelas, bagian yang belum terpakai ditampilkan ke petugas.
   const pakai = new Set(), bebas = sisa.join('\n'), jenis = cariKelas(isi.kelas || bebas, info.kelas);
   sisa.forEach((x, i) => {
@@ -100,7 +163,8 @@ function uraiTempel(teks, info) {
   if (isi.sebutan) { const s = isi.sebutan.toLowerCase().replace(/\W/g, ''), n = { bapak: 'Bpk', bpk: 'Bpk', bp: 'Bpk', pak: 'Bpk', ibu: 'Ibu', bu: 'Ibu', sdr: 'Sdr', saudara: 'Sdr', sdri: 'Sdri', saudari: 'Sdri' }[s]; if (n) isi.sebutan = n; else delete isi.sebutan; }
   ['no_hp', 'no_hp_notifikasi', 'tujuan_hp'].forEach(k => { if (!isi[k]) return; const n = cariNomor(isi[k]); if (n.length > 1) catatan.push(NAMA_ISIAN[k] + ' berisi dua nomor. Yang dipakai ' + n[0] + ', yang lain ' + n.slice(1).join(', ') + '.'); if (n[0]) isi[k] = n[0]; else { catatan.push(NAMA_ISIAN[k] + ' "' + isi[k] + '" tidak terbaca sebagai nomor HP.'); delete isi[k]; } });
   if (!isi.no_hp) { const n = [...new Set(pengirim.flatMap(cariNomor))].filter(x => !info.nomorSales.includes(x)); if (n.length === 1) { isi.no_hp = n[0]; catatan.push('WhatsApp diambil dari nomor pengirim pesan. Periksa lagi.'); } }
-  const teksJenis = isi.kelas || ''; delete isi.kelas;
+  const teksJenis = (isi.kelas || '').replace(/1\/7 Rp[\d.]+, 1 ekor Rp[\d.]+/i, ''); // baris harga formulir yang ikut tersalin, bukan jumlah pesanan
+  delete isi.kelas;
   if (jenis.length === 1) {
     const k = jenis[0]; if (!k.aktif || k.sisa_slot < 1) catatan.push(k.kelas + ' sudah habis atau tidak dibuka. Pilih jenis lain.'); else isi.kelas = k.kelas;
   } else if (jenis.length) catatan.push('Teks menyebut beberapa jenis: ' + jenis.map(k => k.kelas).join(', ') + '. Pilih salah satu; satu pesanan untuk satu hewan.');
@@ -111,7 +175,8 @@ function uraiTempel(teks, info) {
     if (/\d\s*\/\s*7|patungan|sepertujuh|slot|bagian(?! daging)/.test(jml)) isi.jumlah = 'slot'; else if (/utuh|\b(1|satu)\s*ekor|seekor/.test(jml)) isi.jumlah = 'utuh'; else { isi.jumlah = 'slot'; catatan.push('Jumlah tidak disebut, sementara diisi patungan 1/7. Ganti bila maksudnya 1 ekor utuh.'); }
     if (isi.jumlah === 'utuh' && k.sisa_ekor < 1) { isi.jumlah = 'slot'; catatan.push(k.kelas + ' utuh sudah habis.'); }
   }
-  const tulis = isi.pengelolaan || ''; let kel = tulis && (cariKelola(tulis) || (/^\s*(di)?kirim(\s+hidup)?\b/i.test(tulis) ? 'kirim' : /^\s*sendiri\s*$/i.test(tulis) ? 'sendiri' : '')); if (!kel && isi.alamat_kirim) kel = 'kirim'; delete isi.pengelolaan;
+  if (/^(sama|idem|sda)\b.{0,30}$/i.test(isi.alamat_kirim || '') && isi.alamat_singkat) isi.alamat_kirim = isi.alamat_singkat;
+  const nomor = /^\(?([1-4])\)?\s*(?:[.=)-]|$)\s*/.exec(isi.pengelolaan || ''), tulis = !nomor ? isi.pengelolaan || '' : isi.pengelolaan.slice(nomor[0].length) || Object.values(KELOLA)[nomor[1] - 1]; let kel = tulis && (cariKelola(tulis) || (/^\s*(di)?kirim(\s+hidup)?\b/i.test(tulis) ? 'kirim' : /^\s*sendiri\s*$/i.test(tulis) ? 'sendiri' : '')); if (!kel && isi.alamat_kirim) kel = 'kirim'; delete isi.pengelolaan;
   if (kel) { const sapi = !!k && k.slot_per_ekor > 1; if (k && !bolehKelola(sapi, sapi && isi.jumlah === 'slot').some(o => o[0] === kel)) catatan.push(KELOLA[kel] + ' tidak bisa untuk ' + k.kelas + (isi.jumlah === 'slot' ? ' patungan' : '') + '. Pilih pengelolaan lain.'); else isi.pengelolaan = kel; } else if (tulis) catatan.push('Pengelolaan "' + tulis + '" tidak dikenali. Pilih sendiri.');
   if (isi.pengelolaan === 'kirim' && !isi.alamat_kirim && isi.alamat_singkat) { isi.alamat_kirim = isi.alamat_singkat; catatan.push('Alamat kirim disamakan dengan alamat di teks. Ganti bila berbeda.'); }
   if (isi.tgl_kirim) { const m = /h\s*-?\s*([12])\b/i.exec(isi.tgl_kirim); if (m) isi.tgl_kirim = 'H-' + m[1]; else { catatan.push('Waktu kirim "' + isi.tgl_kirim + '" bukan H-1 atau H-2. Pilih sendiri, dan tulis permintaannya di Keterangan lain bila perlu.'); delete isi.tgl_kirim; } }
