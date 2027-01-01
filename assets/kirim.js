@@ -6,7 +6,7 @@ const aturKirim = () => punya('admin', 'panitia', 'pengiriman'), sopirSaja = () 
 const teksKirim = k => k.status === 'terkirim' ? 'Diterima ' + k.penerima + ', ' + tgl(k.waktu_kirim, 1) + (k.nama_mobil ? ' (' + k.nama_mobil + ')' : '') : k.status === 'dimuat' ? 'Di jalan sejak ' + tgl(k.waktu_muat, 1) + ', ' + k.nama_mobil : k.nama_mobil ? k.nama_mobil + ', belum dimuat' : '';
 function bersihkanKirim() { pilihKirim.clear(); let m = ''; try { if (sopirSaja()) m = localStorage.getItem(KUNCI_MOBIL) || ''; } catch (e) {} Object.assign(saringKirim, { cari: '', mobil: m, waktu: '', isi: 'belum', batas: 40 }); }
 // Pesanan kirim lain dengan nomor WhatsApp yang sama: biasanya satu pequrban yang memesan lebih dari satu.
-const sekeluarga = p => { const no = q => [q.no_hp, q.no_hp_notifikasi].filter(Boolean); return data.pesanan.filter(q => q.id !== p.id && q.kirim && q.status !== 'batal' && no(q).some(n => no(p).includes(n))); };
+const sekeluarga = p => { const no = q => q.hp_id || [q.no_hp, q.no_hp_notifikasi].filter(Boolean); return data.pesanan.filter(q => q.id !== p.id && q.kirim && q.status !== 'batal' && no(q).some(n => no(p).includes(n))); };
 function waKirim(p) {
   const k = p.kirim, m = data.mobil.find(x => x.id_mobil === k.mobil) || {};
   return 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\n' + (k.status === 'terkirim'
@@ -54,8 +54,8 @@ function tabKirim() {
       lain.length > 0 && k.status !== 'terkirim' && h('div.info', null, h('b', null, 'Nomor WA yang sama punya ' + lain.length + ' hewan lain'), daftarLain(lain.slice(0, 5))),
       !k.status && p.foto.kirim && h('div.info', null, 'Foto pengiriman sudah ada, tetapi belum ditandai terkirim.'),
       h('div.baris', null, atur && t === 'siap' && h('button.tbl.kecil', { onclick: () => formMuat(p) }, 'Sudah dimuat'), atur && t === 'dimuat' && h('button.tbl.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'), atur && t === 'dimuat' && h('button.tbl.polos.kecil', { onclick: () => formGagal(p) }, 'Gagal diantar'),
-        atur && k.status && !p.foto.kirim && h('button.tbl.kecil', { onclick: () => formFoto(p, 'kirim') }, 'Ambil foto'), k.status && h('a.tbl.polos.kecil', { href: waKirim(p), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
-        peta && t !== 'terkirim' && h('a.tbl.polos.kecil', { href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Peta'), !k.status && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'), t !== 'terkirim' && k.tujuan && k.tujuan.no_hp && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + k.tujuan.no_hp, target: '_blank', rel: 'noopener' }, 'Chat penerima'),
+        atur && k.status && !p.foto.kirim && h('button.tbl.kecil', { onclick: () => formFoto(p, 'kirim') }, 'Ambil foto'), k.status && bisaWa(p) && h('a.tbl.polos.kecil', { href: waKirim(p), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
+        peta && t !== 'terkirim' && h('a.tbl.polos.kecil', { href: peta, target: '_blank', rel: 'noopener noreferrer' }, 'Peta'), !k.status && bisaWa(p) && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp), target: '_blank', rel: 'noopener' }, 'Chat WA'), t !== 'terkirim' && k.tujuan && k.tujuan.no_hp && !p.hp_samar && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + k.tujuan.no_hp, target: '_blank', rel: 'noopener' }, 'Chat penerima'),
         atur && t === 'siap' && p.foto.kirim && h('button.tbl.polos.kecil', { onclick: () => formTerkirim(p) }, 'Terkirim'), atur && k.status && h('button.tbl.polos.kecil', { onclick: () => batalKirim(p) }, 'Batalkan')));
   };
   function isiDaftar() {
