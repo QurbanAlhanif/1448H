@@ -274,3 +274,45 @@ html{scroll-padding-top:calc(var(--tinggiKop,58px) + 16px)}html:has(.barMundur){
 @media(max-width:820px){.duaIklan{grid-template-columns:minmax(0,1fr)}.teksIklan{max-height:360px}}
 .halLog .pitaUji,.halLog .lencanaUji{display:none}.saringLog{grid-template-columns:2fr repeat(3,1fr);gap:10px}@media(max-width:820px){.saringLog{grid-template-columns:1fr 1fr}.saringLog>:first-child,.saringLog>:last-child{grid-column:1/-1}.log .nihil{display:none}}.teksIklan code{font-family:ui-monospace,Consolas,monospace}
 .log td{vertical-align:top;overflow-wrap:anywhere}.log td small{display:block}.log td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}.log summary{cursor:pointer;color:var(--aksen);font-size:.88rem}.log dl{margin:6px 0 0;display:grid;gap:2px}.log dt{color:var(--redup);font-size:.84rem}.log dd{margin:0 0 6px}
+
+/* ===== Gerak halus =====
+   Hanya opacity, geser, dan skala, supaya ringan di HP lama. Tidak berlaku saat mencetak dan bila perangkat memakai "kurangi gerakan".
+   Panel digambar ulang berkala, jadi isi halaman hanya bergerak lewat kelas .masuk dan .ganti (alat.js), bukan setiap kali digambar. */
+@keyframes naikMuncul{from{opacity:0;translate:0 12px}}
+@keyframes muncul{from{opacity:0}}
+@keyframes bukaMenu{from{opacity:0;translate:0 -6px;scale:.97}}
+@keyframes bukaJendela{from{opacity:0;translate:0 16px;scale:.98}}
+@keyframes gambarMuncul{from{opacity:0;scale:1.04}}
+@keyframes putar{to{rotate:1turn}}
+@keyframes kilau{from{background-position:180% 0}to{background-position:-80% 0}}
+@media screen and (prefers-reduced-motion:no-preference){
+:root{--halus:cubic-bezier(.2,.7,.2,1)}
+.tbl,.idp,.sampul,.geser,.areaSel,button.foto,.tabs button,.grupTab button,.menu .butir,.daftarTempel button{-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s,color .2s,box-shadow .25s,filter .2s,translate .25s var(--halus),scale .2s var(--halus)}
+:is(.tbl,.idp,.sampul,.geser,.areaSel,button.foto,.tabs button,.grupTab button,.menu .butir,.daftarTempel button):active:not(:disabled){scale:.965;transition-duration:.06s}
+.tbl:not(.polos,.bahaya){background-image:linear-gradient(110deg,#fff0 42%,#ffffff40 50%,#fff0 58%);background-size:260% 100%;background-position:130% 0;background-repeat:no-repeat}
+.tbl[aria-busy=true]::before{content:"";flex:none;width:1em;height:1em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:putar .8s linear infinite}
+.opsi{transition:border-color .2s,background-color .2s,box-shadow .2s}.opsi:has(:checked){box-shadow:0 0 0 1px var(--aksen)}
+input:not([type=checkbox],[type=radio]),select,textarea{transition:border-color .2s,box-shadow .2s}
+.tutup{border-radius:50%;transition:background-color .2s,color .2s,rotate .3s var(--halus)}
+@media(hover:hover){
+.tbl:hover:not(:disabled){translate:0 -2px;box-shadow:0 8px 18px -6px color-mix(in srgb,var(--utama) 55%,transparent)}.tbl.bahaya:hover:not(:disabled){box-shadow:0 8px 18px -8px var(--merah)}
+.tbl:not(.polos,.bahaya):hover:not(:disabled){background-position:-30% 0;transition:background-position .7s var(--halus),background-color .2s,box-shadow .25s,filter .2s,translate .25s var(--halus),scale .2s var(--halus)}
+.tbl:active:not(:disabled):not(:disabled){translate:0 0}
+button.foto:hover:not(:disabled){translate:0 -2px;box-shadow:0 8px 18px -10px #0f172a66}
+.tutup:hover{background:var(--muda);color:var(--aksen);rotate:90deg}
+.opsi:not(.habis):hover{border-color:var(--aksen)}
+.sampul:hover img{scale:1.08}.geser:hover{scale:1.08}
+.kop .logo:hover{scale:1.08;rotate:-6deg}
+}
+.sampul img{transition:scale .5s var(--halus);animation:gambarMuncul .5s var(--halus)}.kop .logo{transition:scale .3s var(--halus),rotate .3s var(--halus);animation:gambarMuncul .6s var(--halus)}
+dialog img.bukti,.slide img{animation:gambarMuncul .5s var(--halus)}
+.sampul:not(:has(img)){background-image:linear-gradient(100deg,#fff0 35%,color-mix(in srgb,var(--kartu) 75%,transparent) 50%,#fff0 65%);background-size:220% 100%;background-repeat:no-repeat;animation:kilau 1.5s ease-in-out 10}
+.titik i{transition:background-color .25s,scale .25s var(--halus)}.titik .kini{scale:1.3}
+main>.kosong:only-child::before{content:"";display:block;width:30px;height:30px;margin:0 auto 14px;border:3px solid var(--garis);border-top-color:var(--aksen);border-radius:50%;animation:putar .9s linear infinite}
+dialog[open]{animation:bukaJendela .28s var(--halus)}dialog[open]::backdrop{animation:muncul .25s}.tayangSapi[open]{animation:muncul .3s}
+.menu>.kotak,#menuId{animation:bukaMenu .18s var(--halus);transform-origin:top}.menu>.kotak{transform-origin:top right}
+.toast{animation:naikMuncul .3s var(--halus)}
+.masuk>:not(form:not(.kartu)),.masuk>form>.sempit>*{animation:naikMuncul .45s var(--halus) backwards}
+.masuk>:nth-child(2),.masuk>form>.sempit>:nth-child(2){animation-delay:.05s}.masuk>:nth-child(3),.masuk>form>.sempit>:nth-child(3){animation-delay:.1s}.masuk>:nth-child(n+4),.masuk>form>.sempit>:nth-child(n+4){animation-delay:.15s}
+.ganti>:not(.judulHal,.duaTab,.tabs){animation:naikMuncul .22s var(--halus)}
+}
