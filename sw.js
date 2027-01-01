@@ -1,20 +1,20 @@
 // Menyimpan tampilan aplikasi supaya cepat terbuka dan tetap muncul saat sinyal hilang.
 // Data pesanan TIDAK disimpan: permintaan ke Apps Script selalu langsung ke internet.
 // Satu simpanan = satu versi utuh. VERSI, SIDIK, dan ?v= di halaman ditulis oleh alat rakit.js, jangan diubah sendiri.
-const VERSI = '60', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
+const VERSI = '61', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
- "index.html": "1a561032b61c1449",
- "panel.html": "187f40b9f26c6265",
- "pesanan.html": "15e17dbce5ae3c49",
- "antrean.html": "660ac30b816f4c86",
- "relawan.html": "10b73fe21e0e4109",
- "log.html": "9eda2f6ddaec6285",
+ "index.html": "d3d1bd2bd067cb80",
+ "panel.html": "8cbb7d5048e244d4",
+ "pesanan.html": "65710357edc50aad",
+ "antrean.html": "6fb969bd8a0b2658",
+ "relawan.html": "4fb72280149e0644",
+ "log.html": "3a11bc465c3aa972",
  "assets/iklan.js": "bf8e80bd06847260",
  "assets/log.js": "a56b924c67b83f5e",
- "daftar.html": "6d6dfee611c9b149",
+ "daftar.html": "7053f5e79b9d7b48",
  "panel.webmanifest": "7b5442feee24d065",
  "pesanan.webmanifest": "33aa4826878a7203",
- "assets/gaya.css": "e10d6e47012107e3",
+ "assets/gaya.css": "dfec2eb7abe61b93",
  "assets/alat.js": "d4469eacaab16fc4",
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "161bb5907efa3210",
@@ -41,7 +41,7 @@ const SIDIK = {
  "assets/ujicoba.js": "f69db0074b579482",
  "assets/kandang.js": "3c09a38cae96003a",
  "assets/daging.js": "a15f9097f5cf50af",
- "assets/pindai.js": "fbc81bb43bbace98",
+ "assets/pindai.js": "92c343a170763fc5",
  "assets/jsqr.js": "70b3377e7ab18b9c",
  "assets/tim.js": "5f7dee18ff3252c7",
  "assets/kelompok.js": "b2cf701fca3778a3",
@@ -60,7 +60,7 @@ const SIDIK = {
  "assets/antrean.js": "8d177a226fa620f9",
  "assets/pesanan.js": "3687b1948db33fe7"
 };
-const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg', 'assets/panggilan.mp3'];
+const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg', 'assets/panggilan.mp3', 'assets/huruf/dinish-600.woff2', 'assets/huruf/dinish-700.woff2'];
 const sidik = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.replace(/\r/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
 // Berkas yang isinya belum sesuai versi ini menggagalkan pemasangan; versi lama tetap dipakai dan browser mencoba lagi nanti.
 async function pasang() {
