@@ -4,7 +4,7 @@ const alamatWeb = new URL('./', location.href).href; // folder tempat panel ini 
 const saring = { cari: '', kelas: '', status: '', kelola: '', sales: '' };
 const petugas = () => punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman', 'database'); // selain ini juru kamera (hanya tab foto) pembagian daging, dan petugas kandang (hanya tab ceklisnya)
 const punya = (...r) => saya.peran.some(x => r.includes(x) || (x === 'superadmin' && r.includes('admin'))); // Super Admin bisa semua yang bisa dilakukan Admin
-window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); };
+window.keluar = () => { urutMuat++; if (speakerHidup) matikanSpeaker(); waktuMuat = 0; modeUji = null; Sesi.simpan(''); simpanTab(null); if (dlg.open) dlg.close(); $('#akun').hidden = $('#profil').hidden = true; $('#siapa').textContent = $('#peran').textContent = ''; layarMasuk(); ingatkanFotoLain(true); };
 const alatIni = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'HP' : 'Komputer', jejak = ke => { panggil('jejak', { ke, alat: alatIni }).catch(() => {}); }; // untuk log aktivitas
 $('#btnKeluar').onclick = () => { jejak('keluar'); keluar(); }; $('#btnPin').onclick = () => dialogPin(); $('#btnPeran').onclick = () => bukaInfoPeran(saya.peran); $('#btnTentang').onclick = bukaTentang; $('#btnLog').onclick = () => { location.href = 'log.html'; };
 $('#btnPedoman').onclick = () => { location.href = 'pedoman.html#' + saya.peran.join('-'); }; // terbuka langsung pada peran akun ini
@@ -57,7 +57,7 @@ async function mulai() {
   tab = !petugas() ? (punya('jurkam') ? 'foto' : punya('daging') ? 'ceklis' : punya('pengadaan') ? 'pengadaan' : punya('kandang') ? 'jemput' : punya('antrean') ? 'antre' : punya('informasi') ? 'informasi' : punya('koordinator') ? 'relawan' : punya('perlengkapan') ? 'alat' : 'rekap') : punya('keuangan') && !punya('admin', 'sales') ? 'periksa' : 'pesanan';
   const l = tabTersimpan(); if (l && l.u === saya.username) tab = l.tab; // HP kadang memuat ulang halaman sepulang dari kamera
   antreFoto = []; Object.assign(saringFoto, { tahap: '', cari: '', isi: 'belum', batas: 30 }); [saringDaging, saringJemput].forEach(s => Object.assign(s, { cari: '', isi: 'belum', batas: 30 }));
-  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat(); bukaBungkus(); bukaRelawan(); ingatkanPin(); ingatkanUji(); kirimAntrean(); // foto yang tertunda dari pemakaian sebelumnya
+  isi.className = 'lebar'; isi.replaceChildren(h('p.kosong', null, 'Memuat data…')); await muat(); bukaBungkus(); bukaRelawan(); ingatkanPin(); ingatkanUji(); ingatkanFotoLain(); kirimAntrean(); // foto yang tertunda dari pemakaian sebelumnya
 }
 let urutMuat = 0, waktuMuat = 0;
 async function muat() {
@@ -108,6 +108,8 @@ function izinPesanan(p) {
   const aktif = p.status !== 'batal', lunas = p.status_bayar === 'LUNAS', kelola = punya('admin', 'panitia'), pegang = p.boleh_ubah || punya('keuangan');
   return { aktif, kirimWa: aktif && pegang, bayar: aktif && pegang && !lunas, ubah: aktif && p.boleh_ubah && (!lunas || kelola), lapor: aktif && punya('admin', 'panitia', 'keuangan', 'sales', 'pengiriman') && (!p.boleh_ubah || (lunas && !kelola)), kunci: aktif && lunas };
 }
+// Server menyamarkan nomor HP (hp_samar) bagi akun selain sales pemilik pesanan, Super Admin, dan pengiriman. Nomor tersamar tidak bisa dipakai untuk chat.
+const bisaWa = p => !!p.no_hp && !p.hp_samar, samarHp = n => n.slice(0, 5) + '•••••' + n.slice(-3);
 const waPesanan = (p, isi) => 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + (isi ? '?text=' + encodeURIComponent(isiBuktiPesan(p)) : '');
 // Menu di bawah nomor ID, seperti aplikasi 1447H.
 function tutupMenu() { const m = $('#menuId'); if (m) m.tutup(); }
@@ -116,9 +118,9 @@ function menuPesanan(p, tombol) {
   const z = izinPesanan(p), pilih = f => () => { m.tutup(); f(p); };
   const butir = (kelas, teks, f) => h('button.' + kelas, { role: 'menuitem', onclick: pilih(f) }, teks);
   const m = h('div', { id: 'menuId', role: 'menu', 'aria-label': 'Pesanan ID#' + p.id }, butir('biru', '📋 Detail', detail),
-    h('a.hijau', { role: 'menuitem', href: waPesanan(p, z.kirimWa), target: '_blank', rel: 'noopener', onclick: () => m.tutup() }, z.kirimWa ? 'Kirim WA' : 'Chat WA'),
+    bisaWa(p) && h('a.hijau', { role: 'menuitem', href: waPesanan(p, z.kirimWa), target: '_blank', rel: 'noopener', onclick: () => m.tutup() }, z.kirimWa ? 'Kirim WA' : 'Chat WA'),
     z.ubah && butir('biru', 'Edit data', formPesanan), z.lapor && butir('biru', 'Laporkan koreksi', formKoreksi),
-    data.sertifikat && z.kunci && p.link && h('a.hijau', { role: 'menuitem', href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanSertifikat(p)), target: '_blank', rel: 'noopener', onclick: () => m.tutup() }, 'Kirim sertifikat'),
+    data.sertifikat && z.kunci && p.link && bisaWa(p) && h('a.hijau', { role: 'menuitem', href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanSertifikat(p)), target: '_blank', rel: 'noopener', onclick: () => m.tutup() }, 'Kirim sertifikat'),
     z.bayar && butir('jingga', 'Bayar', formBayar), z.ubah && butir('merah', 'Batalkan', formBatal),
     (z.kunci || !z.aktif) && h('small', null, !z.aktif ? 'Dibatalkan' : z.ubah ? 'Sudah lunas' : 'Terkunci (lunas)'));
   const luar = ev => { if (!m.contains(ev.target) && !tombol.contains(ev.target)) m.tutup(); };
@@ -144,7 +146,7 @@ function barisPesanan(p) {
   const lihat = ev => bukti.length > 1 ? detail(p) : sibuk(ev.target, 'Membuka…', () => bukaBukti(bukti[0], () => dlg.close(), 'Tutup'));
   return h('tr' + (aktif ? '' : '.dibatalkan'), { onclick: ev => { if (!ev.target.closest('a,button') && !String(getSelection())) detail(p); } },
     h('td', null, h('button.idp', { 'aria-label': 'Menu pesanan ID#' + p.id, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: ev => menuPesanan(p, ev.currentTarget) }, p.id)), h('td.wkt', null, tgl(p.waktu, 1)), h('td', null, p.nama_sales),
-    h('td.nm', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('a', { href: 'https://wa.me/' + p.no_hp, target: '_blank', rel: 'noopener', title: 'Chat WhatsApp' }, p.no_hp)),
+    h('td.nm', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), bisaWa(p) ? h('a', { href: 'https://wa.me/' + p.no_hp, target: '_blank', rel: 'noopener', title: 'Chat WhatsApp' }, p.no_hp) : h('small', null, p.no_hp)),
     h('td', null, h('b', null, p.kelas), h('small', null, p.jumlah)),
     h('td.sts', null, tanda(p), aktif && p.sisa > 0 && p.status_bayar !== 'DIPESAN' && h('small', null, 'Sisa ' + rp(p.sisa)), bukti.length > 0 && h('button.tautan', { onclick: lihat }, '🔗 Bukti')),
     h('td.kll', null, KELOLA[p.pengelolaan]),
@@ -157,7 +159,7 @@ function tabPesanan() {
   const namaSales = [...new Map(data.pesanan.map(p => [p.sales, p.nama_sales]))].filter(([u]) => !punya('sales') || u !== saya.username);
   function isiTabel() {
     const idSaja = /^\s*(id\s*)?#/i.test(saring.cari), c = saring.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''), hp = c.replace(/[\s-]/g, '').replace(/^(\+62|0)(?=8)/, '62'); // ID#001 dan 0812-… juga dikenali
-    const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || !idSaja && (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c) || (/^628\d+$/.test(hp) && (p.no_hp + ' ' + p.no_hp_notifikasi).includes(hp))) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) &&
+    const l = data.pesanan.filter(p => (!c || p.id === c || Number(p.id) === Number(c) || !idSaja && (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.no_hp + ' ' + p.grup).toLowerCase().includes(c) || (/^628\d+$/.test(hp) && ((p.no_hp + ' ' + p.no_hp_notifikasi).includes(hp) || p.hp_samar && hp.length > 9 && [p.no_hp, p.no_hp_notifikasi].includes(samarHp(hp))))) && (!saring.kelas || p.kelas === saring.kelas) && (!saring.kelola || p.pengelolaan === saring.kelola) && (!saring.sales || p.sales === saring.sales) &&
       (!saring.status || (p.status === 'batal' ? 'BATAL' : p.status_bayar) === saring.status)); pesananTampil = l.slice(); if (!naik) l.reverse();
     const hal = Math.min(halaman, Math.max(0, Math.ceil(l.length / perHal) - 1)), awal = hal * perHal, batal = l.filter(p => p.status === 'batal').length; halaman = hal;
     const pindah = n => () => { halaman = hal + n; isiTabel(); wadah.scrollIntoView({ block: 'start' }); };
@@ -216,8 +218,8 @@ function detail(p) {
     p.pembayaran.length && h('div', { style: 'display:grid;gap:10px' }, h('h2', null, 'Pembayaran'), p.pembayaran.map(b => h('div.baris', { style: 'justify-content:space-between' }, h('span', null, rp(b.nominal) + ' · ' + tgl(b.tgl_transfer || b.waktu_unggah, 1) + (b.bank ? ' · ' + b.bank : ''), b.alasan_tolak && h('small', { style: 'display:block' }, 'Ditolak: ' + b.alasan_tolak)), h('span.baris', null, h('span.tanda.' + b.status, null, CEK[b.status]), b.ada_bukti && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaBukti(b, () => detail(p))) }, 'Bukti'), punya('superadmin') && b.status !== 'menunggu' && h('button.tbl.polos.kecil', { onclick: () => formPeriksaUlang(p, b) }, 'Periksa ulang'))))),
     h('div.baris', null,
       z.bayar && h('button.tbl', { onclick: () => formBayar(p) }, 'Unggah bukti bayar'),
-      z.kirimWa && h('a.tbl.polos', { href: waPesanan(p, true), target: '_blank', rel: 'noopener' }, 'Kirim bukti pesan'),
-      h('a.tbl.polos', { href: waPesanan(p), target: '_blank', rel: 'noopener' }, 'Chat WA'),
+      z.kirimWa && bisaWa(p) && h('a.tbl.polos', { href: waPesanan(p, true), target: '_blank', rel: 'noopener' }, 'Kirim bukti pesan'),
+      bisaWa(p) && h('a.tbl.polos', { href: waPesanan(p), target: '_blank', rel: 'noopener' }, 'Chat WA'),
       z.lapor && h('button.tbl.polos', { onclick: () => formKoreksi(p) }, 'Laporkan koreksi'),
       p.link && h('button.tbl.polos', { onclick: () => salin(p.link) }, 'Salin link pequrban'),
       z.ubah && h('button.tbl.polos', { onclick: () => formPesanan(p) }, 'Ubah data'), z.ubah && !mintaTunggu(p) && h('button.tbl.polos', { onclick: () => formJenis(p) }, 'Ganti jenis hewan'),
@@ -269,7 +271,7 @@ function formPesanan(p, tempel) {
     const baru = !p && data.pesanan.find(x => x.id === r.id); if (baru) detail(baru); // supaya bukti pesan bisa langsung dikirim
   }, ...[tempel && ringkasTempel(tempel), kunci && h('div.info', null, 'Hewan sudah dipasangkan. Yang bisa diubah: alamat, catatan daging, dan nomor HP.'), milik,
     h('div.dua', null, bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], v.sebutan, { required: true, disabled: kunci })), bidang('Nama lengkap', inp('nama_pequrban', { required: true, maxlength: 120 }))),
-    h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }))),
+    h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }), p && p.hp_samar ? 'Nomor disamarkan. Biarkan seperti ini bila tidak diganti.' : '')),
     bidang('Alamat singkat', inp('alamat_singkat', { maxlength: 120, disabled: false })), !p && pilihHewan(v.kelas, v.jumlah), h('div.dua', null, kotakKelola, ongkir), hapusOngkir, alamat,
     saran, daging, h('div.dua', null, gabung, notif),
     bidang('Keterangan lain', h('textarea', { name: 'catatan', maxlength: 500, disabled: kunci }, v.catatan), 'Tampil juga di bukti pesanan pequrban.')].filter(Boolean)); dlg.querySelector('form').addEventListener('change', atur); atur();

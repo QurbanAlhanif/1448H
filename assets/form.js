@@ -26,7 +26,7 @@ function bukaContoh(k) {
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   if (!info.dibuka) return isi.replaceChildren(h('div.info', null, (info.tutup && new Date(info.tutup) <= new Date() ? 'Pemesanan sudah ditutup pada ' + tgl(info.tutup, 1) + ' WIB.' : 'Form pesanan sedang ditutup.') + ' Silakan hubungi ' + info.sales.nama + '.'), info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa, target: '_blank', rel: 'noopener' }, 'Hubungi ' + info.sales.nama));
 
-  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {};
+  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {}, hrg = {};
   const tombolSampul = k => sampul[k.kelas] = h('button.sampul', { type: 'button', 'aria-label': 'Lihat ' + k.foto.length + ' foto ' + k.kelas, onclick: () => bukaContoh(k) }, h('span', null, k.foto.length > 1 ? k.foto.length + ' foto' : 'Lihat'));
   [...new Set(info.kelas.map(k => k.jenis))].forEach(j => {
     hewan.append(h('h3', null, j));
@@ -34,7 +34,7 @@ function bukaContoh(k) {
       const habis = !k.bisa_slot && !k.bisa_utuh, sapi = k.slot_per_ekor > 1;
       const baris = (tag, ...awal) => h(tag + (habis ? '.habis' : ''), null, ...awal, h('input', { type: 'radio', name: 'kelas', value: k.kelas, required: true, disabled: habis }),
         h('span', null, h('b', null, k.kelas), h('small', null, k.berat)),
-        h('span.hrg', null, habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), !habis && sapi && h('small', null, 'per orang')));
+        hrg[k.kelas] = h('span.hrg', null, habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), !habis && sapi && h('small', null, 'per orang')));
       hewan.append(k.foto && k.foto.length ? h('div.opsi.berfoto', null, tombolSampul(k), baris('label.isiOpsi')) : baris('label.opsi'));
     });
   });
@@ -64,12 +64,19 @@ function bukaContoh(k) {
   alamat.append(h('h2', null, 'Pengiriman'), bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400, required: true })),
     bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'),
     bidang('Penerima di lokasi', h('input', { name: 'tujuan_nama', maxlength: 80 }), 'Isi bila yang menerima hewannya bukan pequrban sendiri.'), bidang('Nomor HP penerima', h('input', { name: 'tujuan_hp', type: 'tel', placeholder: '081234567890' }), 'Boleh dikosongkan.'));
+  const hargaTampil = () => { const k = info.kelas.find(x => x.kelas === form.elements.kelas.value), s = jumlah.querySelector('select'); return s && s.value === 'slot' ? k.harga_per_slot : k.harga_utuh; };
+  // Harga berubah sejak form dibuka: server menahan pesanannya. Harga di layar diperbarui, isian lain tetap.
+  const perbaruiHarga = async () => {
+    const baru = await panggil('infoForm', { kode_sales: kode }), s = jumlah.querySelector('select'), pilih = s && s.value;
+    info.kelas.forEach(k => { const b = baru.kelas.find(x => x.kelas === k.kelas); if (!b) return; k.harga_utuh = b.harga_utuh; k.harga_per_slot = b.harga_per_slot; const t = hrg[k.kelas].firstChild; if (!hrg[k.kelas].closest('.habis')) t.nodeValue = rp(k.slot_per_ekor > 1 ? k.harga_per_slot : k.harga_utuh); });
+    if (s) { jumlah.replaceChildren(); atur(); jumlah.querySelector('select').value = pilih; }
+  };
   const tombol = h('button.tbl', null, 'Kirim pesanan');
   const form = h('form', { onchange: atur, onsubmit: ev => {
     ev.preventDefault();
     sibuk(tombol, 'Mengirim…', async () => {
       const d = isian(form); if (d.request_daging === 'lain') d.request_daging = d.daging_lain; delete d.daging_lain;
-      const r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref }));
+      let r; try { r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref, harga_tampil: hargaTampil() })); } catch (e) { if (e.kode === 'HARGA') await perbaruiHarga().catch(() => {}); throw e; }
       const link = 'pesanan.html?k=' + r.kode;
       isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesanan ID#' + r.id + ' sudah diterima'), h('p', null, 'Simpan link bukti pesanan ini. Di sana ada informasi penting, pembayaran, dan status hewan qurban Anda.'),
         info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + '\nID#' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),

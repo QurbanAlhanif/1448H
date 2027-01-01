@@ -68,6 +68,6 @@ async function unduhExcel() {
   const l = pesananTampil.slice().sort((a, b) => Number(a.id) - Number(b.id)); if (!l.length) throw new Error('Tidak ada pesanan untuk diunduh.');
   const nama = (modeUji ? 'UJICOBA ' : '') + 'Pesanan Qurban ' + saya.tahun + ' ' + new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' ').replace(':', '.') + '.xlsx';
   const url = URL.createObjectURL(buatXlsx(lembarPesanan(l))), a = h('a', { href: url, download: nama }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60e3);
-  pesan(l.length + ' pesanan diunduh. Berkasnya memuat nomor HP dan alamat, jadi jangan disebarkan.');
+  pesan(l.length + ' pesanan diunduh. Berkasnya memuat ' + (l.some(p => p.hp_samar) ? 'nama' : 'nomor HP') + ' dan alamat, jadi jangan disebarkan.');
 }
 const tombolEkspor = () => punya(...PERAN_EKSPOR) && h('div.duaTombol', null, h('button.tbl.polos', { onclick: ev => sibuk(ev.currentTarget, 'Menyiapkan…', unduhExcel) }, 'Unduh Excel'));

@@ -10,6 +10,8 @@ const Antrean = (() => {
   return {
     async simpan(x) { try { await kerja('readwrite', s => s.put(x)); cadangan.delete(x.ref); return true; } catch (e) { cadangan.set(x.ref, x); return false; } },
     async hapus(ref) { cadangan.delete(ref); try { await kerja('readwrite', s => s.delete(ref)); } catch (e) {} },
+    // Foto milik akun lain di HP ini. Hanya akun itu yang bisa mengirimnya, jadi pemakai berikutnya perlu diberi tahu.
+    async akunLain(semua) { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} const o = {}; [...l, ...cadangan.values()].filter(x => (semua || !saya || x.username !== saya.username) && (modeUji === null || !!x.uji === !!modeUji)).forEach(x => { o[x.username] = (o[x.username] || 0) + 1; }); return o; },
     async semua() { let l = []; try { l = await kerja('readonly', s => s.getAll()); } catch (e) {} return [...l, ...cadangan.values()].filter(x => saya && x.username === saya.username).sort((a, b) => a.waktu - b.waktu); }
   };
 })();
@@ -19,6 +21,10 @@ const bolehFoto = (p, t) => p.status !== 'batal' && TAHAP_KELOLA[p.pengelolaan].
 const tahapSaya = () => Object.keys(TAHAP).filter(t => punya('admin', 'panitia', 'sales', 'jurkam') || t === 'kirim');
 const dalamAntrean = (id, t) => antreFoto.find(x => x.tahap === t && x.ids.includes(id));
 
+async function ingatkanFotoLain(semua) {
+  const l = Object.entries(await Antrean.akunLain(semua)), ada = $('#fotoLain'); if (ada) ada.remove(); if (!l.length) return;
+  isi.before(h('div.info.salah', { id: 'fotoLain', role: 'status', style: 'margin:12px' }, l.map(([u, n]) => h('p', null, h('b', null, n + ' foto dari akun ' + u + ' belum terkirim.'), ' Masuk lagi sebagai ' + u + ' di HP ini supaya fotonya terkirim.'))));
+}
 async function segarkanAntrean() { antreFoto = await Antrean.semua(); const w = $('#antreFoto'); if (w) isiAntrean(w); const n = $('#tabFoto'); if (n) n.textContent = namaTabFoto(); }
 const namaTabFoto = () => 'Foto hewan' + (antreFoto.length ? ' (' + antreFoto.length + ')' : '');
 // Mengirim satu per satu. Gangguan sinyal: berhenti dan dicoba lagi nanti. Ditolak server: ditandai, menunggu keputusan petugas.
@@ -80,7 +86,7 @@ function kartuFoto(p, t) {
     h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : '') + (p.area && !p.foto.sembelih ? ' · ' + teksArea(p).toLowerCase() : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
     h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
       f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
-      f && p.link && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
+      f && p.link && bisaWa(p) && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
       hapus && h('button.tbl.polos.kecil', { onclick: () => hapusFoto(p, t) }, 'Hapus')));
 }
 const pesanFoto = (p, t) => 'Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\nAlhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
