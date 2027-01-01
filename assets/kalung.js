@@ -33,7 +33,7 @@ function isiKalung() {
 const pas = (maks, teks, kelas = '') => h('div.pas' + kelas, { 'data-maks': maks }, h('span', null, teks));
 function isiLabel(x) {
   const p = x.pesanan[0], logo = h('img', { src: 'ikon/logo.svg', alt: '' }), grup = x.sapi && /\.\d/.test(x.jenis); // grup = sapi berkode, mungkin berisi beberapa pequrban
-  const anting = h('div.antingKl' + (grup ? '.grup' : ''), null, bentukAnting(!grup), grup ? pas(24, x.jenis) : [pas(x.sapi ? 21 : 27, Number(p.id)), pas(x.sapi ? 21 : 27, x.jenis)]);
+  const anting = h('div.antingKl' + (grup ? '.grup' : ''), null, bentukAnting(grup ? 0 : 532), grup ? pas(24, x.jenis) : [pas(x.sapi ? 21 : 27, Number(p.id)), pas(x.sapi ? 13 : 16.5, x.jenis)]);
   if (!x.sapi) return h('div.isiKl', null, anting, h('div.bawahKl', null, pas(10, p.nama_pequrban, '.namaKl'), h('div.caraKl', null, logo, h('span', null, CARA_KALUNG[p.pengelolaan] || ''))));
   return h('div.isiKl.sapi', null, h('div.atasKl', null, anting, h('div.caraKl', null, logo, h('span', null, p.kelas))),
     x.pesanan.length === 1 && p.utuh ? pas(11, grup ? Number(p.id) + '. ' + p.nama_pequrban : p.nama_pequrban, '.namaKl')
