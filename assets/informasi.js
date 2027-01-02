@@ -10,7 +10,7 @@ function tabInformasi() {
 }
 function cariInf(t) {
   const c = t.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''); if (!c) return [];
-  const cocok = p => Number(p.id) === Number(c) ? 0 : p.hp4.includes(c) ? 1 : !/^\d+$/.test(c) && (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.grup).toLowerCase().includes(c) ? 2 : -1;
+  const cocok = p => Number(p.id) === Number(c) ? 0 : p.hp4.includes(c) ? 1 : !/^\d+$/.test(c) && (namaCari(p) + ' ' + p.grup).toLowerCase().includes(c) ? 2 : -1;
   return isiInf.pesanan.map(p => [cocok(p), p]).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 /** Keadaan satu pesanan dalam kalimat, dari hewan sampai daging. */
@@ -30,7 +30,7 @@ const jawabInf = p => ['*ID#' + p.id + ' ' + p.sebutan + ' ' + p.nama_pequrban +
 function badanInf() {
   const l = cariInf(saringInf.cari); if (!saringInf.cari.trim()) return [h('div.kartu.kosong', null, 'Ketik nomor ID atau nama pequrban.')];
   if (!l.length) return [h('div.kartu.kosong', null, 'Tidak ditemukan. Coba nomor ID atau sebagian namanya.')];
-  return [...l.slice(0, 20).map(p => h('section.kartu', null, h('div', null, h('span.idp', null, p.id), ' ', h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, [p.kelas, p.jumlah, kodeSapi(p.grup) && 'sapi ' + p.grup, 'WA akhir ' + p.hp4.join(' / ')].filter(Boolean).join(' · ')), h('small', { style: 'display:block' }, KELOLA[p.pengelolaan] + ' · Sales ' + p.sales)),
+  return [...l.slice(0, 20).map(p => h('section.kartu', null, h('div', null, h('span.idp', null, p.id), ' ', h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, [p.kelas, p.jumlah, kodeSapi(p.grup) && 'sapi ' + p.grup, 'WA akhir ' + p.hp4.join(' / ')].filter(Boolean).join(' · ')), p.pemesan && h('small', { style: 'display:block' }, 'Pemesan: ' + sebutPemesan(p)), h('small', { style: 'display:block' }, KELOLA[p.pengelolaan] + ' · Sales ' + p.sales)),
     h('dl.statusInf', null, [...statusInf(p), p.request_daging && p.status !== 'batal' && ['Permintaan daging', p.request_daging]].filter(Boolean).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
     h('div.baris', null, h('button.tbl.kecil', { onclick: () => salin(jawabInf(p), 'Jawaban disalin, tinggal ditempel di WhatsApp') }, 'Salin jawaban'), Object.keys(TAHAP).filter(t => p.foto[t]).map(t => h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.currentTarget, 'Membuka…', () => bukaFotoInf(p, t)) }, TAHAP[t])), p.wa_sales && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + p.wa_sales, target: '_blank', rel: 'noopener' }, 'Chat sales')))),
     l.length > 20 && h('p.kosong', null, 'Masih ada ' + (l.length - 20) + ' lainnya. Tulis namanya lebih lengkap.')].filter(Boolean);

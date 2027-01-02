@@ -66,6 +66,10 @@ const KELOLA = { panitia: 'Dikelola Al-Hanif, disembelih panitia', sendiri: 'Dik
 // Tahap foto hewan, berbeda menurut cara pengelolaannya. Sama dengan TAHAP_KELOLA di server.
 const TAHAP = { kandang: 'Foto di kandang', hari_h: 'Foto hari H', sembelih: 'Foto sembelih', kirim: 'Foto pengiriman' };
 const TAHAP_KELOLA = { panitia: ['kandang', 'hari_h', 'sembelih'], sendiri: ['kandang', 'hari_h', 'sembelih'], kirim: ['kandang', 'kirim'], ambil: ['kandang'] };
+// Pemesan hanya ada bila bukan pequrban sendiri, misalnya anak yang memesankan orang tuanya. WhatsApp menyapa pemesan; label, kalung, dan sertifikat memakai nama pequrban.
+const sebutPemesan = p => p.pemesan ? p.pemesan.sebutan + ' ' + p.pemesan.nama : '';
+const salamWa = p => 'Assalamu\'alaikum ' + (sebutPemesan(p) || p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban)) + ',\n\n' + (p.pemesan ? 'Untuk qurban atas nama *' + p.sebutan + ' ' + p.nama_pequrban + '*.\n\n' : '');
+const namaCari = p => p.nama_pequrban + ' ' + p.nama_pendek + (p.pemesan ? ' ' + p.pemesan.nama : '');
 const dikelola = k => k === 'panitia' || k === 'sendiri';
 // Pilihan pengelolaan yang boleh untuk hewan ini.
 const bolehKelola = (sapi, patungan) => Object.entries(KELOLA).filter(([k]) => dikelola(k) || (k === 'kirim' ? !patungan : !sapi));
