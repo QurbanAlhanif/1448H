@@ -8,7 +8,7 @@ const INFO_PERAN = {
   jurkam: { nama: 'JurKam', ringkas: 'Juru kamera: memotret hewan pequrban',
     bisa: ['Mengunggah foto di kandang (beserta area dan nomor kandangnya), hari H, dan saat sembelih', 'Melihat hewan mana yang belum difoto, dan mencatat alasannya bila terlewat'], tidak: 'Melihat nomor HP, alamat, dan pembayaran' },
   daging: { nama: 'Pembagian daging', ringkas: 'Menyiapkan dan menyerahkan daging',
-    bisa: ['Menandai daging siap dan daging sudah diambil', 'Mencatat bungkusan dan daging yang dibagikan', 'Mencetak label daging dan memindai QR-nya', 'Memindai dan menukar kupon daging warga', 'Mencatat jam kuliti, cacah, dan timbang setiap hewan', 'Mencatat cek timbangan isi bungkus'], tidak: 'Melihat nomor HP pequrban dan pembayaran' },
+    bisa: ['Menandai daging siap dan daging sudah diambil', 'Mencatat bungkusan dan daging yang dibagikan', 'Mencetak label daging dan memindai QR-nya', 'Memindai dan menukar kupon daging warga', 'Mencatat jam kuliti, cacah, dan timbang setiap hewan', 'Mencatat berat hasil setiap hewan', 'Mencatat cek timbangan isi bungkus'], tidak: 'Melihat nomor HP pequrban dan pembayaran' },
   timbang: { nama: 'Pencatat timbangan', ringkas: 'Mencatat hasil timbang bungkus contoh di tiap meja',
     bisa: ['Mencatat Cukup atau Kurang untuk setiap meja, juga saat sinyal hilang', 'Melihat bungkus yang harus ditahan dan menandainya setelah diperbaiki'], tidak: 'Melihat data pequrban, pesanan, dan pembayaran' },
   pengadaan: { nama: 'Pengadaan hewan', ringkas: 'Memilih dan memeriksa hewan di tempat vendor',
