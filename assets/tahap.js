@@ -19,6 +19,18 @@ async function muatTahap(w) {
 const lihatTahap = () => saya && tab === 'tahap' && !!$('#wadahTahap') && !document.hidden;
 setInterval(() => { if (lihatTahap() && !dlg.open) muatTahap(); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (lihatTahap()) muatTahap(); });
+/* Berat hasil: satu hewan boleh ditimbang beberapa kali, hasilnya dijumlahkan. */
+const BAGIAN_BERAT = { daging: 'Daging', tetelan: 'Tetelan dan lemak', jeroan: 'Jeroan', tulang: 'Tulang' }, kgBerat = n => (Math.round(n * 100) / 100).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' kg';
+const jumlahBerat = (x, k) => (x.berat || []).reduce((t, b) => t + (k ? [k] : Object.keys(BAGIAN_BERAT)).reduce((s, i) => s + b.kg[i], 0), 0), uraiBerat = f => Object.entries(BAGIAN_BERAT).filter(([k]) => f(k)).map(([k, n]) => n.toLowerCase() + ' ' + kgBerat(f(k))).join(', ');
+const namaTahap = x => x.patungan ? 'Sapi ' + x.kunci : 'ID#' + x.kunci;
+function formBerat(x) {
+  const ref = acak(), baca = v => Number(String(v).trim().replace(',', '.')), total = h('small', { role: 'status' }), kotak = Object.entries(BAGIAN_BERAT).map(([k, n]) => bidang(n + ' (kg)', h('input', { name: k, inputmode: 'decimal', maxlength: 8, autocomplete: 'off', pattern: '[0-9]+([.,][0-9]{1,2})?', title: 'Angka kilogram, contoh: 42,5' })));
+  const hitung = () => { const t = kotak.reduce((s, b) => s + (baca(b.querySelector('input').value) || 0), 0); total.textContent = t ? 'Terbaca ' + kgBerat(t) + (x.berat.length ? ', jumlah hewan ini menjadi ' + kgBerat(t + jumlahBerat(x)) : '') : ''; };
+  const hapus = b => h('button.tbl.polos.kecil', { type: 'button', onclick: ev => sibuk(ev.currentTarget, 'Menghapus…', async () => { susunTahap(await panggil('hapusBerat', { id: b.id })); const y = isiTahap.unit.find(z => z.kunci === x.kunci); y ? formBerat(y) : dlg.close(); pesan('Catatan berat dihapus'); }) }, 'Hapus');
+  const f = formulir('Berat hasil ' + namaTahap(x), 'Simpan', async d => { susunTahap(await panggil('simpanBerat', Object.assign({ kunci: x.kunci, ref_klien: ref }, d))); dlg.close(); pesan('Berat hasil tercatat'); }, h('p', null, 'Boleh dicatat beberapa kali, misalnya per ember. Isi yang baru ditimbang saja; hasilnya dijumlahkan.'), h('div.dua', null, kotak), total,
+    x.berat.length > 0 && h('div.garis', null, h('b', null, 'Sudah dicatat: ' + kgBerat(jumlahBerat(x))), h('ul.anggota', { style: 'margin-top:10px' }, x.berat.map(b => h('li.baris', { style: 'justify-content:space-between' }, h('span', null, uraiBerat(k => b.kg[k]), h('small', { style: 'display:block' }, tgl(b.waktu, 1) + ', ' + b.oleh)), (b.username === saya.username || punya('admin', 'panitia')) && hapus(b))))));
+  f.addEventListener('input', hitung);
+}
 /** Tiga tahap dalam satu baris. Dipakai juga di Kendali hari H. */
 function barisTahap(x) {
   const n = langkahTahap(x);
@@ -30,12 +42,13 @@ function badanTahap() {
   const kartu = x => { const n = langkahTahap(x), k = keadaanTahap(x);
     return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('b.kodeTahap', null, x.patungan ? 'Sapi ' + x.kunci : 'ID#' + x.kunci), h('span.tanda' + (k === 'selesai' ? '.LUNAS' : ''), null, k === 'selesai' ? 'Selesai' : k === 'belum' ? 'Belum disembelih' : n % 2 ? 'Sedang di' + NAMA_TAHAP[(n - 1) / 2].toLowerCase() : n ? kataTahap(n - 1) : 'Sudah disembelih')),
       h('small', null, x.kelas + ' · ' + (x.orang.length > 1 ? x.orang.length + ' pequrban' : x.orang[0]) + (x.sembelih && x.sembelih.waktu ? ' · disembelih ' + jamTahap(x.sembelih.waktu) : !x.sembelih && x.jam ? ' · perkiraan ' + x.jam.replace(':', '.') : '')), barisTahap(x),
-      (k === 'proses' || n > 0) && h('div.baris', null, k === 'proses' && ubah(x, n + 1, false, kataTahap(n), ''), n > 0 && ubah(x, n - 1, true, 'Urungkan', '.polos.kecil'))); };
+      x.berat && x.berat.length > 0 && h('div', null, h('b', null, 'Berat hasil ' + kgBerat(jumlahBerat(x))), h('small', { style: 'display:block' }, uraiBerat(i => jumlahBerat(x, i)))),
+      (k !== 'belum' || n > 0) && h('div.baris', null, k === 'proses' && ubah(x, n + 1, false, kataTahap(n), ''), data.papan_berat && k !== 'belum' && h('button.tbl' + (n >= 5 && !x.berat.length ? '' : '.polos') + (k === 'proses' ? '.kecil' : ''), { onclick: () => formBerat(x) }, x.berat.length ? 'Tambah atau ubah berat' : 'Catat berat'), n > 0 && ubah(x, n - 1, true, 'Urungkan', '.polos.kecil'))); };
   const urut = x => { const n = langkahTahap(x); return n % 2 ? 0 : 1; }; // yang sedang dikerjakan di atas
-  const l = d.unit.filter(x => c ? (x.kunci + ' ' + x.orang.join(' ')).toLowerCase().includes(c) : s.isi === 'semua' || keadaanTahap(x) === s.isi).sort((a, b) => urut(a) - urut(b));
+  const l = d.unit.filter(x => c ? (x.kunci + ' ' + x.orang.join(' ')).toLowerCase().includes(c) : s.isi === 'semua' || (s.isi === 'berat' ? x.sembelih && !x.berat.length : keadaanTahap(x) === s.isi)).sort((a, b) => urut(a) - urut(b));
   return [h('small', { role: 'status', class: gagalTahap ? 'minus' : '' }, (gagalTahap ? 'Tidak tersambung. Yang tampil adalah data pukul ' : 'Data pukul ') + jamTahap(waktuTahap) + (gagalTahap ? '.' : ', diperbarui sendiri tiap 30 detik.')),
-    h('div.angkaKecil', null, [['Belum disembelih', jml('belum')], ['Sedang diproses', jml('proses')], ['Selesai ditimbang', jml('selesai')]].map(([a, b]) => h('div.kartu', null, h('small', null, a), h('b', null, b)))),
+    h('div.angkaKecil', null, [['Belum disembelih', jml('belum')], ['Sedang diproses', jml('proses')], ['Selesai ditimbang', jml('selesai')], ...(data.papan_berat ? [['Berat belum dicatat', d.unit.filter(x => x.sembelih && !x.berat.length).length]] : [])].map(([a, b]) => h('div.kartu', null, h('small', null, a), h('b', null, b)))),
     d.lepas > 0 && h('div.info', null, d.lepas + ' bagian sapi patungan belum dibagi ke sapinya, jadi belum tampil di sini.'),
-    h('div.kartu.saringKalung', null, bidang('Cari hewan', h('input', { id: 'cariTahap', type: 'search', placeholder: 'ID, kode sapi, atau nama', value: s.cari, oninput: ev => { s.cari = ev.target.value; gambarTahap(); } })), bidang('Tampilkan', pilihan('', [['proses', 'Sedang diproses'], ['belum', 'Belum disembelih'], ['selesai', 'Selesai'], ['semua', 'Semua']], s.isi, { onchange: ev => { s.isi = ev.target.value; gambarTahap(); } }))),
+    h('div.kartu.saringKalung', null, bidang('Cari hewan', h('input', { id: 'cariTahap', type: 'search', placeholder: 'ID, kode sapi, atau nama', value: s.cari, oninput: ev => { s.cari = ev.target.value; gambarTahap(); } })), bidang('Tampilkan', pilihan('', [['proses', 'Sedang diproses'], ['belum', 'Belum disembelih'], ['selesai', 'Selesai'], ...(data.papan_berat ? [['berat', 'Berat belum dicatat']] : []), ['semua', 'Semua']], s.isi, { onchange: ev => { s.isi = ev.target.value; gambarTahap(); } }))),
     l.length ? h('div.petakFoto', null, l.map(kartu)) : h('div.kartu.kosong', null, !d.unit.length ? 'Belum ada hewan yang disembelih di Al-Hanif.' : c ? 'Hewan tidak ditemukan.' : s.isi === 'proses' ? 'Belum ada hewan yang perlu diproses. Hewan muncul di sini setelah ditandai sudah disembelih.' : 'Tidak ada yang cocok dengan pilihan ini.')].filter(Boolean);
 }
