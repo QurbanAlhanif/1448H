@@ -1,5 +1,5 @@
 // Menu panel di samping kiri. Di layar lebar menu tetap tampil dan bisa diciutkan; di HP menu muncul dari kiri di atas halaman.
-// Submenu terbuka ke bawah dan menggeser menu lainnya. Yang terbuka dan posisi gulirnya tetap diingat selama halaman ini terbuka.
+// Submenu terbuka ke bawah dan menggeser menu lainnya. Hanya satu submenu yang terbuka (akordeon). Yang terbuka dan posisi gulirnya tetap diingat selama halaman ini terbuka.
 const Menu = (() => {
   const lebar = matchMedia('(min-width:1100px)'), badan = document.body, terbuka = new Set(); let laci = false, tabLama = '', masuk = false;
   let ciut = false; try { ciut = localStorage.getItem('qurban-menu') === 'ciut'; } catch (e) {}
@@ -31,8 +31,10 @@ const Menu = (() => {
   }
   const bersihkanCari = () => { const k = cari.querySelector('input'); if (k && k.value) siapkanCari(samping); };
   function lipat(nama, induk, isi) {
-    const ya = !terbuka.has(nama); terbuka[ya ? 'add' : 'delete'](nama); induk.setAttribute('aria-expanded', String(ya)); isi.hidden = !ya;
-    if (ya) isi.scrollIntoView({ block: 'nearest' });
+    const ya = !terbuka.has(nama), atas = induk.getBoundingClientRect().top; terbuka.clear(); if (ya) terbuka.add(nama);
+    samping.querySelectorAll('.induk').forEach(x => { const buka = ya && x === induk; x.setAttribute('aria-expanded', String(buka)); x.nextElementSibling.hidden = !buka; });
+    samping.scrollTop += induk.getBoundingClientRect().top - atas; // menu yang diketuk tidak bergeser walaupun submenu di atasnya tertutup
+    if (ya) { isi.scrollIntoView({ block: 'nearest' }); induk.scrollIntoView({ block: 'nearest' }); }
   }
   function pilih(k) { tab = k; gambar(); scrollTo(0, 0); if (!tetap()) { atur(false); tombol.focus({ preventScroll: true }); } bersihkanCari(); window.gerakGanti?.(); }
 
@@ -45,7 +47,7 @@ const Menu = (() => {
     if (t.length <= 7) daftar.replaceChildren(...t.map(satu));
     else {
       const grup = GRUP_TAB.map(([nama, isiG]) => [nama, isiG.map(k => t.find(x => x[0] === k)).filter(Boolean)]).filter(g => g[1].length), kini = grup.find(g => g[1].some(x => x[0] === tab));
-      if (tab !== tabLama && kini) terbuka.add(kini[0]); tabLama = tab;
+      if (tab !== tabLama && kini) { terbuka.clear(); terbuka.add(kini[0]); aturAkun(); } tabLama = tab;
       daftar.replaceChildren(...grup.map(g => {
         if (g[1].length === 1) return satu(g[1][0]);
         const buka = terbuka.has(g[0]), isi = h('div.subMenu', { hidden: !buka }, g[1].map(satu));

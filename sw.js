@@ -34,7 +34,7 @@ const SIDIK = {
  "assets/tagihan.js": "2af9e649651a8e90",
  "assets/suratjalan.js": "9593a059ed4c0d97",
  "assets/cekkandang.js": "7127b962077af42b",
- "assets/menu.js": "057e3b5714cb7bc7",
+ "assets/menu.js": "3f8ddfdbde80261d",
  "assets/carifitur.js": "a6283712ca444dd6",
  "assets/tentang.js": "115181d65f011707",
  "assets/kirim.js": "6b3d259d2e637c23",
