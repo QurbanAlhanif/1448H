@@ -74,6 +74,8 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
       ['Status pembayaran', p.status_bayar === 'LUNAS', p.status_bayar === 'LUNAS' ? 'Lunas' + (p.lunas_pada ? ', ' + tgl(p.lunas_pada, 1) : '') : 'Belum lunas, ' + (tunggu ? 'bukti transfer sedang dicek panitia' : 'sisa ' + rp(p.sisa))]];
     if (s) {
       l.push(['Hewan disembelih', s.sudah, s.sudah ? s.waktu && tgl(s.waktu, 1) : s.belum_dibagi ? 'Jadwal menyusul setelah kelompok sapi dibagi' : s.jam ? 'Perkiraan pukul ' + s.jam.replace(':', '.') + ' WIB' : 'Menunggu giliran pada hari penyembelihan']);
+      // Tahap yang terlewat dicatat tidak ditampilkan lagi setelah dagingnya siap.
+      (p.tahap ? ['Dikuliti', 'Dicacah', 'Ditimbang'] : []).forEach((n, i) => { const a = p.tahap[i * 2], b = p.tahap[i * 2 + 1], jam = w => tgl(w, 1).slice(-5).replace(':', '.'); if (b || !(g.siap || g.diambil)) l.push([n, !!b, b ? 'Pukul ' + jam(a) + '–' + jam(b) + ' WIB' : a && 'Sedang berlangsung sejak pukul ' + jam(a) + ' WIB']); });
       if (p.ambil_daging) l.push(['Daging siap diambil', !!(g.siap || g.diambil), g.siap ? g.lokasi + ', sejak ' + tgl(g.siap, 1) : !g.diambil && 'Panitia akan memberi kabar'], ['Daging sudah diambil', !!g.diambil, g.diambil && tgl(g.diambil, 1)]);
     } else if (p.kelola === 'ambil') l.push(['Hewan diambil di kandang', !!p.hewan_diambil, p.hewan_diambil && tgl(p.hewan_diambil, 1)]);
     else l.push(['Hewan diantar', !!k, k ? k.status !== 'terkirim' && 'Sejak ' + tgl(k.waktu, 1) : p.tgl_kirim && 'Jadwal ' + p.tgl_kirim + ' Idul Adha'], ['Hewan diterima', !!k && k.status === 'terkirim', k && k.status === 'terkirim' && k.penerima + ', ' + tgl(k.waktu, 1)]);
