@@ -4,8 +4,8 @@
 const VERSI = '86', AWALAN = 'qurban:' + new URL('./', self.location).pathname, SIMPANAN = AWALAN + ':' + VERSI;
 const SIDIK = {
  "index.html": "f06c3e45642b03bd",
- "panel.html": "a3457e4f97c4d129",
- "pesanan.html": "a47523f6864a76ed",
+ "panel.html": "73e657acbe412646",
+ "pesanan.html": "341d5288c260b8f4",
  "papan.html": "d11d654d23e9314f",
  "antrean.html": "ad15ffaef9120531",
  "relawan.html": "8ae4a100f88b4dcd",
@@ -20,18 +20,20 @@ const SIDIK = {
  "assets/tema.js": "eae0d75cbf78b09e",
  "assets/form.js": "5c006ed3c495c3d6",
  "assets/foto.js": "3e5326f5cd27a7ba",
- "assets/panel.js": "2a9136b2561e6ad3",
+ "assets/panel.js": "4e8554dcea4c9fdd",
+ "assets/kwitansi.js": "46483ff49321e28f",
+ "assets/laporan.js": "ccdc08fa52dfbc4a",
  "assets/sertifikat.js": "b1f08746dfbc7c82",
  "assets/cetak.js": "4d73557e756d97ba",
  "assets/kalung.js": "4a9e7356017998ac",
  "assets/ceklis.js": "76596e1115d7a69f",
  "assets/contoh.js": "f550cb24918486a2",
- "assets/persiapan.js": "7ac163adff951160",
+ "assets/persiapan.js": "b65555a9424515cd",
  "assets/ekspor.js": "dac479f1064d5e2e",
  "assets/tagihan.js": "2af9e649651a8e90",
  "assets/suratjalan.js": "9593a059ed4c0d97",
  "assets/cekkandang.js": "7127b962077af42b",
- "assets/carifitur.js": "c7107ca779fe77f8",
+ "assets/carifitur.js": "508388e864ca9d4c",
  "assets/tentang.js": "115181d65f011707",
  "assets/kirim.js": "6b3d259d2e637c23",
  "assets/hewan.js": "31bf18d1fee7d713",
@@ -61,12 +63,12 @@ const SIDIK = {
  "assets/anggaran.js": "2d50faa2a43a80a4",
  "assets/tempel.js": "5bf5a6db6a3b59e4",
  "assets/relawan.js": "1845b9e7ccbbb2c2",
- "assets/peran.js": "2ed33bba50b5a2ed",
+ "assets/peran.js": "9106c96cfcc9c97c",
  "assets/pendaftar.js": "e5aaff1e153acc52",
  "assets/daftar.js": "9950366125462526",
  "assets/papan.js": "fe2aac9d19cc71dc",
  "assets/antrean.js": "8d177a226fa620f9",
- "assets/pesanan.js": "992d4054cd2da322"
+ "assets/pesanan.js": "cdcc44e8990c6bb3"
 };
 const LAIN = ['config.js', 'ikon/ikon-192.png', 'ikon/logo.svg', 'assets/panggilan.mp3', 'assets/huruf/dinish-600.woff2', 'assets/huruf/dinish-700.woff2'];
 const sidik = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.replace(/\r/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);

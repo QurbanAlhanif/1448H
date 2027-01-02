@@ -77,7 +77,28 @@ function hitungRekap() {
   return { hewan, cara, daging, pilih: [...pilih].map(([k, n]) => [...k.split('|'), n]).sort((a, b) => a[0].localeCompare(b[0]) || b[2] - a[2]), manual, kosong };
 }
 const angka = n => n ? n.toLocaleString('id-ID') : '-';
-function isiRekap() {
+/** Perkiraan isi bungkus dari berat hidup hewan yang dikelola Al-Hanif, lalu dikurangi permintaan pequrban. */
+function hitungTaksir(r) {
+  const t = data.taksir, jenis = k => /^sapi/i.test(k) ? 'sapi' : 'domba', baris = r.hewan.map(x => { const ekor = x.per.panitia + x.per.sendiri, berat = t.berat[x.kelas] || 0; return { kelas: x.kelas, jenis: jenis(x.kelas), ekor, berat, kg: ekor * berat * t[jenis(x.kelas)] / 100 }; }).filter(x => x.ekor);
+  const jumlah = [['sapi', 'Sapi', r.daging[1]], ['domba', 'Domba dan kambing', r.daging[0]]].map(([j, nama, d]) => { const kg = baris.reduce((a, x) => a + (x.jenis === j ? x.kg : 0), 0), minta = d.kg + d.bungkus * t.bungkus_kg; return { j, nama, kg, minta, sisa: kg - minta, paha: d.paha }; }).filter(x => x.kg || x.minta);
+  return { baris, jumlah, tanpa: baris.filter(x => !x.berat).map(x => x.kelas), bungkus: kg => Math.max(0, Math.floor(kg / t.bungkus_kg + 1e-6)) };
+}
+function kartuTaksir(r, cetak) {
+  if (!data.taksir) return null; const t = data.taksir, x = hitungTaksir(r); if (!x.baris.length) return null; const n = k => k.toLocaleString('id-ID', { maximumFractionDigits: 1 }), b = kg => x.bungkus(kg).toLocaleString('id-ID'), paha = x.jumlah.reduce((a, y) => a + y.paha, 0);
+  const tbl = (kepala, baris) => h('div.gulir', null, h('table.rekap', null, h('thead', null, h('tr', null, kepala.map((k, i) => h('th' + (i ? '.angka' : ''), null, k)))), h('tbody', null, baris.map(l => h('tr', null, l.map((y, i) => h('td' + (i ? '.angka' : ''), null, y)))))));
+  return h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Perkiraan jumlah bungkus'), !cetak && punya('admin', 'panitia') && h('button.tbl.polos.kecil', { onclick: formTaksir }, 'Atur perkiraan')),
+    tbl(['Jenis', 'Ekor', 'Hasil', 'Bungkus'], x.baris.map(y => [h('span', null, y.kelas, h('small', null, y.berat ? 'Hidup ' + n(y.berat) + ' kg per ekor' : 'Berat hidup belum diisi')), y.ekor, y.berat ? n(y.kg) + ' kg' : '-', y.berat ? b(y.kg) : '-'])),
+    tbl(['Dalam bungkus', ...x.jumlah.map(y => y.nama)], [['Perkiraan hasil', ...x.jumlah.map(y => b(y.kg))], ['Permintaan pequrban', ...x.jumlah.map(y => n(y.minta / t.bungkus_kg))], [h('b', null, 'Sisa untuk warga'), ...x.jumlah.map(y => h('b', null, y.sisa < 0 ? 'Kurang ' + n(-y.sisa / t.bungkus_kg) : b(y.sisa)))]]),
+    x.tanpa.length > 0 && h('div.info.salah', null, 'Berat hidup belum diketahui: ' + x.tanpa.join(', ') + '. Hasilnya belum ikut dihitung.'),
+    h('small', null, 'Perkiraan kasar: ' + n(t.sapi) + '% berat hidup sapi serta ' + n(t.domba) + '% berat hidup domba dan kambing menjadi isi bungkus, tanpa tulang. Satu bungkus ' + n(t.bungkus_kg) + ' kg. Setelah beberapa hewan ditimbang, sesuaikan persennya dengan hasil nyata.' + (paha ? ' Permintaan ' + paha + ' paha belakang belum dikurangkan.' : '') + (r.manual.length + r.kosong.length ? ' Permintaan yang kosong atau perlu dihitung sendiri juga belum dikurangkan.' : '')));
+}
+function formTaksir() {
+  const t = data.taksir, ang = (nama, nilai, maks) => h('input', { name: nama, inputmode: 'decimal', autocomplete: 'off', maxlength: 7, value: nilai ? String(Math.round(nilai * 10) / 10).replace('.', ',') : '', placeholder: maks }), l = data.kelas.filter(k => k.kelas in t.berat);
+  formulir('Atur perkiraan bungkus', 'Simpan', async d => { await panggil('aturTaksir', { sapi: d.sapi, domba: d.domba, berat: Object.fromEntries(l.map((k, i) => [k.kelas, d['b' + i]])) }); await selesai('Perkiraan tersimpan'); },
+    h('p', null, 'Persen adalah bagian berat hidup yang menjadi isi bungkus: daging, tetelan, dan jeroan, tanpa tulang.'), h('div.dua', null, bidang('Hasil sapi (%)', ang('sapi', t.sapi, '40')), bidang('Hasil domba dan kambing (%)', ang('domba', t.domba, '35'))),
+    h('p', null, 'Berat hidup per ekor (kg). Kosongkan untuk mengikuti daftar harga.'), h('div.dua', null, l.map((k, i) => bidang(k.kelas, ang('b' + i, t.berat[k.kelas], 'kg')))));
+}
+function isiRekap(cetak) {
   const r = hitungRekap(), jml = (l, f) => l.reduce((t, x) => t + f(x), 0), judulCara = { panitia: 'Sembelih panitia', sendiri: 'Sembelih sendiri', kirim: 'Dikirim', ambil: 'Diambil' };
   const tbl = (kepala, baris, kaki) => h('div.gulir', null, h('table.rekap', null, h('thead', null, h('tr', null, kepala.map((k, i) => h('th' + (i ? '.angka' : ''), null, k)))), h('tbody', null, baris.map(b => h('tr', null, b.map((x, i) => h('td' + (i ? '.angka' : ''), null, i ? angka(x) : x))))), kaki && h('tfoot', null, h('tr', null, kaki.map((x, i) => h('td' + (i ? '.angka' : ''), null, i ? angka(x) : x))))));
   const orang = l => h('ul.anggota', null, l.map(p => h('li', null, 'ID#' + p.id + ' ' + p.nama_pequrban, h('small', null, p.kelas + (p.request_daging ? ' · ' + p.request_daging : '')))));
@@ -88,11 +109,12 @@ function isiRekap() {
       h('small', null, 'Hanya hewan yang dikelola Al-Hanif. Daging untuk warga, tamu, dan panitia belum termasuk.'),
       r.manual.length > 0 && h('div.info', null, h('b', null, r.manual.length + ' permintaan perlu dihitung sendiri'), h('small', { style: 'display:block' }, 'Tulisannya bebas, jadi belum masuk jumlah di atas.'), orang(r.manual)),
       r.kosong.length > 0 && h('div.info', null, h('b', null, r.kosong.length + ' pequrban belum mengisi permintaan daging'), orang(r.kosong))),
+    kartuTaksir(r, cetak),
     r.pilih.length > 0 && h('section.kartu', null, h('h2', null, 'Rincian isi bungkusan'), tbl(['Permintaan', 'Pequrban'], r.pilih.map(([n, t, j]) => [h('span', null, t, h('small', null, n)), j])))].filter(Boolean);
 }
 function siapkanRekap() {
   if (!saya || tab !== 'rekap') return; $('#cetak')?.remove();
-  document.body.append(h('div', { id: 'cetak' }, h('style', null, '@page{size:A4 portrait;margin:12mm}'), h('div.cetakRekap', null, h('h1', null, 'Rekap persiapan qurban ' + saya.tahun), h('p', null, 'Data ' + tgl(waktuMuat, 1) + ' WIB'), isiRekap())));
+  document.body.append(h('div', { id: 'cetak' }, h('style', null, '@page{size:A4 portrait;margin:12mm}'), h('div.cetakRekap', null, h('h1', null, 'Rekap persiapan qurban ' + saya.tahun), h('p', null, 'Data ' + tgl(waktuMuat, 1) + ' WIB'), isiRekap(true))));
 }
 addEventListener('beforeprint', siapkanRekap);
 function tabRekap() {
