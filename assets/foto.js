@@ -89,7 +89,7 @@ function kartuFoto(p, t) {
       f && p.link && bisaWa(p) && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
       hapus && h('button.tbl.polos.kecil', { onclick: () => hapusFoto(p, t) }, 'Hapus')));
 }
-const pesanFoto = (p, t) => salamWa(p) + 'Alhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
+const pesanFoto = (p, t) => salamWa(p) + 'Alhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('foto');
 async function gambarFoto(aksi, isi, nama) {
   const f = await panggil(aksi, isi);
   return h('img.bukti', { src: URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime })), alt: nama });

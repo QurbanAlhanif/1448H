@@ -11,7 +11,7 @@ function waKirim(p) {
   const k = p.kirim, m = data.mobil.find(x => x.id_mobil === k.mobil) || {};
   return 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(salamWa(p) + (k.status === 'terkirim'
     ? 'Alhamdulillah, hewan qurban ID#' + p.id + ' (' + p.kelas + ') sudah sampai dan diterima oleh ' + k.penerima + ' pada ' + tgl(k.waktu_kirim, 1) + ' WIB.'
-    : 'Hewan qurban ID#' + p.id + ' (' + p.kelas + ') sedang diantar ke:\n' + p.alamat_kirim + '\n\nMohon ada yang menerima di lokasi.' + (m.sopir ? '\nPengantar: ' + m.sopir + (m.no_wa ? ', wa.me/' + m.no_wa : '') : '')) + (p.link ? '\n\nPantau di sini:\n' + p.link : '') + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif');
+    : 'Hewan qurban ID#' + p.id + ' (' + p.kelas + ') sedang diantar ke:\n' + p.alamat_kirim + '\n\nMohon ada yang menerima di lokasi.' + (m.sopir ? '\nPengantar: ' + m.sopir + (m.no_wa ? ', wa.me/' + m.no_wa : '') : '')) + (p.link ? '\n\nPantau di sini:\n' + p.link : '') + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas(k.status === 'terkirim' ? 'sampai' : 'antar'));
 }
 async function tandaiKirim(p, ke, isi) {
   try { await panggil('tandaiKirim', Object.assign({ id: p.id, ke, dari: p.kirim.status }, isi)); }

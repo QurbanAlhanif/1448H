@@ -1,7 +1,7 @@
 // Tab Pengguna, bagian atas: membuka pendaftaran petugas dan memutuskan yang menunggu.
 let isiDaf = null;
 const linkDaf = () => alamatWeb + 'daftar.html';
-const waDaf = (o, peran) => 'https://wa.me/' + o.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + o.nama + ',\n\nAkun Anda untuk panel Qurban Al-Hanif ' + saya.tahun + ' sudah aktif.\n\nUsername: ' + o.username + '\nPIN: yang Anda buat saat mendaftar\nPeran: ' + peran.map(k => NAMA_PERAN[k] || k).join(', ') + '\n\nMasuk di sini:\n' + alamatWeb + 'panel.html\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif');
+const waDaf = (o, peran) => 'https://wa.me/' + o.no_wa + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + o.nama + ',\n\nAkun Anda untuk panel Qurban Al-Hanif ' + saya.tahun + ' sudah aktif.\n\nUsername: ' + o.username + '\nPIN: yang Anda buat saat mendaftar\nPeran: ' + peran.map(k => NAMA_PERAN[k] || k).join(', ') + '\n\nMasuk di sini:\n' + alamatWeb + 'panel.html\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('akun'));
 const teksAjak = () => 'Assalamu\'alaikum,\n\nPendaftaran akun petugas panel Qurban Al-Hanif ' + saya.tahun + ' sudah dibuka. Isi data, pilih tugas, dan buat PIN Anda sendiri di sini:\n' + linkDaf() + '\n\nPenjelasan setiap peran ada di halaman itu. Akun aktif setelah disetujui Admin.\n\nJazakumullahu khairan.';
 function susunDaf(d) { isiDaf = d; data.pendaftar = d.orang.length; const w = $('#wadahDaf'); if (w) w.replaceChildren(...badanDaf()); }
 function bagianPendaftar() {

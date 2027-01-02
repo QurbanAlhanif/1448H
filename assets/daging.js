@@ -4,7 +4,7 @@ let lokasiAkhir = '';
 const urusDaging = () => punya('admin', 'panitia', 'daging');
 function bersihkanSiap() { pilihSiap.clear(); Object.assign(saringSiap, { cari: '', isi: '', lokasi: '', batas: 40 }); lokasiAkhir = ''; }
 const jamSiap = p => Math.floor((Date.now() - new Date(p.siap.waktu)) / 36e5);
-const waDaging = p => 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(salamWa(p) + 'Alhamdulillah, daging qurban ID#' + p.id + ' (' + p.kelas + ') *sudah siap diambil* di:\n*' + p.siap.lokasi + '*' + (p.request_daging ? '\n\nBagian daging: ' + p.request_daging : '') + '\n\nMohon segera diambil supaya dagingnya tetap segar, dan sebutkan nomor ID kepada petugas.' + (p.link ? '\n\nPantau di sini:\n' + p.link : '') + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif');
+const waDaging = p => 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(salamWa(p) + 'Alhamdulillah, daging qurban ID#' + p.id + ' (' + p.kelas + ') *sudah siap diambil* di:\n*' + p.siap.lokasi + '*' + (p.request_daging ? '\n\nBagian daging: ' + p.request_daging : '') + '\n\nMohon segera diambil supaya dagingnya tetap segar, dan sebutkan nomor ID kepada petugas.' + (p.link ? '\n\nPantau di sini:\n' + p.link : '') + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('daging'));
 // Teks untuk grup WA sales: hanya nomor ID, dikelompokkan per tempat dan per sales.
 function teksGrup(l) {
   const kel = (a, f) => { const m = new Map(); a.forEach(p => { const k = f(p); m.set(k, [...(m.get(k) || []), p]); }); return [...m]; }, id = a => a.map(p => p.id).join(', ');
