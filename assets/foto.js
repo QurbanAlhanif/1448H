@@ -70,7 +70,7 @@ function tabFoto() {
   function isiDaftar() {
     const t = saringFoto.tahap, c = saringFoto.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
     const tugas = data.pesanan.filter(p => bolehFoto(p, t)), sudah = p => !!p.foto[t] || !!dalamAntrean(p.id, t);
-    const l = tugas.filter(p => (saringFoto.isi === 'semua' || sudah(p) === (saringFoto.isi === 'sudah')) && (!c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c)));
+    const l = tugas.filter(p => (saringFoto.isi === 'semua' || sudah(p) === (saringFoto.isi === 'sudah')) && (!c || p.id === c || Number(p.id) === Number(c) || (namaCari(p) + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c)));
     wadah.replaceChildren(h('small', null, tugas.filter(sudah).length + ' dari ' + tugas.length + ' pesanan sudah difoto'),
       l.length ? h('div.petakFoto', null, l.slice(0, saringFoto.batas).map(p => kartuFoto(p, t))) : h('div.kartu.kosong', null, tugas.length ? (saringFoto.isi === 'belum' && !c ? 'Semua sudah difoto untuk tahap ini.' : 'Tidak ada pesanan yang cocok.') : 'Belum ada pesanan untuk tahap ini.'),
       l.length > saringFoto.batas ? h('button.tbl.polos', { onclick: () => { saringFoto.batas += 30; isiDaftar(); } }, 'Tampilkan lebih banyak') : '');
@@ -89,7 +89,7 @@ function kartuFoto(p, t) {
       f && p.link && bisaWa(p) && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
       hapus && h('button.tbl.polos.kecil', { onclick: () => hapusFoto(p, t) }, 'Hapus')));
 }
-const pesanFoto = (p, t) => 'Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\nAlhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
+const pesanFoto = (p, t) => salamWa(p) + 'Alhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
 async function gambarFoto(aksi, isi, nama) {
   const f = await panggil(aksi, isi);
   return h('img.bukti', { src: URL.createObjectURL(new Blob([Uint8Array.from(atob(f.base64), c => c.charCodeAt(0))], { type: f.mime })), alt: nama });

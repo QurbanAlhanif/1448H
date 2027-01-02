@@ -15,7 +15,7 @@ function ceklis(o) {
   const cocokIsi = { belum: p => o.perlu(p) && !p[k], sudah: p => !!p[k], tanpa: p => !o.perlu(p) };
   function isiDaftar() {
     const c = s.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, ''), semua = data.pesanan.filter(p => p.status !== 'batal' && o.milik(p)).sort((a, b) => a.id - b.id);
-    const cari = p => !c || p.id === c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c);
+    const cari = p => !c || p.id === c || Number(p.id) === Number(c) || (namaCari(p) + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c);
     const ambil = semua.filter(o.perlu), info = o.info(semua);
     const l = semua.filter(p => cari(p) && (c || cocokIsi[s.isi](p))); // saat mencari, semua status tampil supaya petugas langsung tahu keadaannya
     wadah.replaceChildren(h('small', { role: 'status' }, ambil.filter(p => p[k]).length + ' dari ' + ambil.length + ' pequrban sudah mengambil ' + o.nama), info ? h('div.info', null, info) : '',
@@ -32,7 +32,7 @@ function ceklis(o) {
     dialog('Batalkan centang ID#' + p.id, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ' akan kembali ke daftar belum diambil.'), b);
   }
   const kartu = p => h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, p[k] ? 'Diambil ' + tgl(p[k].waktu, 1) : p.jatah === 'sedekah' ? 'Tidak diambil' : 'Belum diambil')),
-    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), k === 'diambil' && h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''))),
+    h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), p.pemesan && h('small', { style: 'display:block' }, 'Pemesan: ' + sebutPemesan(p)), k === 'diambil' && h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : ''))),
     h('div', { style: 'font-weight:700;overflow-wrap:anywhere' }, o.ikon + ' ' + o.isi(p)),
     k === 'hewan_diambil' && !p[k] && h('small', null, teksArea(p)),
     k === 'diambil' && !p[k] && p.siap && h('small', null, 'Siap di ' + p.siap.lokasi),
