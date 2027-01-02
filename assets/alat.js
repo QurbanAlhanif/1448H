@@ -154,22 +154,21 @@ if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.sty
 addEventListener('offline', () => { tandaOffline.hidden = false; }); addEventListener('online', () => { tandaOffline.hidden = true; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-/* ===== Menu di kepala halaman, dengan submenu tema ===== */
+/* ===== Menu di kepala halaman, dengan submenu tema. Panel petugas memakai menu samping di menu.js ===== */
 (() => {
-  const panel = document.body.classList.contains('pn'), butir = (teks, atr, ...isi) => h('button.butir', Object.assign({ type: 'button' }, atr), h('span', null, teks), ...isi);
+  if (document.body.classList.contains('pn')) return;
+  const butir = (teks, atr, ...isi) => h('button.butir', Object.assign({ type: 'button' }, atr), h('span', null, teks), ...isi);
   const sub = h('div.sub', { role: 'radiogroup', 'aria-label': 'Tema', hidden: true }), nama = h('small');
   const gambar = () => { const kini = document.documentElement.dataset.tema; nama.textContent = TEMA[kini][0];
     sub.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.t === kini))); };
   Object.entries(TEMA).forEach(([k, [n, w]]) => { const b = h('button.butir', { type: 'button', role: 'radio', 'data-t': k, onclick: () => { try { localStorage.setItem('qurban-tema', pasangTema(k)); } catch (e) { pasangTema(k); } gambar(); } }, h('i.contoh', { style: 'background:' + w }), h('span', null, n)); sub.append(b); });
   const tTema = butir('Tema', { 'aria-expanded': 'false', onclick: () => { sub.hidden = !sub.hidden; tTema.setAttribute('aria-expanded', String(!sub.hidden)); } }, nama);
-  const kotak = h('div.kotak', { hidden: true }, panel && h('div', { id: 'profil', hidden: true }, h('strong', { id: 'siapa' }), h('small', { id: 'peran' })), panel && h('div', { id: 'cariFitur', hidden: true }), tTema, sub);
+  const kotak = h('div.kotak', { hidden: true }, tTema, sub);
   if (document.querySelector('link[rel=manifest]')) { const p = butir('Pasang aplikasi', { hidden: true }); tombolPasang.push(p); kotak.append(p); }
-  if (panel) kotak.append(butir('Tentang aplikasi', { id: 'btnTentang' }));
-  if (panel) kotak.append(h('div', { id: 'akun', hidden: true }, h('hr'), butir('Pedoman panitia', { id: 'btnPedoman' }), butir('Log aktivitas', { id: 'btnLog', hidden: true }), butir('Penjelasan peran', { id: 'btnPeran' }), butir('Ganti PIN', { id: 'btnPin' }), butir('Keluar', { id: 'btnKeluar' })));
   const buka = h('button.tbl.kecil', { type: 'button', 'aria-expanded': 'false', onclick: () => atur(kotak.hidden) }, 'Menu');
-  const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (ya && window.siapkanCari) siapkanCari(kotak); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
+  const atur = ya => { kotak.hidden = !ya; buka.setAttribute('aria-expanded', String(ya)); if (!ya) { sub.hidden = true; tTema.setAttribute('aria-expanded', 'false'); } };
   const menu = h('div.menu', null, buka, kotak); document.querySelector('.kop>div').append(menu);
-  addEventListener('click', e => { if (!menu.contains(e.target) || e.target.closest('#akun,#btnTentang,.butirFitur')) atur(false); });
+  addEventListener('click', e => { if (!menu.contains(e.target)) atur(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !kotak.hidden) { atur(false); buka.focus(); } });
   gambar(); siapkanPasang();
 })();
@@ -179,6 +178,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   const isi = $('#isi'); if (!isi) return; let jam;
   const gerak = (k, ms) => { clearTimeout(jam); isi.classList.remove('masuk', 'ganti'); void isi.offsetWidth; isi.classList.add(k); jam = setTimeout(() => isi.classList.remove(k), ms); };
   new MutationObserver((_, o) => { if (isi.querySelector(':scope>.kosong:only-child')) return; o.disconnect(); gerak('masuk', 700); }).observe(isi, { childList: true });
-  isi.addEventListener('click', e => { if (e.target.closest('.tabs button,.grupTab button')) gerak('ganti', 300); }, true);
+  window.gerakGanti = () => gerak('ganti', 300); // dipanggil menu.js saat pindah halaman
   document.addEventListener('touchstart', () => {}, { passive: true }); // supaya tombol terasa ditekan juga di iPhone
 })();
