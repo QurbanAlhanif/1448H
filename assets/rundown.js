@@ -32,7 +32,7 @@ function badanRun() {
       : [h('div.kartu.kosong', null, 'Belum ada acara.' + (admin ? ' Tekan Tambah acara, atau tempel rundown yang sudah ada.' : ' Rundown diisi oleh Admin.'))]),
     h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Kontak koordinator'), admin && h('button.tbl.polos.kecil', { onclick: () => formKontak() }, 'Tambah kontak')),
       kontak.length ? h('ul.anggota', null, kontak.map(k => h('li', null, h('b', null, k.nama), h('small', null, k.tugas + (k.wakil ? ' · Wakil: ' + k.wakil : '')), h('div.baris', null, k.no_wa ? h('a.tbl.polos.kecil', { href: 'https://wa.me/' + k.no_wa, target: '_blank', rel: 'noopener' }, 'Chat WA') : h('small', null, 'Nomor WhatsApp belum diisi'), k.no_wa && h('a.tbl.polos.kecil', { href: 'tel:+' + k.no_wa }, 'Telepon'), admin && k.id_kontak && h('button.tbl.polos.kecil', { onclick: () => formKontak(k) }, 'Ubah'))))) : h('p', null, 'Belum ada kontak.'),
-      tandai && h('small', null, 'Koordinator tim diisi di tab Relawan, bagian Tim.' + (kosong.length ? ' Belum ada koordinatornya: ' + kosong.map(t => t.nama).join(', ') + '.' : '')))];
+      tandai && h('small', null, 'Koordinator tim diisi di menu Relawan, bagian Tim.' + (kosong.length ? ' Belum ada koordinatornya: ' + kosong.map(t => t.nama).join(', ') + '.' : '')))];
 }
 const tombolHapus = (tanya, f) => h('button.tbl.bahaya', { type: 'button', onclick: ev => { if (confirm(tanya)) sibuk(ev.target, 'Menghapus…', f); } }, 'Hapus');
 const tanggalAkhir = () => isiRun.acara.length ? isiRun.acara[isiRun.acara.length - 1].tanggal : '';

@@ -20,17 +20,17 @@ function cariFitur(kata) {
     const grup = (GRUP_TAB.find(g => g[1].includes(id)) || [''])[0], isi = (ISI_TAB[id] || []).map(x => x.split('@')).filter(x => !x[1] || punya(...x[1].split(','))).map(x => x[0]);
     const n = cocok(nama), satu = isi.map(x => [cocok(x), x]).sort((a, b) => b[0] - a[0])[0] || [0], semua = cocok([nama, grup, ...isi].join(' '));
     const nilai = n ? 60 + n * 10 + (rapikanCari(nama).startsWith(c) ? 5 : 0) : satu[0] ? 30 + satu[0] * 10 : cocok(grup) ? 20 : semua ? 10 : 0;
-    return { nilai, urut, nama, ket: grup + (satu[0] ? ' · ' + satu[1] : ''), buka: () => { tab = id; gambar(); scrollTo(0, 0); } };
+    return { nilai, urut, nama, ket: grup + (satu[0] ? ' · ' + satu[1] : ''), buka: () => Menu.pilih(id) };
   });
-  document.querySelectorAll('#akun .butir:not([hidden]),#btnTentang').forEach((b, i) => { const n = cocok(b.textContent); hasil.push({ nilai: n ? 50 + n * 10 : 0, urut: 100 + i, nama: b.textContent, ket: 'Menu', buka: () => b.click() }); });
+  document.querySelectorAll('#akun .butir:not([hidden]),#btnTentang').forEach((b, i) => { const n = cocok(b.textContent); hasil.push({ nilai: n ? 50 + n * 10 : 0, urut: 100 + i, nama: b.textContent, ket: 'Akun Saya', buka: () => b.click() }); });
   return hasil.filter(x => x.nilai).sort((a, b) => b.nilai - a.nilai || a.urut - b.urut).slice(0, 8);
 }
-/** Dipanggil setiap Menu dibuka. Kotaknya hanya ada bila tabnya cukup banyak sampai terbagi dua baris. */
+/** Dipanggil setelah masuk dan setiap pencarian selesai. Kotaknya hanya ada bila tabnya cukup banyak sampai dikelompokkan. */
 function siapkanCari(kotak) {
   const w = $('#cariFitur'); w.hidden = !saya || !Sesi.ambil() || tabKini.length <= 7; w.replaceChildren(); kotak.classList.remove('mencari'); if (w.hidden) return;
   const hasil = h('div', { id: 'hasilFitur' }), info = h('small', { role: 'status' });
   const tulis = () => { const ada = !!rapikanCari(kolom.value), l = cariFitur(kolom.value); kotak.classList.toggle('mencari', ada); info.textContent = !ada ? '' : l.length ? l.length + ' fitur' : 'Tidak ditemukan. Coba kata lain, misalnya jadwal, mobil, atau tagihan.';
     hasil.replaceChildren(...l.map(x => h('button.butir.butirFitur', { type: 'button', onclick: x.buka }, h('span', null, h('b', null, x.nama), h('small', null, x.ket))))); };
   const kolom = h('input', { type: 'search', placeholder: 'Cari fitur, misalnya tim', 'aria-label': 'Cari fitur', 'aria-controls': 'hasilFitur', autocomplete: 'off', enterkeyhint: 'go', oninput: tulis, onkeydown: ev => { if (ev.key === 'Enter') { ev.preventDefault(); const b = hasil.querySelector('button'); if (b) { kolom.blur(); b.click(); } } } });
-  w.append(kolom, info, hasil); if (matchMedia('(hover:hover) and (pointer:fine)').matches) kolom.focus(); // di HP papan ketik tidak langsung menutupi menu
+  w.append(kolom, info, hasil);
 }

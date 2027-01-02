@@ -95,7 +95,7 @@ function formTimbang(meja) {
 }
 function tahanDialog(meja, ref) {
   dialog('Tahan ' + CONTOH_TIMBANG + ' bungkus Meja ' + meja, h('div.info.salah.besarT', { role: 'alert' }, 'Jangan dibagikan dulu. Daging di bungkus contohnya kurang dari separuh.'),
-    h('ol.langkahT', null, ['Pisahkan ' + CONTOH_TIMBANG + ' bungkus terakhir dari meja ini.', 'Minta petugas meja membuka dan menimbang daging setiap bungkus.', 'Keluarkan tulang, lalu tambah daging sampai ' + takaranT() + ' g.', 'Setelah selesai, tekan Sudah diperbaiki di tab ini.'].map(x => h('li', null, x))),
+    h('ol.langkahT', null, ['Pisahkan ' + CONTOH_TIMBANG + ' bungkus terakhir dari meja ini.', 'Minta petugas meja membuka dan menimbang daging setiap bungkus.', 'Keluarkan tulang, lalu tambah daging sampai ' + takaranT() + ' g.', 'Setelah selesai, tekan Sudah diperbaiki di menu ini.'].map(x => h('li', null, x))),
     h('button.tbl', { onclick: () => dlg.close() }, 'Mengerti'), h('button.tbl.polos', { onclick: () => { dlg.close(); buangTimbang(ref); } }, 'Salah ketuk, hapus catatan ini'));
 }
 /** Catatan yang belum sempat dikirim cukup dibuang dari HP. Yang sudah atau sedang dikirim dihapus lewat server. */
