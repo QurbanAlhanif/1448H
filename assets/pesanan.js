@@ -98,6 +98,7 @@ function ikon(n) { const t = document.createElement('template'); t.innerHTML = '
     h('section', null, label('Nama Pequrban', h('h1', null, h('span', null, p.sebutan), ' ' + p.nama), !p.pemesan && h('div.wa', null, ikon('wa'), p.no_hp)),
       p.pemesan && h('div.garis', null, label('Dipesankan oleh', h('b', null, sebutPemesan(p)), h('div.wa', null, ikon('wa'), p.no_hp)))),
     h('section.abu.apit', null, label('Jenis Hewan', h('b', null, hewan + ' ' + p.kelas)), label('Jumlah', h('b', null, p.jumlah)), p.grup && label('Grup', h('b', null, p.grup))),
+    p.diganti && h('section.info', null, h('h2', null, 'Hewan qurban sudah diganti'), h('p', null, (p.diganti.lama ? 'Sebelumnya ' + p.diganti.lama + ', sekarang ' + p.kelas + ', ' + p.jumlah + '.' : 'Jenis hewan, nomor ID, dan harganya tetap sama.') + ' Dikabarkan ' + tgl(p.diganti.waktu, 1) + ' WIB.')),
     !p.batal && 'bisa_unggah' in p && tahapan(),
     h('section.hijau', null, label('Metode Pengelolaan', h('div.cara', null, '"' + p.pengelolaan + '"')),
       p.request_daging && h('div.garis', null, label('Request Daging', h('i', null, p.request_daging))),

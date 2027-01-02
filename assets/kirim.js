@@ -17,7 +17,7 @@ async function tandaiKirim(p, ke, isi) {
   try { await panggil('tandaiKirim', Object.assign({ id: p.id, ke, dari: p.kirim.status }, isi)); }
   catch (e) { if (e.kode === 'SUDAH') { if (dlg.open) dlg.close(); await muat().catch(() => {}); } throw e; }
   await selesai('ID#' + p.id + ({ dimuat: ' ditandai sudah dimuat', terkirim: ' ditandai terkirim', gagal: ' dicatat gagal diantar dan kembali ke daftar belum dimuat', hapusGagal: ': catatan gagal kirimnya dihapus' }[ke] || ' dikembalikan ke status sebelumnya'));
-  const q = ke === 'terkirim' && data.pesanan.find(x => x.id === p.id); if (q && !q.foto.kirim && bolehFoto(q, 'kirim')) formFoto(q, 'kirim'); // langsung difoto selagi di lokasi
+  const q = ke === 'terkirim' && data.pesanan.find(x => x.id === p.id); if (q && !q.foto.kirim && bolehFoto(q, 'kirim')) { formFoto(q, 'kirim'); wajibFoto(q, 'kirim'); } // langsung difoto selagi di lokasi
 }
 const daftarLain = l => h('ul.anggota', null, l.map(q => h('li', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', null, q.kelas + ' · ' + STATUS_KIRIM[statusKirim(q)] + (q.kirim.nama_mobil ? ' · ' + q.kirim.nama_mobil : '')))));
 function formTerkirim(p) {

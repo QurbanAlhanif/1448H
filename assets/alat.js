@@ -79,6 +79,7 @@ const AJAKAN = {
   sampai: ['*[OK|IYA|SUDAH]* jika hewan qurbannya sudah [diterima|sampai].'],
   daging: ['*[OK|SIAP|IYA]* jika [akan segera mengambil|pesan ini sudah dibaca], atau *SUDAH* jika dagingnya sudah diambil.'],
   sertifikat: ['*[OK|BENAR|SESUAI]* jika sertifikatnya sudah benar, atau *KOREKSI* jika ada yang perlu [dikoreksi|diperbaiki].'],
+  ganti: ['*[OK|IYA]* jika pesan ini sudah [dibaca|diterima].'],
   relawan: ['*[SIAP|OK|IYA]* jika [siap bertugas|bersedia bertugas], atau *BATAL* jika berhalangan.'],
   akun: ['*[OK|SUDAH|BERHASIL]* jika sudah bisa masuk, atau *BANTU* jika ada kendala.']
 };
@@ -146,7 +147,7 @@ async function pasangAplikasi() {
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; siapkanPasang(); });
 addEventListener('appinstalled', () => { tawaran = null; siapkanPasang(); pesan('Aplikasi sudah terpasang'); });
-const tandaOffline = h('div.offline', { role: 'status', hidden: navigator.onLine }, 'Tidak ada internet. Data belum bisa dimuat atau disimpan' + (document.body.classList.contains('pn') ? ', kecuali foto hewan yang menunggu di HP ini.' : '.'));
+const tandaOffline = h('div.offline', { role: 'status', hidden: navigator.onLine }, 'Tidak ada internet. Data belum bisa dimuat atau disimpan' + (document.body.classList.contains('pn') ? ', kecuali foto hewan, cek timbangan, dan tanda sembelih yang menunggu di HP ini.' : '.'));
 document.querySelector('.kop').after(tandaOffline);
 // Kepala halaman selalu terlihat, jadi bagian lain yang ikut menempel berada tepat di bawahnya.
 if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--tinggiKop', document.querySelector('.kop').offsetHeight + 'px')).observe(document.querySelector('.kop'));

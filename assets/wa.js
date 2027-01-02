@@ -1,0 +1,31 @@
+// Tab Status WA: pesan WhatsApp otomatis yang terkirim, menunggu, dan gagal, serta tombol kirim ulang.
+const JENIS_WA = { pesanan: 'Pesanan baru', bayar: 'Pembayaran', daging: 'Daging siap', bersiap: 'Pengingat antrian', panggil: 'Panggilan antrian', ganti: 'Hewan diganti', lain: 'Pesan lain' };
+const STATUS_WA = { gagal: 'Gagal', 'perlu dicek': 'Belum pasti', antre: 'Menunggu', mengirim: 'Sedang dikirim', terkirim: 'Terkirim', ditangani: 'Sudah ditangani' }, rusakWa = x => x.status === 'gagal' || x.status === 'perlu dicek';
+const saringWa = { isi: 'rusak', cari: '', batas: 30 }; let isiWa = null, siapaWa = '', urutWa = 0;
+function tabWa() {
+  if (siapaWa !== saya.username) { isiWa = null; siapaWa = saya.username; Object.assign(saringWa, { isi: 'rusak', cari: '', batas: 30 }); }
+  const w = h('div', { id: 'wadahWa', style: 'display:grid;gap:14px' }, h('p.kosong', null, 'Memuat…')); if (isiWa) w.replaceChildren(...badanWa()); muatWa(w); return [w];
+}
+function gambarWa() { const w = $('#wadahWa'); if (!w || !isiWa) return; const fokus = document.activeElement === $('#cariWa'), y = scrollY; w.replaceChildren(...badanWa()); if (fokus) { const c = $('#cariWa'); c.focus(); c.setSelectionRange(c.value.length, c.value.length); } scrollTo(0, y); }
+async function muatWa(w) { const no = ++urutWa; try { const d = await panggil('dataWa'); if (no === urutWa) { isiWa = d; gambarWa(); } } catch (e) { if (e.kode === 'SESI') return keluar(); if (no === urutWa && !isiWa && w) w.replaceChildren(h('div.info.salah', null, e.message)); } }
+setInterval(() => { if (saya && tab === 'wa' && $('#wadahWa') && !document.hidden && !dlg.open) muatWa(); }, 30e3);
+async function ubahWa(aksi, ids, teks) { urutWa++; const r = await panggil(aksi, { ids }); urutWa++; isiWa = r; data.wa_gagal = r.pesan.filter(x => rusakWa(x) && !x.basi).length; if (dlg.open) dlg.close(); gambar(); pesan(typeof teks === 'function' ? teks(r) : teks); }
+const ulangWa = ids => ubahWa('ulangWa', ids, r => r.dikirim ? r.dikirim + ' pesan masuk antrian lagi, dikirim dalam beberapa menit' : 'Pesannya sudah ditangani petugas lain');
+function badanWa() {
+  const d = isiWa, s = saringWa, rusak = d.pesan.filter(rusakWa), bisa = rusak.filter(x => x.status === 'gagal' && !x.basi), c = s.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
+  const ulang = x => ev => x.status === 'gagal' ? sibuk(ev.currentTarget, 'Mengirim…', () => ulangWa([x.id])) : dialog('Kirim ulang ke ' + x.nama + '?', h('p', null, 'Dripsender tidak menjawab saat pesan ini dikirim, jadi mungkin sudah sampai. Tanyakan dulu bila bisa. Bila dikirim ulang, pequrban mungkin menerimanya dua kali.'), h('button.tbl', { onclick: e => sibuk(e.currentTarget, 'Mengirim…', () => ulangWa([x.id])) }, 'Ya, kirim ulang'));
+  const lihat = x => ev => sibuk(ev.currentTarget, 'Membuka…', async () => { const r = await panggil('lihatWa', { id: x.id }); dialog(JENIS_WA[x.jenis] + ' ID#' + x.id_pesanan, h('small', null, 'Untuk ' + x.nama + ', ' + x.no_hp), h('div.info.pesanWa', null, r.isi)); });
+  const kartu = x => h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('b', null, JENIS_WA[x.jenis]), h('span.tanda' + (x.status === 'terkirim' ? '.LUNAS' : rusakWa(x) && !x.basi ? '.BATAL' : ''), null, STATUS_WA[x.status] || x.status)),
+    h('div', null, 'ID#' + x.id_pesanan + ' ' + x.nama, h('small', { style: 'display:block' }, x.no_hp + ' · dibuat ' + tgl(x.waktu, 1) + (x.status === 'terkirim' && x.waktu_kirim ? ' · terkirim ' + tgl(x.waktu_kirim, 1) : '')), x.keterangan && h('small', { style: 'display:block' }, x.keterangan)),
+    x.basi && h('small', null, 'Tidak perlu dikirim lagi. ' + x.basi + '.'),
+    h('div.baris', null, rusakWa(x) && !x.basi && h('button.tbl.kecil', { onclick: ulang(x) }, 'Kirim ulang'), h('button.tbl.polos.kecil', { onclick: lihat(x) }, 'Lihat isi'), rusakWa(x) && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.currentTarget, 'Menyimpan…', () => ubahWa('beresWa', [x.id], 'Ditandai sudah ditangani')) }, 'Sudah ditangani')));
+  const cocok = x => s.isi === 'semua' || (s.isi === 'rusak' ? rusakWa(x) : s.isi === 'antre' ? x.status === 'antre' || x.status === 'mengirim' : x.status === s.isi), l = d.pesan.filter(x => c ? Number(x.id_pesanan) === Number(c) || x.nama.toLowerCase().includes(c) : cocok(x)), n = k => d.jumlah[k] || 0;
+  return [!d.aktif && h('div.info.salah', null, 'WhatsApp otomatis belum aktif, jadi tidak ada pesan yang dikirim.'),
+    d.aktif && d.macet && h('div.info.salah', { role: 'alert' }, 'Ada pesan yang sudah lebih dari 10 menit menunggu. Bila angkanya tidak berkurang, minta Admin memeriksa Dripsender.'),
+    h('div.angkaKecil', null, [['Gagal atau belum pasti', n('gagal') + n('perlu dicek')], ['Menunggu dikirim', n('antre') + n('mengirim')], ['Terkirim', n('terkirim')]].map(([a, b]) => h('div.kartu', null, h('small', null, a), h('b', null, b)))),
+    h('small', null, 'Terkirim berarti pesannya sudah diterima Dripsender. Aplikasi tidak bisa memastikan pesannya sudah sampai atau dibaca di HP pequrban.'),
+    bisa.length > 1 && h('div', null, h('button.tbl', { onclick: ev => sibuk(ev.currentTarget, 'Mengirim…', () => ulangWa(bisa.slice(0, 50).map(x => x.id))) }, 'Kirim ulang ' + Math.min(50, bisa.length) + ' pesan yang gagal')),
+    h('div.kartu.saringKalung', null, bidang('Cari', h('input', { id: 'cariWa', type: 'search', placeholder: 'ID atau nama pequrban', value: s.cari, oninput: ev => { s.cari = ev.target.value; s.batas = 30; gambarWa(); } })), bidang('Tampilkan', pilihan('', [['rusak', 'Gagal atau belum pasti'], ['antre', 'Menunggu dikirim'], ['terkirim', 'Terkirim'], ['ditangani', 'Sudah ditangani'], ['semua', 'Semua']], s.isi, { onchange: ev => { s.isi = ev.target.value; s.batas = 30; gambarWa(); } }))),
+    l.length ? h('div.petakFoto', null, l.slice(0, s.batas).map(kartu)) : h('div.kartu.kosong', null, s.isi === 'rusak' && !c ? 'Tidak ada pesan yang gagal.' : 'Tidak ada pesan yang cocok.'),
+    l.length > s.batas && h('button.tbl.polos', { onclick: () => { s.batas += 30; gambarWa(); } }, 'Tampilkan lebih banyak'), d.lebih > 0 && h('small', null, 'Pesan lama yang sudah terkirim tidak semuanya ditampilkan. Daftar lengkapnya ada di tab AntreanWA di Google Sheet.')].filter(Boolean);
+}

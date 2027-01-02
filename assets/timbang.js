@@ -1,15 +1,7 @@
 // Tab Cek timbangan: pencatat bertangan bersih mengetuk nomor meja, lalu Cukup atau Kurang. Penimbang tidak memegang HP.
 // Setiap ketukan disimpan di HP dulu, lalu dikirim. Bila sinyal hilang, catatannya menunggu dan terkirim sendiri sesuai urutan.
 const CONTOH_TIMBANG = 10, BATAS_SELISIH = .04; // 1 contoh mewakili 10 bungkus; selisih sampai 4% dari takaran daging masih diterima (250 g: sampai 240 g)
-const AntreTimbang = (() => {
-  const K = 'qurban-timbang-' + CFG.TAHUN; let cadangan = []; // dipakai bila penyimpanan HP tidak tersedia
-  const baca = () => { try { return JSON.parse(localStorage.getItem(K)) || cadangan; } catch (e) { return cadangan; } };
-  const tulis = l => { cadangan = l; try { l.length ? localStorage.setItem(K, JSON.stringify(l)) : localStorage.removeItem(K); if (l.length) cadangan = []; } catch (e) {} };
-  return {
-    tambah: x => tulis([...baca(), x]), hapus: no => tulis(baca().filter(x => x.no !== no)), ubah: (no, p) => tulis(baca().map(x => x.no === no ? Object.assign(x, p) : x)),
-    milik: () => saya ? baca().filter(x => x.username === saya.username && !!x.uji === !!modeUji) : [], semua: baca
-  };
-})();
+const AntreTimbang = antreLokal('timbang');
 let isiTimbang = null, siapaTimbang = '', gagalTimbang = false, kirimT = false, kirimNo = '', urutTimbang = 0;
 const bolehTimbang = () => punya('admin', 'panitia', 'daging', 'timbang'), hariWib = w => new Date(+new Date(w) + 7 * 36e5).toISOString().slice(0, 10), jamT = w => tgl(w, 1).slice(-5);
 const tahanT = x => x.hasil === 'kurang' && !x.beres, hasilT = x => (x.hasil === 'cukup' ? 'Cukup' : 'Kurang') + (x.gram ? ', daging ' + x.gram + ' g' : '');
