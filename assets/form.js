@@ -26,14 +26,21 @@ function bukaContoh(k) {
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   if (!info.dibuka) return isi.replaceChildren(h('div.info', null, (info.tutup && new Date(info.tutup) <= new Date() ? 'Pemesanan sudah ditutup pada ' + tgl(info.tutup, 1) + ' WIB.' : 'Form pesanan sedang ditutup.') + ' Silakan hubungi ' + info.sales.nama + '.'), info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa, target: '_blank', rel: 'noopener' }, 'Hubungi ' + info.sales.nama));
 
-  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {}, hrg = {};
+  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {}, hrg = {}, teksSisa = {};
+  // Sisa hanya berupa jumlah, tanpa nama peserta lain. Server lama belum mengirimnya, jadi keterangannya tidak tampil.
+  const habisKelas = k => !k.bisa_slot && !k.bisa_utuh, terbuka = k => k.sisa_slot - k.sisa_ekor * k.slot_per_ekor; // bagian yang masih kosong di sapi patungan yang sedang diisi
+  const tulisSisa = k => k.sisa_ekor === undefined || habisKelas(k) ? '' : 'Sisa ' + (k.slot_per_ekor > 1 ? [k.sisa_ekor && k.sisa_ekor + ' ekor', terbuka(k) && terbuka(k) + ' bagian patungan'].filter(Boolean).join(' dan ') : k.sisa_ekor + ' ekor');
+  const slotSapi = k => {
+    if (k.sisa_ekor === undefined || !k.bisa_slot) return ''; const n = k.slot_per_ekor, kosong = terbuka(k) || n, t = terbuka(k) ? 'Sapi patungan yang sedang diisi: sisa ' + kosong + ' dari ' + n + ' bagian.' : 'Anda akan menjadi peserta pertama di sapi berikutnya: sisa ' + n + ' dari ' + n + ' bagian.';
+    return h('div.sisaSlot', null, h('div.slot', { 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('i' + (i < n - kosong ? '.isi1' : '')))), h('small', null, t));
+  };
   const tombolSampul = k => sampul[k.kelas] = h('button.sampul', { type: 'button', 'aria-label': 'Lihat ' + k.foto.length + ' foto ' + k.kelas, onclick: () => bukaContoh(k) }, h('span', null, k.foto.length > 1 ? k.foto.length + ' foto' : 'Lihat'));
   [...new Set(info.kelas.map(k => k.jenis))].forEach(j => {
     hewan.append(h('h3', null, j));
     info.kelas.filter(k => k.jenis === j).forEach(k => {
-      const habis = !k.bisa_slot && !k.bisa_utuh, sapi = k.slot_per_ekor > 1;
+      const habis = habisKelas(k), sapi = k.slot_per_ekor > 1;
       const baris = (tag, ...awal) => h(tag + (habis ? '.habis' : ''), null, ...awal, h('input', { type: 'radio', name: 'kelas', value: k.kelas, required: true, disabled: habis }),
-        h('span', null, h('b', null, k.kelas), h('small', null, k.berat)),
+        h('span', null, h('b', null, k.kelas), h('small', null, k.berat), teksSisa[k.kelas] = h('small.sisa', null, tulisSisa(k))),
         hrg[k.kelas] = h('span.hrg', null, habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), !habis && sapi && h('small', null, 'per orang')));
       hewan.append(k.foto && k.foto.length ? h('div.opsi.berfoto', null, tombolSampul(k), baris('label.isiOpsi')) : baris('label.opsi'));
     });
@@ -46,6 +53,7 @@ function bukaContoh(k) {
     if (!k || k.slot_per_ekor === 1) jumlah.replaceChildren();
     else if (!lama || lama.dataset.k !== k.kelas) jumlah.replaceChildren(bidang('Jumlah', pilihan('jumlah', [['slot', 'Patungan 1/7 - ' + rp(k.harga_per_slot), !k.bisa_slot], ['utuh', '1 ekor utuh - ' + rp(k.harga_utuh), !k.bisa_utuh]], k.bisa_slot ? 'slot' : 'utuh', { 'data-k': k.kelas })));
     const sapi = !!k && k.slot_per_ekor > 1, patungan = sapi && jumlah.querySelector('select').value === 'slot', sel = form.elements.pengelolaan;
+    jumlah.querySelectorAll('.sisaSlot').forEach(e => e.remove()); if (patungan) jumlah.append(slotSapi(k));
     const opsi = bolehKelola(sapi, patungan), tanda = opsi.map(o => o[0]).join();
     if (sel.dataset.o !== tanda) { sel.replaceChildren(...pilihan('', [['', 'Pilih'], ...opsi], opsi.some(o => o[0] === kelola) ? kelola : '').children); sel.value = opsi.some(o => o[0] === kelola) ? kelola : ''; sel.dataset.o = tanda; }
     form.elements.catatan.placeholder = patungan ? 'Contoh: mohon digabung dengan keluarga Pak Ahmad' : ''; // hanya sapi patungan yang bisa digabung
@@ -65,11 +73,16 @@ function bukaContoh(k) {
     bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'),
     bidang('Penerima di lokasi', h('input', { name: 'tujuan_nama', maxlength: 80 }), 'Isi bila yang menerima hewannya bukan pequrban sendiri.'), bidang('Nomor HP penerima', h('input', { name: 'tujuan_hp', type: 'tel', placeholder: '081234567890' }), 'Boleh dikosongkan.'));
   const hargaTampil = () => { const k = info.kelas.find(x => x.kelas === form.elements.kelas.value), s = jumlah.querySelector('select'); return s && s.value === 'slot' ? k.harga_per_slot : k.harga_utuh; };
-  // Harga berubah sejak form dibuka: server menahan pesanannya. Harga di layar diperbarui, isian lain tetap.
-  const perbaruiHarga = async () => {
+  // Harga berubah atau hewannya keburu habis sejak form dibuka: server menahan pesanannya. Harga dan sisa di layar diperbarui, isian lain tetap.
+  const perbaruiKelas = async () => {
     const baru = await panggil('infoForm', { kode_sales: kode }), s = jumlah.querySelector('select'), pilih = s && s.value;
-    info.kelas.forEach(k => { const b = baru.kelas.find(x => x.kelas === k.kelas); if (!b) return; k.harga_utuh = b.harga_utuh; k.harga_per_slot = b.harga_per_slot; const t = hrg[k.kelas].firstChild; if (!hrg[k.kelas].closest('.habis')) t.nodeValue = rp(k.slot_per_ekor > 1 ? k.harga_per_slot : k.harga_utuh); });
-    if (s) { jumlah.replaceChildren(); atur(); jumlah.querySelector('select').value = pilih; }
+    info.kelas.forEach(k => {
+      const b = baru.kelas.find(x => x.kelas === k.kelas), t = hrg[k.kelas], kotak = t.closest('label'), radio = kotak.querySelector('input'); if (!b) return;
+      ['harga_utuh', 'harga_per_slot', 'bisa_slot', 'bisa_utuh', 'sisa_ekor', 'sisa_slot'].forEach(f => { k[f] = b[f]; });
+      const habis = habisKelas(k), sapi = k.slot_per_ekor > 1; kotak.classList.toggle('habis', habis); radio.disabled = habis; if (habis) radio.checked = false;
+      t.replaceChildren(habis ? 'Habis' : rp(sapi ? k.harga_per_slot : k.harga_utuh), ...(!habis && sapi ? [h('small', null, 'per orang')] : [])); teksSisa[k.kelas].textContent = tulisSisa(k);
+    });
+    jumlah.replaceChildren(); atur(); const s2 = jumlah.querySelector('select'), o = s2 && [...s2.options].find(x => x.value === pilih); if (o && !o.disabled) { s2.value = pilih; atur(); }
   };
   // Pemesan bukan pequrban, misalnya anak yang memesankan orang tuanya. Server lama belum mengenalnya, jadi pilihannya tidak tampil.
   const pemesan = h('div', { hidden: true, style: 'display:grid;gap:14px' }, bidang('Sebutan pemesan', pilihan('pemesan_sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], '', { required: true, disabled: true })),
@@ -84,7 +97,7 @@ function bukaContoh(k) {
     ev.preventDefault();
     sibuk(tombol, 'Mengirim…', async () => {
       const d = isian(form); if (d.request_daging === 'lain') d.request_daging = d.daging_lain; delete d.daging_lain;
-      let r; try { r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref, harga_tampil: hargaTampil() })); } catch (e) { if (e.kode === 'HARGA') await perbaruiHarga().catch(() => {}); throw e; }
+      let r; try { r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref, harga_tampil: hargaTampil() })); } catch (e) { if (e.kode === 'HARGA' || /sudah habis/.test(e.message)) await perbaruiKelas().catch(() => {}); throw e; }
       const link = 'pesanan.html?k=' + r.kode;
       isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesanan ID#' + r.id + ' sudah diterima'), h('p', null, 'Simpan link bukti pesanan ini. Di sana ada informasi penting, pembayaran, dan status hewan qurban Anda.'),
         info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + (d.pemesan_nama ? '\nPemesan: ' + d.pemesan_sebutan + ' ' + d.pemesan_nama : '') + '\nID#' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),
