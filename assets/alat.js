@@ -69,6 +69,21 @@ const TAHAP_KELOLA = { panitia: ['kandang', 'hari_h', 'sembelih'], sendiri: ['ka
 // Pemesan hanya ada bila bukan pequrban sendiri, misalnya anak yang memesankan orang tuanya. WhatsApp menyapa pemesan; label, kalung, dan sertifikat memakai nama pequrban.
 const sebutPemesan = p => p.pemesan ? p.pemesan.sebutan + ' ' + p.pemesan.nama : '';
 const salamWa = p => 'Assalamu\'alaikum ' + (sebutPemesan(p) || p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban)) + ',\n\n' + (p.pemesan ? 'Untuk qurban atas nama *' + p.sebutan + ' ' + p.nama_pequrban + '*.\n\n' : '');
+// Baris terakhir pesan WhatsApp: penerima diajak membalas, supaya nomor pengirim tidak dianggap spam. [a|b] dipilih acak agar pesannya bervariasi. Sama dengan AJAKAN di server.
+const MOHON = '[Mohon balas|Silakan balas|Balas|Tolong balas] ';
+const AJAKAN = {
+  pesanan: ['*[BENAR|SESUAI|OK]* jika [data pesanannya|data di atas] sudah benar, atau *KOREKSI* jika ada yang perlu [dikoreksi|diperbaiki].'],
+  tagihan: ['*SUDAH* jika sudah transfer, atau *BELUM* jika [belum|masih perlu waktu].', '*[OK|IYA|SIAP]* jika [pengingat|pesan] ini sudah [dibaca|diterima].'],
+  foto: ['*[OK|SUDAH|IYA]* jika fotonya sudah [dilihat|bisa dibuka].'],
+  antar: ['*[SIAP|OK|IYA]* jika sudah ada yang [siap menerima|menunggu] di lokasi.'],
+  sampai: ['*[OK|IYA|SUDAH]* jika hewan qurbannya sudah [diterima|sampai].'],
+  daging: ['*[OK|SIAP|IYA]* jika [akan segera mengambil|pesan ini sudah dibaca], atau *SUDAH* jika dagingnya sudah diambil.'],
+  sertifikat: ['*[OK|BENAR|SESUAI]* jika sertifikatnya sudah benar, atau *KOREKSI* jika ada yang perlu [dikoreksi|diperbaiki].'],
+  relawan: ['*[SIAP|OK|IYA]* jika [siap bertugas|bersedia bertugas], atau *BATAL* jika berhalangan.'],
+  akun: ['*[OK|SUDAH|BERHASIL]* jika sudah bisa masuk, atau *BANTU* jika ada kendala.']
+};
+const acakKata = t => t.replace(/\[([^\]]+)\]/g, (_, x) => { const k = x.split('|'); return k[Math.floor(Math.random() * k.length)]; });
+const ajakBalas = jenis => { const l = AJAKAN[jenis]; return '\n\n' + acakKata(MOHON + l[Math.floor(Math.random() * l.length)]); };
 const namaCari = p => p.nama_pequrban + ' ' + p.nama_pendek + (p.pemesan ? ' ' + p.pemesan.nama : '');
 const dikelola = k => k === 'panitia' || k === 'sendiri';
 // Pilihan pengelolaan yang boleh untuk hewan ini.

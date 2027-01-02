@@ -204,7 +204,7 @@ function isiBuktiPesan(p) {
     // Rekening hanya ditampilkan bila masih ada yang perlu ditransfer; bukti yang sedang dicek sudah diperhitungkan.
     p.sisa - p.menunggu > 0 && saya.info_rekening ? 'Pembayaran ke:\n' + saya.info_rekening + '\n' : null,
     p.link ? p.selesai ? 'Perkembangan pesanan ada di sini:\n' + p.link + '\n' : '*Informasi penting* (larangan potong kuku, ' + (p.pengelolaan === 'kirim' ? 'jadwal kirim' : p.pengelolaan === 'ambil' ? 'nomor ID' : 'lokasi') + ', grup info) dan perkembangan pesanan ada di sini:\n' + p.link + '\n' : null,
-    '_Jazaakumullaahu khairan._', '', '*Sales: ' + p.nama_sales + '*', ...p.wa_sales.map(n => 'WA: ' + nomorCantik(n, p.nama_sales))].filter(x => x !== null).join('\n');
+    '_Jazaakumullaahu khairan._', '', '*Sales: ' + p.nama_sales + '*', ...p.wa_sales.map(n => 'WA: ' + nomorCantik(n, p.nama_sales))].filter(x => x !== null).join('\n') + ajakBalas('pesanan');
 }
 function detail(p) {
   const aktif = p.status !== 'batal', z = izinPesanan(p);
@@ -381,7 +381,7 @@ function tabInfo() {
     punya('superadmin') && bidang('Rekening pembayaran', kotak('info_rekening', 4), 'Tampil di halaman pesanan dan pesan WhatsApp selama belum lunas. Periksa nomornya dengan teliti.'), b);
   return [h('p', null, 'Informasi ini tampil di halaman pesanan setiap pequrban dan langsung berubah setelah disimpan. Setelah qurbannya tuntas, bagian ini hilang sendiri dari halamannya: hewan dikirim setelah ada foto pengiriman, yang diambil sendiri setelah dicentang di tab Ambil di kandang, yang disedekahkan semua setelah ada foto sembelih, dan yang minta daging setelah dicentang di tab Ceklis daging.'), f];
 }
-const pesanSertifikat = p => salamWa(p) + 'Alhamdulillah, sertifikat qurban ID#' + p.id + ' sudah terbit. Silakan dibuka dan disimpan dari halaman ini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
+const pesanSertifikat = p => salamWa(p) + 'Alhamdulillah, sertifikat qurban ID#' + p.id + ' sudah terbit. Silakan dibuka dan disimpan dari halaman ini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('sertifikat');
 function tabSertifikat() {
   const wadah = h('div', { style: 'display:grid;gap:14px' }, h('p.kosong', null, 'Memuat…'));
   const susun = s => {
@@ -402,7 +402,7 @@ function tabSertifikat() {
   return [h('p', null, 'Sertifikat dibuat otomatis dari nama pequrban di pesanan. Pequrban membuka dan menyimpannya sendiri dari halaman pesanannya.'), wadah];
 }
 // Isi akun untuk dikirim admin ke petugas yang bersangkutan. PIN hanya ada di pesan ini, tidak disimpan di mana pun.
-const pesanAkun = (nama, username, pin) => 'Assalamu\'alaikum ' + nama + ',\n\nBerikut akun Anda untuk panel Qurban Al-Hanif ' + saya.tahun + ':\n\nUsername: ' + username + '\nPassword (PIN): ' + pin + '\n\nMasuk di sini:\n' + alamatWeb + 'panel.html\n\nPassword boleh diganti di menu pengaturan (Menu > Ganti PIN).\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif';
+const pesanAkun = (nama, username, pin) => 'Assalamu\'alaikum ' + nama + ',\n\nBerikut akun Anda untuk panel Qurban Al-Hanif ' + saya.tahun + ':\n\nUsername: ' + username + '\nPassword (PIN): ' + pin + '\n\nMasuk di sini:\n' + alamatWeb + 'panel.html\n\nPassword boleh diganti di menu pengaturan (Menu > Ganti PIN).\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('akun');
 const nomorWa = s => (s || '').replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628');
 // Muncul saat peran Koordinator tim dicentang.
 const timOrang = o => (o && o.tim || '').split(',').filter(Boolean), namaTim = id => (data.tim.find(t => t[0] === id) || [])[1] || id;
