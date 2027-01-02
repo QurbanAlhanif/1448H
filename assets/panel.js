@@ -248,14 +248,18 @@ function formPesanan(p, tempel) {
     const opsi = bolehKelola(sapi, p ? !p.utuh : sapi && f.jumlah.value === 'slot'), tanda = opsi.map(o => o[0]).join(), lama = kelola.value;
     if (kelola.dataset.o !== tanda) { kelola.replaceChildren(...pilihan('', [['', 'Pilih'], ...opsi], opsi.some(o => o[0] === lama) ? lama : '').children); kelola.value = opsi.some(o => o[0] === lama) ? lama : ''; kelola.dataset.o = tanda; }
     saran.replaceChildren(...(k ? k.daging.pilihan : []).map(x => h('option', { value: x })));
-    daging.hidden = !dikelola(kelola.value); gabung.hidden = daging.hidden || !sapi; notif.style.gridColumn = gabung.hidden ? '1 / -1' : '';
+    daging.hidden = ketDaging.hidden = !dikelola(kelola.value); gabung.hidden = daging.hidden || !sapi; notif.style.gridColumn = gabung.hidden ? '1 / -1' : '';
     alamat.hidden = kelola.value !== 'kirim'; alamat.querySelector('textarea').required = !alamat.hidden;
     ongkir.hidden = alamat.hidden; f.ongkir.disabled = kunci || ongkir.hidden; kotakKelola.style.gridColumn = ongkir.hidden ? '1 / -1' : '';
-    hapusOngkir.hidden = !p || kunci || !v.ongkir || !kelola.value || !ongkir.hidden;
+    hapusOngkir.hidden = !p || kunci || !v.ongkir || !kelola.value || !ongkir.hidden; gambarJatah();
   };
   const inp = (n, atr) => h('input', Object.assign({ name: n, value: v[n] || '', disabled: kunci }, atr));
   // Hanya berlaku bila hewan disembelih di Al-Hanif; server mengosongkannya untuk hewan yang dikirim hidup atau diambil sendiri.
-  const daging = bidang('Permintaan daging', inp('request_daging', { disabled: tutupDaging, maxlength: 200, list: 'saranDaging', placeholder: 'Pilih atau ketik' }), tutupDaging ? 'Batas perubahannya sudah lewat. Hubungi Admin atau panitia.' : '');
+  const daging = bidang('Permintaan daging', inp('request_daging', { oninput: () => gambarJatah(), disabled: tutupDaging, maxlength: 200, list: 'saranDaging', placeholder: 'Pilih atau ketik' }), tutupDaging ? 'Batas perubahannya sudah lewat. Hubungi Admin atau panitia.' : '');
+  const ketDaging = h('div', { role: 'status', style: 'display:grid;gap:8px' }), gambarJatah = () => {
+    const f = dlg.querySelector('form').elements, k = data.kelas.find(x => x.kelas === (p ? p.kelas : f.kelas.value));
+    ketDaging.replaceChildren(...(daging.hidden || !k || !k.daging ? [] : ketJatah({ teks: f.request_daging.value, info: k.daging.info, kelas: k.kelas, patungan: p ? !p.utuh : !!f.jumlah && f.jumlah.value === 'slot', porsi: data.porsi, petugas: true, saran: 'Tetap bisa disimpan bila sudah disetujui pengurus.' })));
+  };
   const gabung = bidang('Digabung dengan', inp('grup', { maxlength: 80 }), 'Isi yang sama untuk pequrban satu sapi. Kode sapi seperti SE8 tampil di halaman pequrban; tulisan lain hanya dilihat petugas.');
   // Ongkir hanya untuk hewan yang dikirim; server mengosongkannya untuk pengelolaan lain.
   const kotakKelola = bidang('Pengelolaan', kelola), ongkir = bidang('Ongkir', bacaRp(inp('ongkir', { type: 'number', min: 0, value: v.ongkir || 0 })));
@@ -276,7 +280,7 @@ function formPesanan(p, tempel) {
     h('div.dua', null, bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], v.sebutan, { required: true, disabled: kunci })), bidang('Nama lengkap', inp('nama_pequrban', { required: true, maxlength: 120 }))),
     h('div.dua', null, bidang('Nama panggilan', inp('nama_pendek', { maxlength: 40 })), bidang('WhatsApp', inp('no_hp', { type: 'tel', required: true, disabled: false }), p && p.hp_samar ? 'Nomor disamarkan. Biarkan seperti ini bila tidak diganti.' : '')),
     pemesan, bidang('Alamat singkat', inp('alamat_singkat', { maxlength: 120, disabled: false })), !p && pilihHewan(v.kelas, v.jumlah), h('div.dua', null, kotakKelola, ongkir), hapusOngkir, alamat,
-    saran, daging, h('div.dua', null, gabung, notif),
+    saran, daging, ketDaging, h('div.dua', null, gabung, notif),
     bidang('Keterangan lain', h('textarea', { name: 'catatan', maxlength: 500, disabled: kunci }, v.catatan), 'Tampil juga di bukti pesanan pequrban.')].filter(Boolean)); dlg.querySelector('form').addEventListener('change', atur); atur();
 }
 function formJenis(p) {

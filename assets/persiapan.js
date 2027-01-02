@@ -51,15 +51,6 @@ function tabSapi() {
 }
 
 /* ===== Rekap persiapan ===== */
-// "3kg Daging + 5 bungkus" menjadi { paha, kg, bungkus }. null bila ada tulisan yang tidak dikenali, supaya dihitung petugas dan tidak hilang diam-diam.
-function uraiDaging(t) {
-  const o = { paha: 0, kg: 0, bungkus: 0 };
-  for (const b of t.trim().split(/\s*(?:&|\+|,(?!\d)|\bdan\b)\s*/i)) {
-    const m = /^(\d+(?:[.,]\d+)?)\s*(?:(paha)(?:\s+belakang)?|(kg)(?:\s+daging)?|(bungkus)(?:\s+kupon)?)$/i.exec(b); if (!m) return null;
-    o[(m[2] || m[3] || m[4]).toLowerCase()] += Number(m[1].replace(',', '.'));
-  }
-  return o;
-}
 function hitungRekap() {
   const aktif = data.pesanan.filter(p => p.status !== 'batal'), cara = Object.keys(KELOLA);
   const hewan = data.kelas.map(k => {
@@ -67,35 +58,38 @@ function hitungRekap() {
     const patungan = bagian ? Math.max(Math.ceil(bagian / 7), susunSapi(k.kelas).grup.length) : 0; per.panitia += patungan;
     return { kelas: k.kelas, per, bagian, patungan, jumlah: cara.reduce((t, c) => t + per[c], 0) };
   }).filter(x => x.jumlah);
-  const daging = ['Domba dan kambing', 'Sapi'].map(nama => ({ nama, orang: 0, paha: 0, kg: 0, bungkus: 0, sedekah: 0 })), pilih = new Map(), manual = [], kosong = [];
+  const daging = ['Domba dan kambing', 'Sapi'].map(nama => ({ nama, orang: 0, paha: 0, kg: 0, bungkus: 0, sedekah: 0 })), pilih = new Map(), manual = [], kosong = [], lebih = [], batas = Object.fromEntries(data.kelas.filter(k => k.daging).map(k => [k.kelas, k.daging.info]));
   aktif.filter(p => dikelola(p.pengelolaan)).sort((a, b) => a.id - b.id).forEach(p => {
-    const d = daging[/^sapi/i.test(p.kelas) ? 1 : 0], t = (p.request_daging || '').trim(); if (!t) return kosong.push(p);
+    const d = daging[/^sapi/i.test(p.kelas) ? 1 : 0], t = (p.request_daging || '').trim(); if (!t) return kosong.push(p); if (batas[p.kelas] && cekJatah(t, batas[p.kelas]) === 'lebih') lebih.push(p);
     if (/^disedekahkan semua\.?$/i.test(t)) { d.sedekah++; return; }
     const u = uraiDaging(t); if (!u) return manual.push(p);
     d.orang++; d.paha += u.paha; d.kg += u.kg; d.bungkus += u.bungkus; const k = d.nama + '|' + t; pilih.set(k, (pilih.get(k) || 0) + 1);
   });
-  return { hewan, cara, daging, pilih: [...pilih].map(([k, n]) => [...k.split('|'), n]).sort((a, b) => a[0].localeCompare(b[0]) || b[2] - a[2]), manual, kosong };
+  return { hewan, cara, daging, pilih: [...pilih].map(([k, n]) => [...k.split('|'), n]).sort((a, b) => a[0].localeCompare(b[0]) || b[2] - a[2]), manual, kosong, lebih, buta: [...new Set(Object.values(batas))].filter(x => !uraiBatas(x)) };
 }
 const angka = n => n ? n.toLocaleString('id-ID') : '-';
 /** Perkiraan isi bungkus dari berat hidup hewan yang dikelola Al-Hanif, lalu dikurangi permintaan pequrban. */
 function hitungTaksir(r) {
-  const t = data.taksir, jenis = k => /^sapi/i.test(k) ? 'sapi' : 'domba', baris = r.hewan.map(x => { const ekor = x.per.panitia + x.per.sendiri, berat = t.berat[x.kelas] || 0; return { kelas: x.kelas, jenis: jenis(x.kelas), ekor, berat, kg: ekor * berat * t[jenis(x.kelas)] / 100 }; }).filter(x => x.ekor);
+  const t = data.taksir, baris = r.hewan.map(x => { const ekor = x.per.panitia + x.per.sendiri, s = hasilHewan(t, x.kelas), kali = k => s ? s[k] * ekor : 0; return { kelas: x.kelas, jenis: /^sapi/i.test(x.kelas) ? 'sapi' : 'domba', ekor, berat: t.berat[x.kelas] || 0, daging: kali('daging'), jeroan: kali('jeroan'), tulang: kali('tulang'), kg: kali('isi') }; }).filter(x => x.ekor);
   const jumlah = [['sapi', 'Sapi', r.daging[1]], ['domba', 'Domba dan kambing', r.daging[0]]].map(([j, nama, d]) => { const kg = baris.reduce((a, x) => a + (x.jenis === j ? x.kg : 0), 0), minta = d.kg + d.bungkus * t.bungkus_kg; return { j, nama, kg, minta, sisa: kg - minta, paha: d.paha }; }).filter(x => x.kg || x.minta);
   return { baris, jumlah, tanpa: baris.filter(x => !x.berat).map(x => x.kelas), bungkus: kg => Math.max(0, Math.floor(kg / t.bungkus_kg + 1e-6)) };
 }
 function kartuTaksir(r, cetak) {
   if (!data.taksir) return null; const t = data.taksir, x = hitungTaksir(r); if (!x.baris.length) return null; const n = k => k.toLocaleString('id-ID', { maximumFractionDigits: 1 }), b = kg => x.bungkus(kg).toLocaleString('id-ID'), paha = x.jumlah.reduce((a, y) => a + y.paha, 0);
-  const tbl = (kepala, baris) => h('div.gulir', null, h('table.rekap', null, h('thead', null, h('tr', null, kepala.map((k, i) => h('th' + (i ? '.angka' : ''), null, k)))), h('tbody', null, baris.map(l => h('tr', null, l.map((y, i) => h('td' + (i ? '.angka' : ''), null, y)))))));
-  return h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Perkiraan jumlah bungkus'), !cetak && punya('admin', 'panitia') && h('button.tbl.polos.kecil', { onclick: formTaksir }, 'Atur perkiraan')),
-    tbl(['Jenis', 'Ekor', 'Hasil', 'Bungkus'], x.baris.map(y => [h('span', null, y.kelas, h('small', null, y.berat ? 'Hidup ' + n(y.berat) + ' kg per ekor' : 'Berat hidup belum diisi')), y.ekor, y.berat ? n(y.kg) + ' kg' : '-', y.berat ? b(y.kg) : '-'])),
+  const tbl = (kepala, baris, kaki) => { const sel = l => h('tr', null, l.map((y, i) => h('td' + (i ? '.angka' : ''), null, y))); return h('div.gulir', null, h('table.rekap', null, h('thead', null, h('tr', null, kepala.map((k, i) => h('th' + (i ? '.angka' : ''), null, k)))), h('tbody', null, baris.map(sel)), kaki && h('tfoot', null, sel(kaki)))); };
+  const bagian = ['daging', 'jeroan', 'tulang'], jml = k => x.baris.reduce((a, y) => a + y[k], 0), persen = j => t.bagian ? 'daging ' + n(t.bagian[j].daging) + '%, jeroan ' + n(t.bagian[j].jeroan) + '%, tulang ' + n(t.bagian[j].tulang) + '%' : n(t[j]) + '%';
+  return h('section.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('h2', null, 'Perkiraan jumlah bungkus'), !cetak && t.bagian && punya('admin', 'panitia') && h('button.tbl.polos.kecil', { onclick: formTaksir }, 'Atur perkiraan')),
+    tbl(['Hasil (kg)', 'Daging', 'Jeroan', 'Tulang'], x.baris.map(y => [h('span', null, y.kelas, h('small', null, y.ekor + ' ekor' + (y.berat ? ' @' + n(y.berat) + ' kg, ' + b(y.kg) + ' bungkus' : ', berat hidup belum diisi'))), ...bagian.map(k => y.berat ? n(y[k]) : '-')]), ['Jumlah', ...bagian.map(k => n(jml(k)))]),
     tbl(['Dalam bungkus', ...x.jumlah.map(y => y.nama)], [['Perkiraan hasil', ...x.jumlah.map(y => b(y.kg))], ['Permintaan pequrban', ...x.jumlah.map(y => n(y.minta / t.bungkus_kg))], [h('b', null, 'Sisa untuk warga'), ...x.jumlah.map(y => h('b', null, y.sisa < 0 ? 'Kurang ' + n(-y.sisa / t.bungkus_kg) : b(y.sisa)))]]),
     x.tanpa.length > 0 && h('div.info.salah', null, 'Berat hidup belum diketahui: ' + x.tanpa.join(', ') + '. Hasilnya belum ikut dihitung.'),
-    h('small', null, 'Perkiraan kasar: ' + n(t.sapi) + '% berat hidup sapi serta ' + n(t.domba) + '% berat hidup domba dan kambing menjadi isi bungkus, tanpa tulang. Satu bungkus ' + n(t.bungkus_kg) + ' kg. Setelah beberapa hewan ditimbang, sesuaikan persennya dengan hasil nyata.' + (paha ? ' Permintaan ' + paha + ' paha belakang belum dikurangkan.' : '') + (r.manual.length + r.kosong.length ? ' Permintaan yang kosong atau perlu dihitung sendiri juga belum dikurangkan.' : '')));
+    h('small', null, 'Perkiraan kasar dari berat hidup' + (t.susut ? ' yang sudah dikurangi susut ' + n(t.susut) + '%' : '') + '. Sapi: ' + persen('sapi') + '. Domba dan kambing: ' + persen('domba') + '. Satu bungkus ' + n(t.bungkus_kg) + ' kg berisi daging dan jeroan, tanpa tulang. Setelah beberapa hewan ditimbang, sesuaikan persennya dengan hasil nyata.' + (paha ? ' Permintaan ' + paha + ' paha belakang belum dikurangkan.' : '') + (r.manual.length + r.kosong.length ? ' Permintaan yang kosong atau perlu dihitung sendiri juga belum dikurangkan.' : '')));
 }
 function formTaksir() {
-  const t = data.taksir, ang = (nama, nilai, maks) => h('input', { name: nama, inputmode: 'decimal', autocomplete: 'off', maxlength: 7, value: nilai ? String(Math.round(nilai * 10) / 10).replace('.', ',') : '', placeholder: maks }), l = data.kelas.filter(k => k.kelas in t.berat);
-  formulir('Atur perkiraan bungkus', 'Simpan', async d => { await panggil('aturTaksir', { sapi: d.sapi, domba: d.domba, berat: Object.fromEntries(l.map((k, i) => [k.kelas, d['b' + i]])) }); await selesai('Perkiraan tersimpan'); },
-    h('p', null, 'Persen adalah bagian berat hidup yang menjadi isi bungkus: daging, tetelan, dan jeroan, tanpa tulang.'), h('div.dua', null, bidang('Hasil sapi (%)', ang('sapi', t.sapi, '40')), bidang('Hasil domba dan kambing (%)', ang('domba', t.domba, '35'))),
+  const t = data.taksir, ang = (nama, nilai, contoh) => h('input', { name: nama, inputmode: 'decimal', autocomplete: 'off', maxlength: 7, value: nilai || nilai === 0 ? String(Math.round(nilai * 10) / 10).replace('.', ',') : '', placeholder: contoh }), l = data.kelas.filter(k => k.kelas in t.berat);
+  const bagian = { daging: 'Daging', jeroan: 'Jeroan', tulang: 'Tulang' }, jenis = (j, judul) => [h('h3', null, judul), h('div.tigaAngka', null, Object.entries(bagian).map(([k, nama]) => bidang(nama + ' (%)', ang(j + '_' + k, t.bagian[j][k]))))];
+  formulir('Atur perkiraan hasil', 'Simpan', async d => { const berat = Object.fromEntries(l.map((k, i) => [k.kelas, d['b' + i]])); l.forEach((k, i) => delete d['b' + i]); await panggil('aturTaksir', Object.assign(d, { berat })); await selesai('Perkiraan tersimpan'); },
+    h('p', null, 'Persen dihitung dari berat hidup. Daging termasuk tetelan. Jeroan hanya yang ikut dibungkus.'), jenis('sapi', 'Sapi'), jenis('domba', 'Domba dan kambing'),
+    h('div.dua', null, bidang('Susut sebelum disembelih (%)', ang('susut', t.susut), 'Berat hewan bisa turun karena perjalanan dan stres.'), bidang('Tandai hasil timbang di bawah (%)', ang('tanda', t.tanda), 'Dibandingkan dengan perkiraan, di tab Tahapan hewan.')),
     h('p', null, 'Berat hidup per ekor (kg). Kosongkan untuk mengikuti daftar harga.'), h('div.dua', null, l.map((k, i) => bidang(k.kelas, ang('b' + i, t.berat[k.kelas], 'kg')))));
 }
 function isiRekap(cetak) {
@@ -107,6 +101,7 @@ function isiRekap(cetak) {
       pat.length > 0 && h('small', null, 'Termasuk sapi patungan: ' + pat.map(x => x.kelas + ' ' + x.bagian + ' orang untuk ' + x.patungan + ' ekor' + (x.patungan * 7 - x.bagian ? ' (kurang ' + (x.patungan * 7 - x.bagian) + ')' : '')).join(', ') + '.')),
     h('section.kartu', null, h('h2', null, 'Bungkusan daging untuk pequrban'), tbl(['Hewan', 'Pequrban', 'Paha belakang', 'Daging (kg)', 'Bungkus', 'Disedekahkan'], r.daging.map(d => [d.nama, d.orang, d.paha, d.kg, d.bungkus, d.sedekah]), ['Jumlah', ...['orang', 'paha', 'kg', 'bungkus', 'sedekah'].map(k => jml(r.daging, d => d[k]))]),
       h('small', null, 'Hanya hewan yang dikelola Al-Hanif. Daging untuk warga, tamu, dan panitia belum termasuk.'),
+      r.lebih.length > 0 && h('div.info.salah', null, h('b', null, r.lebih.length + ' permintaan melebihi jatah maksimal'), orang(r.lebih)), r.buta.length > 0 && h('div.info', null, 'Batas jatah ini tidak terbaca, jadi tidak diperiksa: ' + r.buta.map(x => '"' + x + '"').join(', ') + '. Contoh tulisan yang terbaca: "Maksimal 10 bungkus, atau 3kg daging + 5 bungkus."'),
       r.manual.length > 0 && h('div.info', null, h('b', null, r.manual.length + ' permintaan perlu dihitung sendiri'), h('small', { style: 'display:block' }, 'Tulisannya bebas, jadi belum masuk jumlah di atas.'), orang(r.manual)),
       r.kosong.length > 0 && h('div.info', null, h('b', null, r.kosong.length + ' pequrban belum mengisi permintaan daging'), orang(r.kosong))),
     kartuTaksir(r, cetak),
