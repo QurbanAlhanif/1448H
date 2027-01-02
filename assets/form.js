@@ -71,6 +71,14 @@ function bukaContoh(k) {
     info.kelas.forEach(k => { const b = baru.kelas.find(x => x.kelas === k.kelas); if (!b) return; k.harga_utuh = b.harga_utuh; k.harga_per_slot = b.harga_per_slot; const t = hrg[k.kelas].firstChild; if (!hrg[k.kelas].closest('.habis')) t.nodeValue = rp(k.slot_per_ekor > 1 ? k.harga_per_slot : k.harga_utuh); });
     if (s) { jumlah.replaceChildren(); atur(); jumlah.querySelector('select').value = pilih; }
   };
+  // Pemesan bukan pequrban, misalnya anak yang memesankan orang tuanya. Server lama belum mengenalnya, jadi pilihannya tidak tampil.
+  const pemesan = h('div', { hidden: true, style: 'display:grid;gap:14px' }, bidang('Sebutan pemesan', pilihan('pemesan_sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], '', { required: true, disabled: true })),
+    bidang('Nama pemesan', h('input', { name: 'pemesan_nama', required: true, disabled: true, maxlength: 120, autocomplete: 'name' }), 'Nama Anda. Kabar lewat WhatsApp ditujukan kepada pemesan.'));
+  const untuk = pilihan('', [['', 'Saya sendiri'], ['lain', 'Orang lain, misalnya orang tua']], '', { onchange: () => {
+    const lain = untuk.value === 'lain'; pemesan.hidden = !lain; pemesan.querySelectorAll('input,select').forEach(e => { e.disabled = !lain; });
+    [['sebutan', 'Sebutan'], ['nama_pequrban', 'Nama lengkap'], ['nama_pendek', 'Nama panggilan']].forEach(([n, t]) => { form.elements[n].closest('label').firstChild.textContent = t + (lain ? ' pequrban' : ''); });
+    form.elements.nama_pequrban.autocomplete = lain ? 'off' : 'name'; ketNama.textContent = (lain ? 'Nama orang yang berqurban, bukan nama pemesan. ' : '') + 'Boleh menyertakan bin/binti.'; ketHp.textContent = (lain ? 'Nomor pemesan. ' : '') + 'Kabar pesanan dikirim ke nomor ini.';
+  } }), ketNama = h('small', null, 'Boleh menyertakan bin/binti.'), ketHp = h('small', null, 'Kabar pesanan dikirim ke nomor ini.');
   const tombol = h('button.tbl', null, 'Kirim pesanan');
   const form = h('form', { onchange: atur, onsubmit: ev => {
     ev.preventDefault();
@@ -79,16 +87,16 @@ function bukaContoh(k) {
       let r; try { r = await panggil('pesanPublik', Object.assign(d, { kode_sales: kode, ref_klien: ref, harga_tampil: hargaTampil() })); } catch (e) { if (e.kode === 'HARGA') await perbaruiHarga().catch(() => {}); throw e; }
       const link = 'pesanan.html?k=' + r.kode;
       isi.replaceChildren(h('div.kartu', null, h('h1', null, 'Pesanan ID#' + r.id + ' sudah diterima'), h('p', null, 'Simpan link bukti pesanan ini. Di sana ada informasi penting, pembayaran, dan status hewan qurban Anda.'),
-        info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + '\nID#' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),
+        info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa + '?text=' + encodeURIComponent('*#KonfirmasiHQ*\n\nSaya sudah mengisi Formulir Pemesanan Qurban ' + info.tahun + ' atas nama: ' + d.nama_pequrban + (d.pemesan_nama ? '\nPemesan: ' + d.pemesan_sebutan + ' ' + d.pemesan_nama : '') + '\nID#' + r.id), target: '_blank', rel: 'noopener' }, 'Konfirmasi ke ' + info.sales.nama),
         h('a.tbl' + (info.sales.no_wa ? '.polos' : ''), { href: link }, 'Buka bukti pesanan'), h('button.tbl.polos', { onclick: async () => { const u = new URL(link, location.href).href; try { await navigator.clipboard.writeText(u); pesan('Link disalin'); } catch (e) { prompt('Salin link ini:', u); } } }, 'Salin link')));
       scrollTo(0, 0);
     });
   } }, h('div.sempit', { style: 'padding:0' },
-    h('div.kartu', null, h('h2', null, 'Data pequrban'),
+    h('div.kartu', null, h('h2', null, 'Data pequrban'), info.bisa_pemesan && bidang('Qurban ini untuk', untuk), info.bisa_pemesan && pemesan,
       bidang('Sebutan', pilihan('sebutan', [['', 'Pilih'], 'Bpk', 'Ibu', 'Sdr', 'Sdri'], '', { required: true })),
-      bidang('Nama lengkap', h('input', { name: 'nama_pequrban', required: true, maxlength: 120, autocomplete: 'name' }), 'Boleh menyertakan bin/binti.'),
+      bidang('Nama lengkap', h('input', { name: 'nama_pequrban', required: true, maxlength: 120, autocomplete: 'name' }), ketNama),
       bidang('Nama panggilan', h('input', { name: 'nama_pendek', required: true, maxlength: 40 })),
-      bidang('Nomor WhatsApp', h('input', { name: 'no_hp', type: 'tel', required: true, placeholder: '081234567890', autocomplete: 'tel' }), 'Kabar pesanan dikirim ke nomor ini.'),
+      bidang('Nomor WhatsApp', h('input', { name: 'no_hp', type: 'tel', required: true, placeholder: '081234567890', autocomplete: 'tel' }), ketHp),
       bidang('Alamat singkat', h('input', { name: 'alamat_singkat', required: true, maxlength: 120 }))),
     h('div.kartu', null, h('h2', null, 'Hewan qurban (HQ)'), hewan, jumlah),
     h('div.kartu', null, h('h2', null, 'Pengelolaan'), bidang('Hewan akan', pilihan('pengelolaan', [['', 'Pilih']], '', { required: true })), ketKelola),

@@ -9,7 +9,7 @@ function bersihkanKirim() { pilihKirim.clear(); let m = ''; try { if (sopirSaja(
 const sekeluarga = p => { const no = q => q.hp_id || [q.no_hp, q.no_hp_notifikasi].filter(Boolean); return data.pesanan.filter(q => q.id !== p.id && q.kirim && q.status !== 'batal' && no(q).some(n => no(p).includes(n))); };
 function waKirim(p) {
   const k = p.kirim, m = data.mobil.find(x => x.id_mobil === k.mobil) || {};
-  return 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent('Assalamu\'alaikum ' + p.sebutan + ' ' + (p.nama_pendek || p.nama_pequrban) + ',\n\n' + (k.status === 'terkirim'
+  return 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(salamWa(p) + (k.status === 'terkirim'
     ? 'Alhamdulillah, hewan qurban ID#' + p.id + ' (' + p.kelas + ') sudah sampai dan diterima oleh ' + k.penerima + ' pada ' + tgl(k.waktu_kirim, 1) + ' WIB.'
     : 'Hewan qurban ID#' + p.id + ' (' + p.kelas + ') sedang diantar ke:\n' + p.alamat_kirim + '\n\nMohon ada yang menerima di lokasi.' + (m.sopir ? '\nPengantar: ' + m.sopir + (m.no_wa ? ', wa.me/' + m.no_wa : '') : '')) + (p.link ? '\n\nPantau di sini:\n' + p.link : '') + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif');
 }
@@ -48,7 +48,7 @@ function tabKirim() {
     const k = p.kirim, t = statusKirim(p), peta = urlAman(p.link_maps), lain = sekeluarga(p).filter(q => q.kirim.status !== 'terkirim' || k.status !== 'terkirim');
     const judul = [h('span.idp', null, p.id), h('span.tanda.st-' + t, null, STATUS_KIRIM[t])];
     return h('div.kartu', null, atur && t !== 'terkirim' ? h('div.baris', { style: 'justify-content:space-between' }, h('label.cek', null, h('input', { type: 'checkbox', 'aria-label': 'Pilih ID#' + p.id, checked: pilihKirim.has(p.id), onchange: ev => { ev.target.checked ? pilihKirim.add(p.id) : pilihKirim.delete(p.id); isiDaftar(); } }), judul[0]), judul[1]) : h('div.baris', { style: 'justify-content:space-between' }, judul),
-      h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + (p.area && !p.kirim.status ? ' · ' + teksArea(p).toLowerCase() : '') + (p.tgl_kirim ? ' · kirim ' + p.tgl_kirim : '') + (p.waktu_label ? '' : ' · belum dikalungi')), p.kirim.tujuan && h('small', { style: 'display:block' }, 'Penerima: ' + [p.kirim.tujuan.nama, p.kirim.tujuan.no_hp && hpLokal(p.kirim.tujuan.no_hp)].filter(Boolean).join(', ')), h('div.alamatKirim', null, p.alamat_kirim || '-'), p.catatan && h('small', { style: 'display:block' }, 'Catatan: ' + p.catatan)),
+      h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + (p.area && !p.kirim.status ? ' · ' + teksArea(p).toLowerCase() : '') + (p.tgl_kirim ? ' · kirim ' + p.tgl_kirim : '') + (p.waktu_label ? '' : ' · belum dikalungi')), p.pemesan && h('small', { style: 'display:block' }, 'Pemesan: ' + sebutPemesan(p)), p.kirim.tujuan && h('small', { style: 'display:block' }, 'Penerima: ' + [p.kirim.tujuan.nama, p.kirim.tujuan.no_hp && hpLokal(p.kirim.tujuan.no_hp)].filter(Boolean).join(', ')), h('div.alamatKirim', null, p.alamat_kirim || '-'), p.catatan && h('small', { style: 'display:block' }, 'Catatan: ' + p.catatan)),
       (k.mobil || k.status) && h('small', null, teksKirim(k) + (k.keterangan ? '. ' + k.keterangan : '')),
       k.status !== 'terkirim' && infoGagal(p, atur),
       lain.length > 0 && k.status !== 'terkirim' && h('div.info', null, h('b', null, 'Nomor WA yang sama punya ' + lain.length + ' hewan lain'), daftarLain(lain.slice(0, 5))),
@@ -60,7 +60,7 @@ function tabKirim() {
   };
   function isiDaftar() {
     const c = s.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
-    const l = semua.filter(p => (!c || Number(p.id) === Number(c) || (p.nama_pequrban + ' ' + p.nama_pendek + ' ' + p.alamat_kirim + ' ' + p.kelas).toLowerCase().includes(c)) && (!s.mobil || (s.mobil === '-' ? !p.kirim.mobil : p.kirim.mobil === s.mobil)) && (!s.waktu || p.tgl_kirim === s.waktu) && (c || s.isi === 'semua' || (p.kirim.status === 'terkirim') === (s.isi === 'terkirim')))
+    const l = semua.filter(p => (!c || Number(p.id) === Number(c) || (namaCari(p) + ' ' + p.alamat_kirim + ' ' + p.kelas).toLowerCase().includes(c)) && (!s.mobil || (s.mobil === '-' ? !p.kirim.mobil : p.kirim.mobil === s.mobil)) && (!s.waktu || p.tgl_kirim === s.waktu) && (c || s.isi === 'semua' || (p.kirim.status === 'terkirim') === (s.isi === 'terkirim')))
       .sort((a, b) => URUT_KIRIM.indexOf(statusKirim(a)) - URUT_KIRIM.indexOf(statusKirim(b)) || a.id - b.id);
     const n = pilihKirim.size, ke = pilihan('mobil', [['', 'Pilih mobil'], ...data.mobil.filter(m => m.aktif).map(m => [m.id_mobil, m.nama + (m.sopir ? ' (' + m.sopir + ')' : '')]), ['-', 'Keluarkan dari mobil']], '', { 'aria-label': 'Mobil tujuan' });
     const b = h('button.tbl', { onclick: () => ke.value ? sibuk(b, 'Menyimpan…', async () => { await panggil('aturKirim', { ids: [...pilihKirim], mobil: ke.value === '-' ? '' : ke.value }); pilihKirim.clear(); await selesai(n + ' hewan ' + (ke.value === '-' ? 'dikeluarkan dari mobil' : 'dibagi ke ' + data.mobil.find(m => m.id_mobil === ke.value).nama)); }) : pesan('Pilih dulu mobilnya', 'salah') }, 'Simpan');
