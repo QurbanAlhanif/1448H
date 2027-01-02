@@ -89,7 +89,7 @@ function formTaksir() {
   const bagian = { daging: 'Daging', jeroan: 'Jeroan', tulang: 'Tulang' }, jenis = (j, judul) => [h('h3', null, judul), h('div.tigaAngka', null, Object.entries(bagian).map(([k, nama]) => bidang(nama + ' (%)', ang(j + '_' + k, t.bagian[j][k]))))];
   formulir('Atur perkiraan hasil', 'Simpan', async d => { const berat = Object.fromEntries(l.map((k, i) => [k.kelas, d['b' + i]])); l.forEach((k, i) => delete d['b' + i]); await panggil('aturTaksir', Object.assign(d, { berat })); await selesai('Perkiraan tersimpan'); },
     h('p', null, 'Persen dihitung dari berat hidup. Daging termasuk tetelan. Jeroan hanya yang ikut dibungkus.'), jenis('sapi', 'Sapi'), jenis('domba', 'Domba dan kambing'),
-    h('div.dua', null, bidang('Susut sebelum disembelih (%)', ang('susut', t.susut), 'Berat hewan bisa turun karena perjalanan dan stres.'), bidang('Tandai hasil timbang di bawah (%)', ang('tanda', t.tanda), 'Dibandingkan dengan perkiraan, di tab Tahapan hewan.')),
+    h('div.dua', null, bidang('Susut sebelum disembelih (%)', ang('susut', t.susut), 'Berat hewan bisa turun karena perjalanan dan stres.'), bidang('Tandai hasil timbang di bawah (%)', ang('tanda', t.tanda), 'Dibandingkan dengan perkiraan, di menu Tahapan hewan.')),
     h('p', null, 'Berat hidup per ekor (kg). Kosongkan untuk mengikuti daftar harga.'), h('div.dua', null, l.map((k, i) => bidang(k.kelas, ang('b' + i, t.berat[k.kelas], 'kg')))));
 }
 function isiRekap(cetak) {

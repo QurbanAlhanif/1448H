@@ -287,7 +287,7 @@ function formJenis(p) {
 }
 function formPeriksaUlang(p, b) {
   formulir('Periksa ulang pembayaran ID#' + p.id, 'Kembalikan ke antrian', async d => { await panggil('periksaUlang', { id_bayar: b.id_bayar, alasan: d.alasan }); await selesai('Pembayaran kembali ke antrian pemeriksaan'); },
-    h('p', null, p.nama_pequrban + ' · ' + rp(b.nominal) + ' · ' + CEK[b.status] + '. Dipakai bila salah menekan Terima atau Tolak. Setelah ini pembayaran harus diperiksa lagi di tab Periksa pembayaran.'),
+    h('p', null, p.nama_pequrban + ' · ' + rp(b.nominal) + ' · ' + CEK[b.status] + '. Dipakai bila salah menekan Terima atau Tolak. Setelah ini pembayaran harus diperiksa lagi di menu Periksa pembayaran.'),
     bidang('Alasan', h('input', { name: 'alasan', required: true, maxlength: 200, placeholder: 'Contoh: salah klik Tolak' }), 'Tercatat di log.'));
 }
 function formBatal(p) { formulir('Batalkan pesanan ID#' + p.id, 'Batalkan pesanan', async d => { await panggil('batalkan', Object.assign(d, { id: p.id })); await selesai('Pesanan dibatalkan'); }, h('p', null, p.sebutan + ' ' + p.nama_pequrban + ', ' + p.kelas + '. Stok akan dikembalikan.'), bidang('Alasan', h('textarea', { name: 'alasan', required: true, maxlength: 300 }))); }
@@ -377,7 +377,7 @@ function tabInfo() {
     bidang('Tambahan untuk hewan yang dikelola Al-Hanif', kotak('info_penyembelihan', 5), 'Contoh: lokasi penyembelihan dan pembagian daging.'),
     bidang('Tambahan untuk hewan yang dikirim hidup', kotak('info_pengiriman', 3), '{waktu_kirim} diisi otomatis dari pesanan, H-1 atau H-2.'),
     punya('superadmin') && bidang('Rekening pembayaran', kotak('info_rekening', 4), 'Tampil di halaman pesanan dan pesan WhatsApp selama belum lunas. Periksa nomornya dengan teliti.'), b);
-  return [h('p', null, 'Informasi ini tampil di halaman pesanan setiap pequrban dan langsung berubah setelah disimpan. Setelah qurbannya tuntas, bagian ini hilang sendiri dari halamannya: hewan dikirim setelah ada foto pengiriman, yang diambil sendiri setelah dicentang di tab Ambil di kandang, yang disedekahkan semua setelah ada foto sembelih, dan yang minta daging setelah dicentang di tab Ceklis daging.'), f];
+  return [h('p', null, 'Informasi ini tampil di halaman pesanan setiap pequrban dan langsung berubah setelah disimpan. Setelah qurbannya tuntas, bagian ini hilang sendiri dari halamannya: hewan dikirim setelah ada foto pengiriman, yang diambil sendiri setelah dicentang di menu Ambil di kandang, yang disedekahkan semua setelah ada foto sembelih, dan yang minta daging setelah dicentang di menu Ceklis daging.'), f];
 }
 const pesanSertifikat = p => salamWa(p) + 'Alhamdulillah, sertifikat qurban ID#' + p.id + ' sudah terbit. Silakan dibuka dan disimpan dari halaman ini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('sertifikat');
 function tabSertifikat() {
@@ -404,7 +404,7 @@ const pesanAkun = (nama, username, pin) => 'Assalamu\'alaikum ' + nama + ',\n\nB
 const nomorWa = s => (s || '').replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628');
 // Muncul saat peran Koordinator tim dicentang.
 const timOrang = o => (o && o.tim || '').split(',').filter(Boolean), namaTim = id => (data.tim.find(t => t[0] === id) || [])[1] || id;
-const pilihTim = o => h('div.pilihTim', { hidden: !(o && o.peran.split(',').includes('koordinator')) }, h('small', null, data.tim.length ? 'Tim yang dipegang:' : 'Belum ada tim. Buat dulu di tab Relawan.'), data.tim.map(([id, n]) => h('label.cek', null, h('input', { type: 'checkbox', name: 'tim', value: id, checked: timOrang(o).includes(id) }), n)));
+const pilihTim = o => h('div.pilihTim', { hidden: !(o && o.peran.split(',').includes('koordinator')) }, h('small', null, data.tim.length ? 'Tim yang dipegang:' : 'Belum ada tim. Buat dulu di menu Relawan.'), data.tim.map(([id, n]) => h('label.cek', null, h('input', { type: 'checkbox', name: 'tim', value: id, checked: timOrang(o).includes(id) }), n)));
 // Centang peran, dipakai saat membuat akun, mengubahnya, dan menyetujui pendaftar.
 const pilihPeran = o => h('div', { style: 'display:grid;gap:8px' }, h('div.baris', { style: 'justify-content:space-between' }, h('b', null, 'Peran'), h('button.tbl.polos.kecil', { type: 'button', onclick: () => bukaInfoPeran() }, 'Penjelasan peran')), Object.keys(INFO_PERAN).filter(r => punya('superadmin') || !PERAN_KHUSUS.includes(r)).map(r => [centangPeran('peran', r, !!o && o.peran.split(',').includes(r), { onchange: r === 'koordinator' && (ev => { ev.target.closest('form').querySelector('.pilihTim').hidden = !ev.target.checked; }) }), r === 'koordinator' && pilihTim(o)]));
 function tabPengguna() {
@@ -413,7 +413,7 @@ function tabPengguna() {
     if (!r.pin) return selesai('Pengguna tersimpan');
     const username = o ? o.username : d.username.trim().toLowerCase(), wa = nomorWa(d.no_wa);
     dialog('PIN baru', h('p', null, 'Berikan kepada yang bersangkutan. PIN ini hanya tampil sekali.'), h('p', null, 'Username: ', h('b', null, username)), h('div.besar', { style: 'font-family:ui-monospace,monospace' }, r.pin), h('a.tbl', { href: 'https://wa.me/' + wa + '?text=' + encodeURIComponent(pesanAkun(d.nama.trim(), username, r.pin)), target: '_blank', rel: 'noopener noreferrer' }, 'Kirim username dan password ke WA'), !wa && h('small', null, 'Nomor WhatsApp pengguna ini belum diisi, jadi Anda akan diminta memilih kontaknya.'),
-      h('button.tbl.polos', { type: 'button', onclick: () => salin(r.pin, 'PIN disalin') }, 'Salin PIN'), h('p', null, 'Minta ia segera menggantinya lewat Menu > Ganti PIN.'));
+      h('button.tbl.polos', { type: 'button', onclick: () => salin(r.pin, 'PIN disalin') }, 'Salin PIN'), h('p', null, 'Minta ia segera menggantinya lewat Menu > Akun Saya > Ganti PIN.'));
     await muat(); // PIN ditampilkan dulu, baru data dimuat ulang
   }, h('div.dua', null, bidang('Nama', h('input', { name: 'nama', required: true, value: o ? o.nama : '' })), bidang('Username', h('input', { name: 'username', required: true, disabled: !!o, value: o ? o.username : '', autocapitalize: 'none' }))), h('div.dua', null, bidang('Kode sales', h('input', { name: 'kode_sales', value: o ? o.kode_sales : '' }), 'Dipakai di link form, contoh: ZAW'), bidang('WhatsApp', h('input', { name: 'no_wa', type: 'tel', value: o ? o.no_wa : '' }))), bidang('WhatsApp kedua', h('input', { name: 'no_wa2', type: 'tel', value: o ? o.no_wa2 : '' }), 'Boleh kosong. Ikut tampil di bukti pesan.'), bidang('Link grup WhatsApp', h('input', { name: 'link_grup', type: 'url', maxlength: 200, value: o ? o.link_grup : '', placeholder: 'https://chat.whatsapp.com/…' }), 'Tampil sebagai tombol di halaman pesanan milik pequrban sales ini.'),
     pilihPeran(o), ...(o ? [h('label.cek', null, h('input', { type: 'checkbox', name: 'aktif', checked: o.aktif }), 'Akun aktif'), o.username === saya.username ? h('small', null, 'Untuk mengganti PIN Anda sendiri, pakai Menu > Ganti PIN.') : h('label.cek', null, h('input', { type: 'checkbox', name: 'reset' }), 'Buat PIN acak baru (PIN lama tidak berlaku lagi)')] : []));

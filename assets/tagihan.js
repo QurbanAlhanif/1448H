@@ -47,6 +47,6 @@ function tabTagihan() {
   }
   isiDaftar(); const ubah = k => ev => { saringTagih[k] = ev.target.value; isiDaftar(); }, namaSales = [...new Map(tagih.map(p => [p.sales, p.nama_sales]))];
   return [h('div.angkaKecil', null, [['Sisa tagihan', rp(jml(tagih)), 1], ['Belum lunas', tagih.length], ['Lewat batas', data.batas && data.batas.hari ? telat.length : '-'], ['Bukti sedang diperiksa', cek]].map(([a, b, lebar]) => h('div.kartu', { style: lebar && 'grid-column:1/-1' }, h('small', null, a), h('b', null, b)))),
-    data.batas && !data.batas.hari && h('div.info', null, 'Batas pembayaran belum berlaku karena tanggal Idul Adha belum diisi.' + (punya('admin') ? ' Isi di tab Harga dan stok, bagian Batas waktu.' : '')),
+    data.batas && !data.batas.hari && h('div.info', null, 'Batas pembayaran belum berlaku karena tanggal Idul Adha belum diisi.' + (punya('admin') ? ' Isi di menu Harga dan stok, bagian Batas waktu.' : '')),
     tagih.length > 0 && h('div.kartu.saringKalung', null, namaSales.length > 1 && bidang('Sales', pilihan('', [['', 'Semua sales'], ...namaSales], saringTagih.sales, { onchange: ubah('sales') })), bidang('Tampilkan', pilihan('', [['', 'Semua yang belum lunas'], ['telat', 'Lewat batas'], ['belum', 'Belum pernah diingatkan']], saringTagih.isi, { onchange: ubah('isi') }))), wadah].filter(Boolean);
 }

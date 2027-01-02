@@ -76,7 +76,7 @@ async function formulirWA() {
     const link = alamatWeb + '?s=' + encodeURIComponent(kode), isiTeks = h('pre.teksIklan'), kirim = h('a.tbl.polos', { target: '_blank', rel: 'noopener' }, 'Kirim lewat WhatsApp'); let teks = '';
     const susun = () => { teks = tandaiUji(teksFormulirWA(info, link, harga)); isiTeks.textContent = teks; kirim.href = 'https://wa.me/?text=' + encodeURIComponent(teks); }; susun();
     wadah.replaceChildren(...[h('p', null, 'Kirim formulir ini ke calon pequrban. Setelah diisi dan dikirim balik, salin jawabannya lalu tekan Tempel dari WA.'),
-      !info.dibuka && h('div.info', null, 'Form pesanan lewat link sedang ditutup, jadi link di teks ini belum bisa dipakai.'), !info.sales.no_wa && h('div.info', null, 'Nomor WhatsApp ' + info.sales.nama + ' belum diisi, jadi nomor HP sales tidak tercantum. Admin bisa mengisinya di tab Pengguna.'),
+      !info.dibuka && h('div.info', null, 'Form pesanan lewat link sedang ditutup, jadi link di teks ini belum bisa dipakai.'), !info.sales.no_wa && h('div.info', null, 'Nomor WhatsApp ' + info.sales.nama + ' belum diisi, jadi nomor HP sales tidak tercantum. Admin bisa mengisinya di menu Pengguna.'),
       pilih && pilih.length > 1 && bidang('Atas nama sales', pilihan('', pilih.map(x => [x.kode, x.nama]), kode, { onchange: ev => tampil(ev.target.value, pilih).catch(gagal) })),
       h('label.cek', null, h('input', { type: 'checkbox', checked: harga, onchange: ev => { harga = ev.target.checked; susun(); } }), 'Cantumkan harga'),
       h('div.duaTombol', null, h('button.tbl', { type: 'button', onclick: () => salin(teks, 'Formulir disalin, tinggal ditempel di WhatsApp') }, 'Salin formulir'), kirim), isiTeks].filter(Boolean));

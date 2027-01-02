@@ -21,7 +21,7 @@ const infoGagal = (p, hapus) => { const g = p.kirim.gagal || []; if (!g.length) 
 let suratCetak = null;
 function formSurat() {
   const per = data.mobil.map(m => [m, data.pesanan.filter(p => p.status !== 'batal' && p.kirim && p.kirim.mobil === m.id_mobil && p.kirim.status !== 'terkirim')]).filter(x => x[1].length);
-  if (!per.length) return dialog('Surat jalan', h('p', null, 'Belum ada hewan yang dibagi ke mobil. Centang hewannya di tab Pengiriman, lalu pilih mobilnya.'));
+  if (!per.length) return dialog('Surat jalan', h('p', null, 'Belum ada hewan yang dibagi ke mobil. Centang hewannya di menu Pengiriman, lalu pilih mobilnya.'));
   const f = formulir('Surat jalan', 'Cetak', d => { const [m, l] = per.find(x => x[0].id_mobil === d.mobil); suratCetak = { m, l: pilih(l, d.waktu), terima: f.elements.terima.checked, waktu: d.waktu }; if (!suratCetak.l.length) { suratCetak = null; throw new Error('Tidak ada hewan untuk pilihan ini.'); } dlg.close(); siapkanSurat(); print(); },
     bidang('Mobil', pilihan('mobil', per.map(([m, l]) => [m.id_mobil, m.nama + (m.sopir ? ' (' + m.sopir + ')' : '') + ', ' + l.length + ' hewan']), saringKirim.mobil && per.some(x => x[0].id_mobil === saringKirim.mobil) ? saringKirim.mobil : per[0][0].id_mobil)),
     bidang('Waktu kirim', pilihan('waktu', [['', 'Semua yang belum terkirim'], 'H-2', 'H-1'], saringKirim.waktu)), h('label.cek', null, h('input', { type: 'checkbox', name: 'terima', checked: true }), 'Sertakan tanda terima untuk setiap pequrban'),
