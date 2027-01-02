@@ -76,6 +76,7 @@ function bukaContoh(k) {
     bidang('Nama pemesan', h('input', { name: 'pemesan_nama', required: true, disabled: true, maxlength: 120, autocomplete: 'name' }), 'Nama Anda. Kabar lewat WhatsApp ditujukan kepada pemesan.'));
   const untuk = pilihan('', [['', 'Saya sendiri'], ['lain', 'Orang lain, misalnya orang tua']], '', { onchange: () => {
     const lain = untuk.value === 'lain'; pemesan.hidden = !lain; pemesan.querySelectorAll('input,select').forEach(e => { e.disabled = !lain; });
+    [['sebutan', 'Sebutan'], ['nama_pequrban', 'Nama lengkap'], ['nama_pendek', 'Nama panggilan']].forEach(([n, t]) => { form.elements[n].closest('label').firstChild.textContent = t + (lain ? ' pequrban' : ''); });
     form.elements.nama_pequrban.autocomplete = lain ? 'off' : 'name'; ketNama.textContent = (lain ? 'Nama orang yang berqurban, bukan nama pemesan. ' : '') + 'Boleh menyertakan bin/binti.'; ketHp.textContent = (lain ? 'Nomor pemesan. ' : '') + 'Kabar pesanan dikirim ke nomor ini.';
   } }), ketNama = h('small', null, 'Boleh menyertakan bin/binti.'), ketHp = h('small', null, 'Kabar pesanan dikirim ke nomor ini.');
   const tombol = h('button.tbl', null, 'Kirim pesanan');

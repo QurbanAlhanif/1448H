@@ -17,7 +17,7 @@ const SIDIK = {
  "assets/gaya.css": "7725feac6ef26d15",
  "assets/alat.js": "8dd9de5176b47595",
  "assets/tema.js": "eae0d75cbf78b09e",
- "assets/form.js": "4eb90a5aa5b459a8",
+ "assets/form.js": "de2b09e978d85132",
  "assets/foto.js": "756c69fbc8980d19",
  "assets/panel.js": "48edb59d384ee8c3",
  "assets/sertifikat.js": "b1f08746dfbc7c82",
