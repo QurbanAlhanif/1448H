@@ -69,25 +69,52 @@ function tabFoto() {
   const ubah = k => ev => { saringFoto[k] = ev.target.value; saringFoto.batas = 30; if (k === 'tahap') try { localStorage.setItem(KUNCI_TAHAP, saringFoto.tahap); } catch (e) {} isiDaftar(); };
   function isiDaftar() {
     const t = saringFoto.tahap, c = saringFoto.cari.trim().toLowerCase().replace(/^(id)?\s*#\s*/, '');
-    const tugas = data.pesanan.filter(p => bolehFoto(p, t)), sudah = p => !!p.foto[t] || !!dalamAntrean(p.id, t);
-    const l = tugas.filter(p => (saringFoto.isi === 'semua' || sudah(p) === (saringFoto.isi === 'sudah')) && (!c || p.id === c || Number(p.id) === Number(c) || (namaCari(p) + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c)));
-    wadah.replaceChildren(h('small', null, tugas.filter(sudah).length + ' dari ' + tugas.length + ' pesanan sudah difoto'),
-      l.length ? h('div.petakFoto', null, l.slice(0, saringFoto.batas).map(p => kartuFoto(p, t))) : h('div.kartu.kosong', null, tugas.length ? (saringFoto.isi === 'belum' && !c ? 'Semua sudah difoto untuk tahap ini.' : 'Tidak ada pesanan yang cocok.') : 'Belum ada pesanan untuk tahap ini.'),
+    const tugas = data.pesanan.filter(p => bolehFoto(p, t)), sudah = p => !!p.foto[t] || !!dalamAntrean(p.id, t), lewat = p => !sudah(p) && !!dilewati(p, t), telat = tugas.filter(p => fotoTerlewat(p, t)).length, alasan = tugas.filter(lewat).length;
+    const cocok = p => ({ semua: true, sudah: sudah(p), lewat: lewat(p), terlewat: fotoTerlewat(p, t) })[saringFoto.isi] ?? (!sudah(p) && !lewat(p));
+    const l = tugas.filter(p => cocok(p) && (!c || p.id === c || Number(p.id) === Number(c) || (namaCari(p) + ' ' + p.kelas + ' ' + p.grup).toLowerCase().includes(c)));
+    wadah.replaceChildren(h('small', null, tugas.filter(sudah).length + ' dari ' + tugas.length + ' pesanan sudah difoto' + (alasan ? ', ' + alasan + ' dilewati dengan alasan' : '')),
+      telat && saringFoto.isi !== 'terlewat' ? h('div.info.salah', null, h('p', null, telat + ' pesanan sudah melewati tahap ini tanpa foto. Unggah fotonya, atau catat alasannya.'), h('button.tbl.kecil', { onclick: () => { saringFoto.isi = 'terlewat'; gambar(); } }, 'Lihat dan catat')) : '',
+      l.length ? h('div.petakFoto', null, l.slice(0, saringFoto.batas).map(p => kartuFoto(p, t))) : h('div.kartu.kosong', null, tugas.length ? (saringFoto.isi === 'belum' && !c ? 'Tidak ada lagi yang perlu difoto untuk tahap ini.' : 'Tidak ada pesanan yang cocok.') : 'Belum ada pesanan untuk tahap ini.'),
       l.length > saringFoto.batas ? h('button.tbl.polos', { onclick: () => { saringFoto.batas += 30; isiDaftar(); } }, 'Tampilkan lebih banyak') : '');
   }
   wadah.isi = isiDaftar; isiAntrean(antre); isiDaftar();
-  return [antre, h('div.kartu.saringFoto', null, bidang('Tahap foto', pilihan('', tahap.map(t => [t, TAHAP[t]]), saringFoto.tahap, { onchange: ubah('tahap') })),
-    bidang('Tampilkan', pilihan('', [['belum', 'Belum difoto'], ['sudah', 'Sudah difoto'], ['semua', 'Semua']], saringFoto.isi, { onchange: ubah('isi') })),
+  return [...kotakTunda('lewatiFoto'), antre, h('div.kartu.saringFoto', null, bidang('Tahap foto', pilihan('', tahap.map(t => [t, TAHAP[t]]), saringFoto.tahap, { onchange: ubah('tahap') })),
+    bidang('Tampilkan', pilihan('', [['belum', 'Belum difoto'], ['sudah', 'Sudah difoto'], ...(data.alasan_lewat ? [['terlewat', 'Perlu alasan'], ['lewat', 'Dilewati']] : []), ['semua', 'Semua']], saringFoto.isi, { onchange: ubah('isi') })),
     bidang('Cari', h('input', { type: 'search', placeholder: 'ID, nama, atau hewan', value: saringFoto.cari, oninput: ubah('cari') }))), wadah];
 }
 function kartuFoto(p, t) {
-  const f = p.foto[t], a = dalamAntrean(p.id, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
-  return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : 'Belum difoto')),
+  const f = p.foto[t], a = dalamAntrean(p.id, t), lewat = !f && !a && dilewati(p, t), hapus = f && (punya('admin', 'panitia') || f.username === saya.username);
+  return h('div.kartu', null, h('div.baris', { style: 'justify-content:space-between' }, h('span.idp', null, p.id), h('small', null, a ? 'Menunggu sinyal' : f ? tgl(f.waktu, 1) : lewat ? 'Dilewati' : 'Belum difoto')),
     h('div', null, h('b', null, p.sebutan + ' ' + p.nama_pequrban), h('small', { style: 'display:block' }, p.kelas + ', ' + p.jumlah + (p.grup ? ' · ' + p.grup : '') + (p.area && !p.foto.sembelih ? ' · ' + teksArea(p).toLowerCase() : ''), p.alamat_kirim && h('span', { style: 'display:block;overflow-wrap:anywhere' }, '📍 ' + p.alamat_kirim))),
+    lewat && h('div.info', null, h('b', null, 'Foto dilewati: ' + lewat.alasan), h('small', { style: 'display:block' }, (lewat.keterangan ? lewat.keterangan + ' · ' : '') + lewat.oleh + ', ' + tgl(lewat.waktu, 1) + (lewat.tunda ? ' · menunggu terkirim' : ''))), fotoTerlewat(p, t) && h('div.info.salah', null, 'Tahap ini sudah lewat tanpa foto.'),
     h('div.baris', null, h('button.tbl.kecil' + (f || a ? '.polos' : ''), { onclick: () => formFoto(p, t) }, f || a ? 'Ganti foto' : 'Ambil foto'),
+      data.alasan_lewat && !f && !a && !lewat && h('button.tbl.polos.kecil', { onclick: () => formLewat(p, t) }, 'Lewati, catat alasan'),
+      lewat && !lewat.tunda && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Menghapus…', async () => { await panggil('batalLewatFoto', { id: p.id, tahap: t }); await muat(); }) }, 'Hapus alasan'),
       f && h('button.tbl.polos.kecil', { onclick: ev => sibuk(ev.target, 'Membuka…', () => bukaFoto(p, t)) }, 'Lihat'),
       f && p.link && bisaWa(p) && h('a.tbl.polos.kecil', { href: 'https://wa.me/' + (p.no_hp_notifikasi || p.no_hp) + '?text=' + encodeURIComponent(pesanFoto(p, t)), target: '_blank', rel: 'noopener' }, 'Kabari WA'),
       hapus && h('button.tbl.polos.kecil', { onclick: () => hapusFoto(p, t) }, 'Hapus')));
+}
+/** Alasan foto dilewati, dari server atau yang masih menunggu sinyal di HP ini. */
+const dilewati = (p, t) => { const x = AntreTunda.milik().find(y => y.aksi === 'lewatiFoto' && !y.galat && y.data.tahap === t && y.data.ids.includes(p.id)); return x ? { alasan: x.data.alasan, keterangan: x.data.keterangan, waktu: x.data.waktu, oleh: saya.nama, tunda: true } : (p.lewat || {})[t]; };
+const fotoTerlewat = (p, t) => (p.terlewat || []).includes(t) && !p.foto[t] && !dalamAntrean(p.id, t) && !dilewati(p, t);
+function formLewat(p, t, judul) {
+  const sapi = q => !p.utuh && !!kodeSapi(p.grup) && q.kelas === p.kelas && q.grup === p.grup, lain = data.pesanan.filter(q => q.id !== p.id && bolehFoto(q, t) && !q.foto[t] && !dalamAntrean(q.id, t) && !dilewati(q, t) && (sapi(q) || fotoTerlewat(q, t))).sort((a, b) => sapi(b) - sapi(a)).slice(0, 49);
+  const ket = h('input', { name: 'keterangan', maxlength: 200 }), f = formulir('Foto dilewati ID#' + p.id, 'Simpan alasan', async d => {
+    const ids = [p.id, ...[...f.querySelectorAll('[name=lain]:checked')].map(x => x.value)]; tundaKirim('lewatiFoto', { ids, tahap: t, alasan: d.alasan, keterangan: d.keterangan.trim(), label: 'Alasan foto ID#' + p.id }); dlg.close(); pesan('Alasannya tercatat');
+  }, judul && h('div.info', null, judul), h('p', null, TAHAP[t] + ' milik ' + p.sebutan + ' ' + p.nama_pequrban + '. Alasannya hanya dilihat petugas, tidak tampil di halaman pequrban.'),
+    bidang('Alasan', pilihan('alasan', [['', 'Pilih'], ...data.alasan_lewat], '', { required: true, onchange: ev => { ket.required = ev.target.value === 'Lainnya'; } })), bidang('Keterangan', ket, 'Wajib diisi bila memilih Lainnya.'),
+    ...(lain.length ? [h('div', { style: 'display:grid;gap:8px' }, h('b', null, 'Alasan ini juga untuk'), h('div.pilihLain', null, lain.map(q => h('label.cek', null, h('input', { type: 'checkbox', name: 'lain', value: q.id, checked: sapi(q) }), h('span', null, 'ID#' + q.id + ' ' + q.nama_pequrban, h('small', { style: 'display:block' }, sapi(q) ? 'sapi yang sama' : q.kelas))))))] : []),
+    judul && h('button.tbl.polos', { type: 'button', onclick: () => { formFoto(p, t); } }, 'Ambil fotonya sekarang'));
+}
+/** Dipasang setelah formFoto: selama jendelanya ditutup tanpa foto, petugas diminta mencatat alasannya satu kali. */
+function wajibFoto(p, t) {
+  if (!data.alasan_lewat) return;
+  const tutup = () => {
+    if (dlg.open) return; // kejadian dari jendela sebelumnya yang baru saja ditutup
+    dlg.removeEventListener('close', tutup); const q = Sesi.ambil() && data.pesanan.find(x => x.id === p.id);
+    if (q && !q.foto[t] && !dalamAntrean(q.id, t) && !dilewati(q, t)) formLewat(q, t, 'Foto belum diambil. Pilih alasannya, atau ambil fotonya sekarang.');
+  };
+  dlg.addEventListener('close', tutup);
 }
 const pesanFoto = (p, t) => salamWa(p) + 'Alhamdulillah, ' + TAHAP[t].toLowerCase().replace('hari h', 'hari H') + ' untuk qurban ID#' + p.id + ' (' + p.kelas + ') sudah bisa dilihat di sini:\n' + p.link + '\n\nJazakumullahu khairan.\nPanitia Qurban Yayasan Al-Hanif' + ajakBalas('foto');
 async function gambarFoto(aksi, isi, nama) {
