@@ -26,7 +26,7 @@ function bukaContoh(k) {
   try { info = await panggil('infoForm', { kode_sales: kode }); } catch (e) { return isi.replaceChildren(h('div.info.salah', { role: 'alert' }, e.message)); }
   if (!info.dibuka) return isi.replaceChildren(h('div.info', null, (info.tutup && new Date(info.tutup) <= new Date() ? 'Pemesanan sudah ditutup pada ' + tgl(info.tutup, 1) + ' WIB.' : 'Form pesanan sedang ditutup.') + ' Silakan hubungi ' + info.sales.nama + '.'), info.sales.no_wa && h('a.tbl', { href: 'https://wa.me/' + info.sales.no_wa, target: '_blank', rel: 'noopener' }, 'Hubungi ' + info.sales.nama));
 
-  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), sampul = {}, hrg = {}, teksSisa = {};
+  const hewan = h('div.hewan', { role: 'radiogroup', 'aria-label': 'Jenis hewan' }), jumlah = h('div'), alamat = h('div.kartu', { hidden: true }), daging = h('div.kartu', { hidden: true }), ketKelola = h('small'), ketDaging = h('div', { role: 'status', style: 'display:grid;gap:8px' }), sampul = {}, hrg = {}, teksSisa = {};
   // Sisa hanya berupa jumlah, tanpa nama peserta lain. Server lama belum mengirimnya, jadi keterangannya tidak tampil.
   const habisKelas = k => !k.bisa_slot && !k.bisa_utuh, terbuka = k => k.sisa_slot - k.sisa_ekor * k.slot_per_ekor; // bagian yang masih kosong di sapi patungan yang sedang diisi
   const tulisSisa = k => k.sisa_ekor === undefined || habisKelas(k) ? '' : 'Sisa ' + (k.slot_per_ekor > 1 ? [k.sisa_ekor && k.sisa_ekor + ' ekor', terbuka(k) && terbuka(k) + ' bagian patungan'].filter(Boolean).join(' dan ') : k.sisa_ekor + ' ekor');
@@ -62,12 +62,17 @@ function bukaContoh(k) {
     const jatah = k && dikelola(sel.value) ? k.daging : null, kunci = jatah ? jatah.pilihan.join() : '';
     if (daging.dataset.o !== kunci) {
       daging.dataset.o = kunci;
-      const lain = h('input', { name: 'daging_lain', maxlength: 200, 'aria-label': 'Permintaan lain', placeholder: 'Tulis permintaan', disabled: true });
+      const lain = h('input', { name: 'daging_lain', maxlength: 200, 'aria-label': 'Permintaan lain', placeholder: 'Contoh: 1 paha belakang & 2 bungkus', disabled: true, oninput: () => gambarJatah() });
       daging.replaceChildren(...(jatah ? [h('h2', null, 'Bagian daging untuk pequrban'), h('p', null, 'Boleh diambil, boleh juga disedekahkan semua. ' + jatah.info), h('small', null, '1 bungkus berisi 1/2 kg daging campur (daging, jeroan, tetelan).'),
-        h('div.hewan', { role: 'radiogroup', 'aria-label': 'Bagian daging' }, [...jatah.pilihan.map(x => [x, x]), ...(jatah.lain ? [['lain', 'Yang lain']] : [])].map(([v, t]) => h('label.opsi', null, h('input', { type: 'radio', name: 'request_daging', value: v, required: true }), h('span', null, t)))), jatah.lain && lain].filter(Boolean) : []));
+        h('div.hewan', { role: 'radiogroup', 'aria-label': 'Bagian daging' }, [...jatah.pilihan.map(x => [x, x]), ...(jatah.lain ? [['lain', 'Yang lain']] : [])].map(([v, t]) => h('label.opsi', null, h('input', { type: 'radio', name: 'request_daging', value: v, required: true }), h('span', null, t)))), jatah.lain && lain, ketDaging].filter(Boolean) : []));
     }
     daging.hidden = !jatah;
     const lain = daging.querySelector('[name=daging_lain]'); if (lain) { lain.hidden = lain.disabled = form.elements.request_daging.value !== 'lain'; lain.required = !lain.disabled; }
+    gambarJatah();
+  };
+  const gambarJatah = () => {
+    const k = info.kelas.find(x => x.kelas === form.elements.kelas.value), s = jumlah.querySelector('select'), pilih = (form.elements.request_daging || {}).value, lain = daging.querySelector('[name=daging_lain]');
+    ketDaging.replaceChildren(...(daging.hidden || !k ? [] : ketJatah({ teks: pilih === 'lain' ? lain.value : pilih, info: k.daging.info, kelas: k.kelas, patungan: !!s && s.value === 'slot', porsi: info.porsi, saran: 'Pesanan tetap bisa dikirim, tetapi panitia belum tentu bisa memenuhinya.' })));
   };
   alamat.append(h('h2', null, 'Pengiriman'), bidang('Alamat kirim', h('textarea', { name: 'alamat_kirim', maxlength: 400, required: true })),
     bidang('Link Google Maps', h('input', { name: 'link_maps', inputmode: 'url' }), 'Boleh dikosongkan. Memudahkan relawan menemukan lokasi.'),
