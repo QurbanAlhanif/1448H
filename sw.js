@@ -45,6 +45,8 @@ const SIDIK = {
  "assets/timbang.js": "20580d991e0de4f2",
  "assets/pindai.js": "0157a01e0e74f815",
  "assets/jsqr.js": "70b3377e7ab18b9c",
+ "assets/kupon.js": "0",
+ "assets/tahap.js": "0",
  "assets/tim.js": "5f7dee18ff3252c7",
  "assets/kelompok.js": "b2cf701fca3778a3",
  "assets/rundown.js": "43d0c1e19bc05d06",
