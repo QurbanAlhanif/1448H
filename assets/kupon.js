@@ -59,24 +59,25 @@ function dialogKupon(n) {
     k.status === 'dipakai' && (urusKupon() || k.oleh === saya.nama) && atur('belum', 'Urungkan penukaran', 'polos'), urusKupon() && k.status === 'batal' && atur('belum', 'Aktifkan lagi', 'polos'));
 }
 
-/* ---------- Cetak: 100 x 63 mm, 10 per lembar F4, sama dengan label daging ---------- */
+/* ---------- Cetak: kupon kecil 100 x 20 mm, 32 per lembar F4 (2 x 16), supaya hemat kertas ---------- */
+const ISI_KUPON = 32;
 function lembarKupon(b, l) {
-  const el = l.map(k => h('div.label.kp', null, h('div.isiKp', null, h('div.kepalaKp', null, h('img', { src: 'ikon/logo.svg', alt: '' }), h('div', null, h('b', null, 'KUPON DAGING QURBAN ' + saya.tahun), h('small', null, 'Yayasan Al-Hanif Cilegon'))),
-    h('div.badanKp', null, h('div.nomorKp', null, noKupon(k.nomor)), h('div.pas.untukKp', { 'data-maks': 6 }, h('span', null, b.untuk)), h('div.pas.isianKp', { 'data-maks': 5 }, h('span', null, isiBungkus(b))), h('div.pas.kapanKp', { 'data-maks': 3.9 }, h('span', null, [b.jam, b.tempat].filter(Boolean).join(' · '))) ),
-    h('div.qrKp', null, gambarQr(alamatKupon(k.kode)), h('small', null, noKupon(k.nomor) + ' ' + k.kode.slice(-4))), h('div.kakiKp', null, 'Berlaku satu kali. Serahkan kupon ini saat mengambil daging.')))), hal = [];
+  const el = l.map(k => h('div.label.kp', null, h('div.qrKp', null, gambarQr(alamatKupon(k.kode))),
+    h('div.badanKp', null, h('div.kepalaKp', null, 'KUPON DAGING QURBAN ' + saya.tahun + ' · AL-HANIF'), h('div.pas.untukKp', { 'data-maks': 5 }, h('span', null, b.untuk)), h('div.pas.isianKp', { 'data-maks': 4 }, h('span', null, isiBungkus(b))), h('div.pas.kapanKp', { 'data-maks': 2.9 }, h('span', null, [b.jam, b.tempat].filter(Boolean).join(' · ')))),
+    h('div.nomorKp', null, h('b', null, noKupon(k.nomor)), h('span', null, k.kode.slice(-4)), h('small', null, 'Berlaku 1 kali')))), hal = [];
   let u = $('#ukurKalung'); if (!u) document.body.append(u = h('div', { id: 'ukurKalung', 'aria-hidden': 'true' }));
   u.replaceChildren(...el); paskanHuruf(u); u.replaceChildren();
-  for (let i = 0; i < el.length; i += ISI_LEMBAR) hal.push(h('div.lembarDaging', null, el.slice(i, i + ISI_LEMBAR)));
+  for (let i = 0; i < el.length; i += ISI_KUPON) hal.push(h('div.lembarDaging.lembarKp', null, el.slice(i, i + ISI_KUPON)));
   return hal;
 }
 function dialogCetakKupon(b) {
-  const semua = () => isiKupon.kupon.filter(k => k.id_batch === b.id_batch && k.status === 'belum' && k.kode), ket = h('small', { role: 'status' }), contoh = h('div.contohF4'), rentang = h('input', { placeholder: 'Semua. Contoh: ' + b.awal + '-' + Math.min(b.akhir, b.awal + 9), oninput: () => lihat() });
+  const semua = () => isiKupon.kupon.filter(k => k.id_batch === b.id_batch && k.status === 'belum' && k.kode), ket = h('small', { role: 'status' }), contoh = h('div.contohF4'), rentang = h('input', { placeholder: 'Semua. Contoh: ' + b.awal + '-' + Math.min(b.akhir, b.awal + 31), oninput: () => lihat() });
   const pilih = () => { const c = rentangId(rentang.value); return c ? semua().filter(k => c(k.nomor)) : []; };
   const cetak = h('button.tbl', { onclick: () => sibuk(cetak, 'Menyiapkan…', async () => {
     const l = pilih(); if (!l.length) return; await Promise.all(['600', '700'].map(x => document.fonts.load(x + ' 20px DINish'))).catch(() => {});
     $('#cetak')?.remove(); cetakKupon.l = h('div', { id: 'cetak' }, h('style', null, '@page{size:215mm 330mm;margin:0}'), lembarKupon(b, l)); await Promise.all([...cetakKupon.l.querySelectorAll('img')].map(i => i.decode().catch(() => {}))); siapkanKupon(); print();
   }) }, 'Cetak');
-  const lihat = () => { const l = pilih(); cetak.disabled = !l.length; ket.textContent = l.length ? l.length + ' kupon, ' + Math.ceil(l.length / ISI_LEMBAR) + ' lembar F4. Yang sudah ditukar atau dibatalkan tidak ikut dicetak.' : 'Tidak ada kupon yang bisa dicetak. Periksa nomornya.'; contoh.replaceChildren(...(l.length ? lembarKupon(b, l.slice(0, ISI_LEMBAR)) : [])); };
+  const lihat = () => { const l = pilih(); cetak.disabled = !l.length; ket.textContent = l.length ? l.length + ' kupon, ' + Math.ceil(l.length / ISI_KUPON) + ' lembar F4. Yang sudah ditukar atau dibatalkan tidak ikut dicetak.' : 'Tidak ada kupon yang bisa dicetak. Periksa nomornya.'; contoh.replaceChildren(...(l.length ? lembarKupon(b, l.slice(0, ISI_KUPON)) : [])); };
   dialog('Cetak kupon ' + b.untuk, bidang('Nomor kupon', rentang), ket, cetak, h('small', null, 'Pada jendela cetak, pilih kertas F4 (Folio, 215 × 330 mm), margin "Tidak ada", dan skala 100%. Untuk mengirim satu kupon lewat WhatsApp, tutup jendela ini lalu ketuk nomornya.'), contoh); lihat(); hurufLabel(contoh, lihat);
 }
 // Dipasang tepat sebelum mencetak, karena tab lain membersihkan lembar cetaknya pada saat yang sama.
@@ -91,7 +92,7 @@ async function gambarKupon(k, b) {
   const tulis = (t, y, u, warna, tebal = 700) => { x.font = tebal + ' ' + u + 'px ' + F; while (u > 20 && x.measureText(t).width > L - 120) x.font = tebal + ' ' + --u + 'px ' + F; x.fillStyle = warna; x.fillText(t, L / 2, y); };
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillRect(0, 0, L, T); x.fillStyle = biru; x.fillRect(0, 0, L, 190); if (logo) { x.fillStyle = '#fff'; x.beginPath(); x.arc(105, 95, 66, 0, 7); x.fill(); x.drawImage(logo, 50, 40, 110, 110); }
   x.save(); x.translate(60, 0); tulis('KUPON DAGING QURBAN ' + saya.tahun, 75, 46, '#fff', 800); tulis('Yayasan Al-Hanif Cilegon', 132, 32, '#fff'); x.restore();
-  const m = matriksQr(alamatKupon(k.kode)), u = Math.floor(560 / m.length), s = u * m.length, a = (L - s) / 2; x.fillStyle = '#000'; m.forEach((r, i) => r.forEach((z, j) => { if (z) x.fillRect(a + j * u, 245 + i * u, u, u); }));
+  const m = matriksQr(alamatKupon(k.kode)), u = Math.floor(520 / m.length), s = u * m.length, a = (L - s) / 2; x.fillStyle = '#000'; m.forEach((r, i) => r.forEach((z, j) => { if (z) x.fillRect(a + j * u, 268 + i * u, u, u); }));
   tulis(noKupon(k.nomor) + ' ' + k.kode.slice(-4), 850, 36, '#444'); tulis(b.untuk, 930, 54, biru, 800); tulis(isiBungkus(b), 1000, 42, '#111'); tulis([b.jam, b.tempat].filter(Boolean).join(' · '), 1062, 34, '#111');
   x.fillStyle = '#eef0fb'; x.fillRect(0, T - 120, L, 120); tulis((modeUji ? 'UJICOBA. ' : '') + 'Berlaku satu kali. Tunjukkan QR ini saat mengambil daging.', T - 60, 32, modeUji ? '#a61b1b' : '#111'); return c;
 }
